@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#0a0a0b" />
+  <title>ShiftFuel</title>
+  <style>
+    :root {
+      --bg: #0a0a0b;
+      --bg-elevated: #121214;
+      --bg-card: #161618;
+      --bg-card-hover: #1c1c1f;
+      --border: #2a2a2e;
+      --border-strong: #3a3a40;
+      --text: #f4f4f5;
+      --text-muted: #a1a1aa;
+      --text-dim: #71717a;
+      --accent: #f97316;
+      --accent-soft: rgba(249, 115, 22, 0.14);
+      --accent-glow: rgba(249, 115, 22, 0.35);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.14);
+      --warn: #eab308;
+      --warn-soft: rgba(234, 179, 8, 0.14);
+      --over: #ef4444;
+      --over-soft: rgba(239, 68, 68, 0.14);
+      --spicy: #fb7185;
+      --radius: 14px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background:
+        radial-gradient(1200px 600px at 50% -10%, rgba(249, 115, 22, 0.12), transparent 55%),
+        radial-gradient(800px 400px at 100% 20%, rgba(249, 115, 22, 0.05), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: calc(96px + var(--safe-bottom));
+    }
+
+    .wrap {
+      width: min(100%, 720px);
+      margin: 0 auto;
+      padding: 20px 16px 0;
+    }
+
+    header.hero {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .bolt {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #fb923c, #f97316 45%, #c2410c);
+      box-shadow: 0 0 24px var(--accent-glow);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .bolt svg { width: 24px; height: 24px; fill: #0a0a0b; }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.75rem, 5vw, 2.15rem);
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .tagline {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .shift-window {
+      margin-top: 8px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--bg-elevated);
+      display: grid;
+      gap: 6px;
+    }
+
+    .shift-window strong {
+      color: var(--accent);
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .shift-window .time {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .shift-window .meta {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+    }
+
+    section {
+      margin: 0 0 28px;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 0 12px;
+    }
+
+    .section-title h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .section-title span {
+      color: var(--text-dim);
+      font-size: 0.78rem;
+    }
+
+    .modes {
+      display: grid;
+      gap: 10px;
+    }
+
+    .mode {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      border-radius: var(--radius);
+      padding: 14px 14px 14px 16px;
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      display: grid;
+      gap: 4px;
+      position: relative;
+    }
+
+    .mode:hover { background: var(--bg-card-hover); }
+    .mode.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: inset 0 0 0 1px rgba(249, 115, 22, 0.35);
+    }
+
+    .mode .label {
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+
+    .mode .kcal {
+      color: var(--accent);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.92rem;
+    }
+
+    .mode .note {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    .mode.active::after {
+      content: "ACTIVE";
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .rules {
+      display: grid;
+      gap: 10px;
+      padding: 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+    }
+
+    .rules ul {
+      margin: 0;
+      padding: 0 0 0 18px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .rules li { margin: 4px 0; }
+    .rules .ban { color: #fda4af; }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .chip.spicy {
+      color: var(--spicy);
+      border-color: rgba(251, 113, 133, 0.35);
+      background: rgba(251, 113, 133, 0.08);
+    }
+
+    .chip.warn {
+      color: var(--warn);
+      border-color: rgba(234, 179, 8, 0.35);
+      background: var(--warn-soft);
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 12px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .filters::-webkit-scrollbar { display: none; }
+
+    .filter {
+      appearance: none;
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .filter.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0a0a0b;
+    }
+
+    .meal-block { display: grid; gap: 10px; margin-bottom: 18px; }
+    .meal-block.hidden { display: none; }
+
+    .meal-block h3 {
+      margin: 0;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .meal-block h3 .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    .combo {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px 12px;
+      align-items: start;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .combo:hover { background: var(--bg-card-hover); }
+    .combo.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .combo input {
+      margin-top: 3px;
+      accent-color: var(--accent);
+      width: 18px;
+      height: 18px;
+    }
+
+    .combo .body { min-width: 0; }
+    .combo .name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin: 0 0 4px;
+    }
+
+    .combo .desc {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    .combo .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.05);
+      color: var(--text-dim);
+    }
+
+    .tag.spicy {
+      color: var(--spicy);
+      background: rgba(251, 113, 133, 0.12);
+    }
+
+    .combo .kcal {
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      white-space: nowrap;
+      font-size: 0.95rem;
+    }
+
+    .ext-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .ext-link:active { opacity: 0.8; }
+
+    .dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      padding: 10px 16px calc(12px + var(--safe-bottom));
+      background: linear-gradient(to top, rgba(10,10,11,0.98), rgba(10,10,11,0.92) 70%, transparent);
+      backdrop-filter: blur(10px);
+    }
+
+    .dock-inner {
+      width: min(100%, 720px);
+      margin: 0 auto;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px 14px;
+      align-items: center;
+      box-shadow: 0 -8px 32px rgba(0,0,0,0.45);
+    }
+
+    .dock .label {
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      font-weight: 700;
+    }
+
+    .dock .total {
+      font-size: 1.35rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .dock .breakdown {
+      grid-column: 1 / -1;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    .status {
+      justify-self: end;
+      align-self: center;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 7px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .status.under {
+      color: var(--warn);
+      background: var(--warn-soft);
+      border-color: rgba(234, 179, 8, 0.35);
+    }
+
+    .status.ok {
+      color: var(--ok);
+      background: var(--ok-soft);
+      border-color: rgba(34, 197, 94, 0.35);
+    }
+
+    .status.over {
+      color: var(--over);
+      background: var(--over-soft);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .status.empty {
+      color: var(--text-dim);
+      background: rgba(255,255,255,0.04);
+      border-color: var(--border);
+    }
+
+    .hint {
+      margin: 0;
+      color: var(--text-dim);
+      font-size: 0.8rem;
+    }
+
+    .notes-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-radius: var(--radius);
+      border: 1px dashed rgba(249, 115, 22, 0.35);
+      background: var(--accent-soft);
+      color: var(--text);
+      font-size: 0.88rem;
+    }
+
+    .notes-box strong { color: var(--accent); }
+
+    @media (min-width: 420px) {
+      .modes { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div class="brand">
+        <div class="bolt" aria-hidden="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M13 2L4 14h6l-1 8 10-14h-6l1-6z"/>
+          </svg>
+        </div>
+        <div>
+          <h1>ShiftFuel</h1>
+          <p class="tagline">Offline shift nutrition — ARFID-friendly, retatrutide-aware.</p>
+        </div>
+      </div>
+
+      <div class="shift-window">
+        <strong>Shift Window</strong>
+        <div class="time">2:30 PM – 10:30 PM</div>
+        <div class="meta">Pre-shift Wawa ~2:00 PM · Break meal 6:30 PM · No full dinner at 11:00 PM</div>
+      </div>
+    </header>
+
+    <section aria-labelledby="mode-heading">
+      <div class="section-title">
+        <h2 id="mode-heading">Shift Activity Mode</h2>
+        <span>Updates calorie target</span>
+      </div>
+      <div class="modes" role="radiogroup" aria-label="Shift activity mode">
+        <button type="button" class="mode active" data-mode="control" role="radio" aria-checked="true">
+          <div class="label">1. Control Center Day (Seated)</div>
+          <div class="kcal">~1,800 – 2,050 kcal</div>
+          <div class="note">Light portions. Avoid heavy grease while seated.</div>
+        </button>
+        <button type="button" class="mode" data-mode="tour" role="radio" aria-checked="false">
+          <div class="label">2. 7:30 PM Tour Day (~5,000 Steps)</div>
+          <div class="kcal">2,000 – 2,300 kcal</div>
+          <div class="note">Finish eating by 7:00 PM before the 7:30 PM interior walk.</div>
+        </button>
+        <button type="button" class="mode" data-mode="patrol" role="radio" aria-checked="false">
+          <div class="label">3. Multi-Building Car Day (~10,000 Steps)</div>
+          <div class="kcal">~2,150 – 2,350 kcal</div>
+          <div class="note">Patrol sweet spot. Hydrate with Gatorade Zero / water in the car.</div>
+        </button>
+      </div>
+      <div class="notes-box" id="modeNotes">
+        <strong>Shift note:</strong> <span id="modeNoteText">Light portions — avoid heavy grease while seated in Control Center.</span>
+      </div>
+    </section>
+
+    <section aria-labelledby="rules-heading">
+      <div class="section-title">
+        <h2 id="rules-heading">Strict Dietary Boundaries</h2>
+        <span>Always on</span>
+      </div>
+      <div class="rules">
+        <div class="badge-row">
+          <span class="chip warn">Retatrutide: stop at comfortable fullness</span>
+          <span class="chip spicy">Spicy options highlighted</span>
+          <span class="chip">ARFID-friendly textures</span>
+        </div>
+        <ul>
+          <li class="ban"><strong>NO veggies</strong> — no lettuce, tomatoes, onions, pickles</li>
+          <li class="ban"><strong>NO beans</strong></li>
+          <li class="ban"><strong>NO corn</strong></li>
+          <li class="ban"><strong>NO fruit</strong></li>
+          <li class="ban"><strong>NO dipping sauces</strong></li>
+          <li>Prefer predictable proteins, cheese, eggs, fries, pretzels, dry rubs</li>
+        </ul>
+      </div>
+    </section>
+
+    <section aria-labelledby="meals-heading">
+      <div class="section-title">
+        <h2 id="meals-heading">Combo Estimator</h2>
+        <span>Pick 1 Wawa + 1 break meal</span>
+      </div>
+
+      <div class="filters" role="tablist" aria-label="Restaurant filter">
+        <button type="button" class="filter active" data-filter="all">All</button>
+        <button type="button" class="filter" data-filter="wawa">Wawa</button>
+        <button type="button" class="filter" data-filter="tacobell">Taco Bell</button>
+        <button type="button" class="filter" data-filter="wingstop">Wingstop</button>
+        <button type="button" class="filter" data-filter="cfa">Chick-fil-A</button>
+        <button type="button" class="filter" data-filter="bk">Burger King</button>
+        <button type="button" class="filter" data-filter="wendys">Wendy's</button>
+      </div>
+
+      <p class="hint">Tap a combo to select it. Live total updates against your active shift mode.</p>
+
+      <!-- PRE-SHIFT WAWA -->
+      <div class="meal-block" data-restaurant="wawa" data-slot="preshift">
+        <h3><span class="dot"></span> Pre-Shift Wawa (~2:00 PM)</h3>
+        <p class="hint">Anchored by 42g Fairlife Shake + Gatorade Zero.</p>
+
+        <label class="combo" data-slot="preshift" data-kcal="390">
+          <input type="radio" name="preshift" value="light" />
+          <div class="body">
+            <p class="name">Light Wawa</p>
+            <p class="desc">Fairlife 42g + Hard-Boiled Eggs / String Cheese</p>
+            <div class="tags"><span class="tag">Predictable</span></div>
+          </div>
+          <div class="kcal">~390</div>
+        </label>
+
+        <label class="combo" data-slot="preshift" data-kcal="800">
+          <input type="radio" name="preshift" value="shorti" />
+          <div class="body">
+            <p class="name">Shorti Wawa</p>
+            <p class="desc">Fairlife 42g + Turkey/Chicken/Beef/Ham Shorti w/ Cheese &amp; Spicy Seasoning · no veggies</p>
+            <div class="tags"><span class="tag spicy">Spicy</span><span class="tag">No veggies</span></div>
+          </div>
+          <div class="kcal">~800</div>
+        </label>
+
+        <label class="combo" data-slot="preshift" data-kcal="650">
+          <input type="radio" name="preshift" value="sizzli" />
+          <div class="body">
+            <p class="name">Sizzli Wawa</p>
+            <p class="desc">Fairlife 42g + Egg &amp; Cheese / Bacon Egg &amp; Cheese Sizzli</p>
+            <div class="tags"><span class="tag">Breakfast</span></div>
+          </div>
+          <div class="kcal">~650</div>
+        </label>
+
+        <a class="ext-link" href="https://www.wawa.com/menu/nutrition" target="_blank" rel="noopener">Official Wawa nutrition →</a>
+      </div>
+
+      <!-- 6:30 BREAK -->
+      <div class="meal-block" data-restaurant="wawa" data-slot="break">
+        <h3><span class="dot"></span> 6:30 PM · Wawa Break</h3>
+        <label class="combo" data-slot="break" data-kcal="650" data-brand="wawa">
+          <input type="radio" name="break" value="wawa-shorti" />
+          <div class="body">
+            <p class="name">Turkey/Chicken Shorti + Pretzels</p>
+            <p class="desc">No veggies · ARFID-friendly crunch + protein</p>
+            <div class="tags"><span class="tag">No veggies</span></div>
+          </div>
+          <div class="kcal">~650</div>
+        </label>
+        <a class="ext-link" href="https://www.wawa.com/menu/nutrition" target="_blank" rel="noopener">Wawa nutrition calculator →</a>
+      </div>
+
+      <div class="meal-block" data-restaurant="tacobell" data-slot="break">
+        <h3><span class="dot"></span> 6:30 PM · Taco Bell</h3>
+
+        <label class="combo" data-slot="break" data-kcal="510" data-brand="tacobell">
+          <input type="radio" name="break" value="tb-soft" />
+          <div class="body">
+            <p class="name">2 Grilled Chicken Soft Tacos + Cheesy Rollup</p>
+            <p class="desc">No lettuce · Fire Sauce</p>
+            <div class="tags"><span class="tag spicy">Fire Sauce</span><span class="tag">No lettuce</span></div>
+          </div>
+          <div class="kcal">~510</div>
+        </label>
+
+        <label class="combo" data-slot="break" data-kcal="520" data-brand="tacobell">
+          <input type="radio" name="break" value="tb-chalupa" />
+          <div class="body">
+            <p class="name">Chicken Chalupa Supreme + Nacho Cheese Doritos Locos Taco</p>
+            <p class="desc">No lettuce/tomato · Fire Sauce</p>
+            <div class="tags"><span class="tag spicy">Fire Sauce</span><span class="tag">No veggies</span></div>
+          </div>
+          <div class="kcal">~520</div>
+        </label>
+
+        <label class="combo" data-slot="break" data-kcal="690" data-brand="tacobell">
+          <input type="radio" name="break" value="tb-quesadilla" />
+          <div class="body">
+            <p class="name">Chicken Quesadilla + Grilled Chicken Soft Taco</p>
+            <p class="desc">No veggies · Fire Sauce</p>
+            <div class="tags"><span class="tag spicy">Fire Sauce</span><span class="tag">No veggies</span></div>
+          </div>
+          <div class="kcal">~690</div>
+        </label>
+
+        <a class="ext-link" href="https://www.tacobell.com/food/nutrition" target="_blank" rel="noopener">Taco Bell nutrition calculator →</a>
+      </div>
+
+      <div class="meal-block" data-restaurant="wingstop" data-slot="break">
+        <h3><span class="dot"></span> 6:30 PM · Wingstop</h3>
+        <p class="hint">Dry Rubs Only — Hot Honey Rub #1, Louisiana Rub #2. No dipping sauces.</p>
+
+        <label class="combo" data-slot="break" data-kcal="1380" data-brand="wingstop">
+          <input type="radio" name="break" value="ws-8classic" />
+          <div class="body">
+            <p class="name">8pc Classic Wings + Small Fries</p>
+            <p class="desc">Hot Honey Rub or Louisiana Rub</p>
+            <div class="tags"><span class="tag spicy">Hot Honey #1</span><span class="tag spicy">Louisiana #2</span></div>
+          </div>
+          <div class="kcal">~1,380</div>
+        </label>
+
+        <label class="combo" data-slot="break" data-kcal="1080" data-brand="wingstop">
+          <input type="radio" name="break" value="ws-6boneless" />
+          <div class="body">
+            <p class="name">6pc Boneless Wings + Small Fries</p>
+            <p class="desc">Dry rub only</p>
+            <div class="tags"><span class="tag spicy">Dry Rub</span></div>
+          </div>
+          <div class="kcal">~1,080</div>
+        </label>
+
+        <label class="combo" data-slot="break" data-kcal="1620" data-brand="wingstop">
+          <input type="radio" name="break" value="ws-6tenders" />
+          <div class="body">
+            <p class="name">6pc Crispy Tenders + Small Fries</p>
+            <p class="desc">Dry rub only · heavy option</p>
+            <div class="tags"><span class="tag spicy">Dry Rub</span></div>
+          </div>
+          <div class="kcal">~1,620</div>
+        </label>
+
+        <label class="combo" data-slot="break" data-kcal="1150" data-brand="wingstop">
+          <input type="radio" name="break" value="ws-sandwich" />
+          <div class="body">
+            <p class="name">Chicken Sandwich + Small Fries</p>
+            <p class="desc">No pickles/veggies</p>
+            <div class="tags"><span class="tag">No pickles</span></div>
+          </div>
+          <div class="kcal">~1,150</div>
+        </label>
+
+        <a class="ext-link" href="https://www.wingstop.com/nutrition" target="_blank" rel="noopener">Wingstop nutrition calculator →</a>
+      </div>
+
+      <div class="meal-block" data-restaurant="cfa" data-slot="break">
+        <h3><span class="dot"></span> 6:30 PM · Chick-fil-A</h3>
+
+        <label class="combo" data-slot="break" data-kcal="470" data-brand="cfa">
+          <input type="radio" name="break" value="cfa-nugs" />
+          <div class="body">
+            <p class="name">12ct Grilled Nuggets + Small Mac &amp; Cheese</p>
+            <p class="desc">Predictable grilled texture · no dipping sauce</p>
+            <div class="tags"><span class="tag">Light</span></div>
+          </div>
+          <div class="kcal">~470</div>
+        </label>
+
+        <label class="combo" data-slot="break" data-kcal="810" data-brand="cfa">
+          <input type="radio" name="break" value="cfa-grilled" />
+          <div class="body">
+            <p class="name">Grilled Chicken Sandwich + Med Waffle Fries</p>
+            <p class="desc">No lettuce/tomato</p>
+            <div class="tags"><span class="tag">No veggies</span></div>
+          </div>
+          <div class="kcal">~810</div>
+        </label>
+
+        <label class="combo" data-slot="break" data-kcal="830" data-brand="cfa">
+          <input type="radio" name="break" value="cfa-strips" />
+          <div class="body">
+            <p class="name">4ct Chick-n-Strips + Med Waffle Fries</p>
+            <p class="desc">No dipping sauces</p>
+            <div class="tags"><span class="tag">No dips</span></div>
+          </div>
+          <div class="kcal">~830</div>
+        </label>
+
+        <a class="ext-link" href="https://www.chick-fil-a.com/nutrition-allergens" target="_blank" rel="noopener">Chick-fil-A nutrition calculator →</a>
+      </div>
+
+      <div class="meal-block" data-restaurant="bk" data-slot="break">
+        <h3><span class="dot"></span> 6:30 PM · Burger King</h3>
+
+        <label class="combo" data-slot="break" data-kcal="510" data-brand="bk">
+          <input type="radio" name="break" value="bk-fries" />
+          <div class="body">
+            <p class="name">9pc Chicken Fries + Small Fries</p>
+            <p class="desc">No dipping sauces</p>
+            <div class="tags"><span class="tag">No dips</span></div>
+          </div>
+          <div class="kcal">~510</div>
+        </label>
+
+        <label class="combo" data-slot="break" data-kcal="670" data-brand="bk">
+          <input type="radio" name="break" value="bk-royal" />
+          <div class="body">
+            <p class="name">Royal Crispy Chicken + Small Fries</p>
+            <p class="desc">No mayo/lettuce</p>
+            <div class="tags"><span class="tag">No mayo</span><span class="tag">No lettuce</span></div>
+          </div>
+          <div class="kcal">~670</div>
+        </label>
+
+        <label class="combo" data-slot="break" data-kcal="640" data-brand="bk">
+          <input type="radio" name="break" value="bk-double" />
+          <div class="body">
+            <p class="name">Double Cheeseburger + Small Fries</p>
+            <p class="desc">No pickles</p>
+            <div class="tags"><span class="tag">No pickles</span></div>
+          </div>
+          <div class="kcal">~640</div>
+        </label>
+
+        <label class="combo" data-slot="break" data-kcal="470" data-brand="bk">
+          <input type="radio" name="break" value="bk-jr" />
+          <div class="body">
+            <p class="name">Whopper Jr. + Small Fries</p>
+            <p class="desc">No mayo/lettuce/tomato</p>
+            <div class="tags"><span class="tag">No veggies</span><span class="tag">Light</span></div>
+          </div>
+          <div class="kcal">~470</div>
+        </label>
+
+        <a class="ext-link" href="https://www.bk.com/nutrition-explorer" target="_blank" rel="noopener">Burger King nutrition calculator →</a>
+      </div>
+
+      <div class="meal-block" data-restaurant="wendys" data-slot="break">
+        <h3><span class="dot"></span> 6:30 PM · Wendy's</h3>
+
+        <label class="combo" data-slot="break" data-kcal="730" data-brand="wendys">
+          <input type="radio" name="break" value="wen-nugs" />
+          <div class="body">
+            <p class="name">10pc Spicy Nuggets + Small Fries</p>
+            <p class="desc">No dipping sauces</p>
+            <div class="tags"><span class="tag spicy">Spicy</span><span class="tag">No dips</span></div>
+          </div>
+          <div class="kcal">~730</div>
+        </label>
+
+        <label class="combo" data-slot="break" data-kcal="750" data-brand="wendys">
+          <input type="radio" name="break" value="wen-spicy" />
+          <div class="body">
+            <p class="name">Spicy Chicken Sandwich + Small Fries</p>
+            <p class="desc">No lettuce/tomato</p>
+            <div class="tags"><span class="tag spicy">Spicy</span><span class="tag">No veggies</span></div>
+          </div>
+          <div class="kcal">~750</div>
+        </label>
+
+        <label class="combo" data-slot="break" data-kcal="580" data-brand="wendys">
+          <input type="radio" name="break" value="wen-jbc" />
+          <div class="body">
+            <p class="name">Jr. Bacon Cheeseburger + Small Fries</p>
+            <p class="desc">No lettuce/tomato</p>
+            <div class="tags"><span class="tag">No veggies</span></div>
+          </div>
+          <div class="kcal">~580</div>
+        </label>
+
+        <label class="combo" data-slot="break" data-kcal="680" data-brand="wendys">
+          <input type="radio" name="break" value="wen-tenders" />
+          <div class="body">
+            <p class="name">3pc Tenders + Small Fries</p>
+            <p class="desc">No dipping sauces</p>
+            <div class="tags"><span class="tag">No dips</span></div>
+          </div>
+          <div class="kcal">~680</div>
+        </label>
+
+        <a class="ext-link" href="https://www.wendys.com/nutrition-info" target="_blank" rel="noopener">Wendy's nutrition calculator →</a>
+      </div>
+    </section>
+  </div>
+
+  <div class="dock" role="status" aria-live="polite">
+    <div class="dock-inner">
+      <div>
+        <div class="label">Daily total · Wawa + 6:30 meal</div>
+        <div class="total" id="dailyTotal">— kcal</div>
+      </div>
+      <div class="status empty" id="statusBadge">Select meals</div>
+      <div class="breakdown" id="breakdown">Mode target loads below · pick a pre-shift + break combo</div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var MODES = {
+        control: {
+          min: 1800,
+          max: 2050,
+          label: "Control Center Day",
+          note: "Light portions — avoid heavy grease while seated in Control Center."
+        },
+        tour: {
+          min: 2000,
+          max: 2300,
+          label: "7:30 PM Tour Day",
+          note: "Finish eating by 7:00 PM before the 7:30 PM interior walk (~5,000 steps)."
+        },
+        patrol: {
+          min: 2150,
+          max: 2350,
+          label: "Multi-Building Car Day",
+          note: "Patrol sweet spot (~10,000 steps). Keep Gatorade Zero / water in the car."
+        }
+      };
+
+      var activeMode = "control";
+      var activeFilter = "all";
+
+      var modeButtons = document.querySelectorAll(".mode");
+      var filterButtons = document.querySelectorAll(".filter");
+      var mealBlocks = document.querySelectorAll(".meal-block");
+      var combos = document.querySelectorAll(".combo");
+      var modeNoteText = document.getElementById("modeNoteText");
+      var dailyTotal = document.getElementById("dailyTotal");
+      var statusBadge = document.getElementById("statusBadge");
+      var breakdown = document.getElementById("breakdown");
+
+      function fmt(n) {
+        return n.toLocaleString("en-US");
+      }
+
+      function selectedKcal(slot) {
+        var checked = document.querySelector('input[name="' + slot + '"]:checked');
+        if (!checked) return null;
+        var label = checked.closest(".combo");
+        return label ? Number(label.getAttribute("data-kcal")) : null;
+      }
+
+      function selectedName(slot) {
+        var checked = document.querySelector('input[name="' + slot + '"]:checked');
+        if (!checked) return null;
+        var label = checked.closest(".combo");
+        if (!label) return null;
+        var name = label.querySelector(".name");
+        return name ? name.textContent : null;
+      }
+
+      function updateTotals() {
+        var pre = selectedKcal("preshift");
+        var brk = selectedKcal("break");
+        var mode = MODES[activeMode];
+        var parts = [];
+
+        if (pre != null) parts.push("Wawa " + fmt(pre));
+        if (brk != null) parts.push("Break " + fmt(brk));
+
+        if (pre == null && brk == null) {
+          dailyTotal.textContent = "— kcal";
+          statusBadge.className = "status empty";
+          statusBadge.textContent = "Select meals";
+          breakdown.textContent =
+            mode.label + " target " + fmt(mode.min) + "–" + fmt(mode.max) +
+            " kcal · pick a pre-shift + break combo";
+          return;
+        }
+
+        var total = (pre || 0) + (brk || 0);
+        dailyTotal.textContent = fmt(total) + " kcal";
+
+        var status;
+        var cls;
+        if (total < mode.min) {
+          status = "Under target";
+          cls = "status under";
+        } else if (total > mode.max) {
+          status = "Over target";
+          cls = "status over";
+        } else {
+          status = "In range";
+          cls = "status ok";
+        }
+
+        statusBadge.className = cls;
+        statusBadge.textContent = status;
+
+        var detail = parts.join(" + ") + " = " + fmt(total) +
+          " · " + mode.label + " " + fmt(mode.min) + "–" + fmt(mode.max);
+        if (pre == null || brk == null) {
+          detail += " · add the other meal for a full day read";
+        }
+        breakdown.textContent = detail;
+      }
+
+      function setMode(mode) {
+        activeMode = mode;
+        modeButtons.forEach(function (btn) {
+          var on = btn.getAttribute("data-mode") === mode;
+          btn.classList.toggle("active", on);
+          btn.setAttribute("aria-checked", on ? "true" : "false");
+        });
+        modeNoteText.textContent = MODES[mode].note;
+        updateTotals();
+      }
+
+      function applyFilter(filter) {
+        activeFilter = filter;
+        filterButtons.forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-filter") === filter);
+        });
+
+        mealBlocks.forEach(function (block) {
+          var restaurant = block.getAttribute("data-restaurant");
+          var slot = block.getAttribute("data-slot");
+          var show;
+          if (filter === "all") {
+            show = true;
+          } else if (filter === "wawa") {
+            // Show all Wawa blocks (pre-shift + break)
+            show = restaurant === "wawa";
+          } else {
+            // Always keep pre-shift Wawa visible so daily total stays usable,
+            // and show the matching break restaurant.
+            show = (slot === "preshift" && restaurant === "wawa") || restaurant === filter;
+          }
+          block.classList.toggle("hidden", !show);
+        });
+      }
+
+      modeButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          setMode(btn.getAttribute("data-mode"));
+        });
+      });
+
+      filterButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          applyFilter(btn.getAttribute("data-filter"));
+        });
+      });
+
+      combos.forEach(function (combo) {
+        combo.addEventListener("click", function () {
+          var input = combo.querySelector("input");
+          if (!input) return;
+          input.checked = true;
+          var slot = combo.getAttribute("data-slot");
+          document.querySelectorAll('.combo[data-slot="' + slot + '"]').forEach(function (c) {
+            c.classList.toggle("selected", c === combo);
+          });
+          updateTotals();
+        });
+      });
+
+      setMode("control");
+      applyFilter("all");
+      updateTotals();
+    })();
+  </script>
+</body>
+</html>

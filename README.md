@@ -1,6 +1,6 @@
 # ShiftFuel
 
-Minimal native Android WebView wrapper for the ShiftFuel nutrition guide.
+Offline-first Android WebView wrapper for the ShiftFuel nutrition guide. The full guide ships inside the APK as `app/src/main/assets/index.html` — no GitHub Pages, Cloudflare Pages, or other external hosting required.
 
 ## Requirements
 
@@ -20,21 +20,18 @@ Debug APK output:
 app/build/outputs/apk/debug/app-debug.apk
 ```
 
-## Configure the guide URL
+## How it works
 
-Edit `SHIFT_GUIDE_URL` in `app/src/main/java/com/shiftfuel/app/MainActivity.java`:
+- `MainActivity` loads `file:///android_asset/index.html`
+- JavaScript / DOM storage enabled; file access allowed only for bundled assets
+- `http(s)` restaurant nutrition calculator links open in the system browser
+- Edge-to-edge system bar insets (SDK 36) and `OnBackPressedDispatcher` WebView history
+- Pull-to-refresh reloads the local guide
 
-```java
-public static final String SHIFT_GUIDE_URL = "https://YOUR-HOSTED-URL/index.html";
-```
+## Editing the guide
 
-## Features
-
-- Edge-to-edge WebView with system bar insets (Android 16 / SDK 36)
-- Back gesture navigates WebView history via `OnBackPressedDispatcher`
-- Pull-to-refresh reload for offline / stale content
-- External nutrition sites (Wawa, Taco Bell, Wingstop, Chick-fil-A, Burger King, Wendy's) open in the system browser
+Update `app/src/main/assets/index.html`, then push to `main`. GitHub Actions rebuilds and uploads the `ShiftFuel-debug-apk` artifact automatically.
 
 ## CI
 
-GitHub Actions workflow `.github/workflows/build-apk.yml` builds a debug APK on pushes to `main` and `workflow_dispatch`, then uploads the `ShiftFuel-debug-apk` artifact.
+`.github/workflows/build-apk.yml` runs on every push to `main` and on `workflow_dispatch`.

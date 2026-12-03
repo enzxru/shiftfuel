@@ -21,32 +21,12 @@ import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
-import java.util.Arrays;
-import java.util.HashSet;
 import java.util.Locale;
-import java.util.Set;
 
 public class MainActivity extends AppCompatActivity {
 
-    /** Hosted ShiftFuel guide — replace with your deployed URL before release. */
-    public static final String SHIFT_GUIDE_URL = "https://YOUR-HOSTED-URL/index.html";
-
-    private static final Set<String> EXTERNAL_NUTRITION_HOSTS = new HashSet<>(Arrays.asList(
-            "www.wawa.com",
-            "wawa.com",
-            "www.tacobell.com",
-            "tacobell.com",
-            "www.wingstop.com",
-            "wingstop.com",
-            "www.chick-fil-a.com",
-            "chick-fil-a.com",
-            "www.bk.com",
-            "bk.com",
-            "www.burgerking.com",
-            "burgerking.com",
-            "www.wendys.com",
-            "wendys.com"
-    ));
+    /** Offline ShiftFuel guide bundled in app assets. */
+    public static final String SHIFT_GUIDE_URL = "file:///android_asset/index.html";
 
     private WebView webView;
     private SwipeRefreshLayout swipeRefresh;
@@ -80,14 +60,16 @@ public class MainActivity extends AppCompatActivity {
         ViewCompat.requestApplyInsets(content);
     }
 
-    @SuppressLint("SetJavaScriptEnabled")
+    @SuppressLint({"SetJavaScriptEnabled", "ObsoleteSdkInt"})
     private void configureWebView() {
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setCacheMode(WebSettings.LOAD_DEFAULT);
-        settings.setAllowFileAccess(false);
+        settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(false);
+        settings.setAllowFileAccessFromFileURLs(false);
+        settings.setAllowUniversalAccessFromFileURLs(false);
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
@@ -140,49 +122,32 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
+    /**
+     * Keep bundled asset URLs inside the WebView. Open every http(s) nutrition /
+     * calculator link in the system browser. Non-http schemes also leave the WebView.
+     */
     private boolean shouldOpenExternally(Uri uri) {
         if (uri == null) {
             return false;
         }
 
         String scheme = uri.getScheme();
-        if (scheme != null) {
-            String lower = scheme.toLowerCase(Locale.US);
-            if (!"http".equals(lower) && !"https".equals(lower)) {
-                return true;
-            }
-        }
-
-        if (isShiftGuideUrl(uri)) {
+        if (scheme == null) {
             return false;
         }
 
-        String host = uri.getHost();
-        if (host == null) {
+        String lower = scheme.toLowerCase(Locale.US);
+        if ("file".equals(lower)) {
+            // Stay inside the app for android_asset paths.
             return false;
         }
 
-        String normalized = host.toLowerCase(Locale.US);
-        if (EXTERNAL_NUTRITION_HOSTS.contains(normalized)) {
+        if ("http".equals(lower) || "https".equals(lower)) {
             return true;
         }
 
-        for (String known : EXTERNAL_NUTRITION_HOSTS) {
-            if (normalized.endsWith("." + known)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private boolean isShiftGuideUrl(Uri uri) {
-        Uri guide = Uri.parse(SHIFT_GUIDE_URL);
-        String guideHost = guide.getHost();
-        String host = uri.getHost();
-        if (guideHost == null || host == null) {
-            return false;
-        }
-        return guideHost.equalsIgnoreCase(host);
+        // tel:, mailto:, intent:, etc.
+        return true;
     }
 
     private void openInBrowser(Uri uri) {
