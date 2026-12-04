@@ -1,8 +1,12 @@
 package com.shiftfuel.app;
 
 import android.annotation.SuppressLint;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Bitmap;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
@@ -25,8 +29,13 @@ import java.util.Locale;
 
 public class MainActivity extends AppCompatActivity {
 
-    /** Offline ShiftFuel guide bundled in app assets. */
-    public static final String SHIFT_GUIDE_URL = "file:///android_asset/index.html";
+    /** Live ShiftFuel guide on GitHub Pages. */
+    public static final String LIVE_URL = "https://enzxru.github.io/shiftfuel/";
+
+    /** Offline copy bundled in app assets. */
+    public static final String FALLBACK_URL = "file:///android_asset/index.html";
+
+    private static final String PAGES_HOST = "enzxru.github.io";
 
     private WebView webView;
     private SwipeRefreshLayout swipeRefresh;
@@ -47,7 +56,12 @@ public class MainActivity extends AppCompatActivity {
         configureBackNavigation();
 
         swipeRefresh.setOnRefreshListener(webView::reload);
-        webView.loadUrl(SHIFT_GUIDE_URL);
+        webView.clearCache(true);
+        if (isNetworkAvailable()) {
+            webView.loadUrl(LIVE_URL);
+        } else {
+            webView.loadUrl(FALLBACK_URL);
+        }
     }
 
     private void applyEdgeToEdgeInsets() {
@@ -65,7 +79,7 @@ public class MainActivity extends AppCompatActivity {
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
-        settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         settings.setAllowFileAccess(true);
         settings.setAllowContentAccess(false);
         settings.setAllowFileAccessFromFileURLs(false);
@@ -101,8 +115,11 @@ public class MainActivity extends AppCompatActivity {
                     WebResourceRequest request,
                     WebResourceError error
             ) {
-                if (request.isForMainFrame()) {
+                if (request != null && request.isForMainFrame()) {
                     swipeRefresh.setRefreshing(false);
+                    if (!isFallbackUrl(request.getUrl())) {
+                        view.loadUrl(FALLBACK_URL);
+                    }
                 }
             }
         });
@@ -123,8 +140,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     /**
-     * Keep bundled asset URLs inside the WebView. Open every http(s) nutrition /
-     * calculator link in the system browser. Non-http schemes also leave the WebView.
+     * Keep GitHub Pages and bundled asset URLs inside the WebView. Restaurant
+     * nutrition links (and other off-host http(s) URLs) open in the system browser.
      */
     private boolean shouldOpenExternally(Uri uri) {
         if (uri == null) {
@@ -138,16 +155,34 @@ public class MainActivity extends AppCompatActivity {
 
         String lower = scheme.toLowerCase(Locale.US);
         if ("file".equals(lower)) {
-            // Stay inside the app for android_asset paths.
             return false;
         }
 
         if ("http".equals(lower) || "https".equals(lower)) {
-            return true;
+            String host = uri.getHost();
+            return host == null || !PAGES_HOST.equalsIgnoreCase(host);
         }
 
-        // tel:, mailto:, intent:, etc.
         return true;
+    }
+
+    private boolean isFallbackUrl(Uri uri) {
+        return uri != null && FALLBACK_URL.equals(uri.toString());
+    }
+
+    private boolean isNetworkAvailable() {
+        ConnectivityManager connectivityManager =
+                (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+        if (connectivityManager == null) {
+            return false;
+        }
+        Network network = connectivityManager.getActiveNetwork();
+        if (network == null) {
+            return false;
+        }
+        NetworkCapabilities capabilities = connectivityManager.getNetworkCapabilities(network);
+        return capabilities != null
+                && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
     }
 
     private void openInBrowser(Uri uri) {

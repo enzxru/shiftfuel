@@ -4,6 +4,11 @@ on:
   push:
     branches:
       - main
+    paths:
+      - "app/src/main/java/**"
+      - "app/src/main/res/**"
+      - "**/AndroidManifest.xml"
+      - "**/build.gradle*"
   workflow_dispatch:
 
 jobs:
