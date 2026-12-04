@@ -610,7 +610,7 @@
         <button type="button" class="filter" data-filter="wendys">Wendy's</button>
       </div>
 
-      <p class="hint" id="fitHint">Tap a combo to select it. Green = fits active mode with your other pick. Macros are estimates (P / C / F).</p>
+      <p class="hint" id="fitHint">Tap a combo. Green = mode kcal + ≤70g fat. Wingstop stays on Control days with Light Wawa. Macros are estimates (P / C / F).</p>
 
       <!-- PRE-SHIFT WAWA -->
       <div class="meal-block" data-restaurant="wawa" data-slot="preshift">
@@ -738,66 +738,66 @@
 
       <div class="meal-block" data-restaurant="wingstop" data-slot="break">
         <h3><span class="dot"></span> 6:30 PM · Wingstop</h3>
-        <p class="hint">Dry Rubs Only — Hot Honey Rub #1, Louisiana Rub #2. No dipping sauces.</p>
+        <p class="hint">Dry Rubs Only — Hot Honey Rub #1, Louisiana Rub #2. No dipping sauces. Control days: pair with Light Wawa so day fat stays ≤70g.</p>
 
-        <label class="combo" data-slot="break" data-kcal="1380" data-p="70" data-c="55" data-f="90" data-brand="wingstop">
-          <input type="radio" name="break" value="ws-8classic" />
+        <label class="combo" data-slot="break" data-kcal="1060" data-p="56" data-c="75" data-f="52" data-brand="wingstop">
+          <input type="radio" name="break" value="ws-8boneless-fries" />
           <div class="body">
-            <p class="name">8pc Classic Wings + Small Fries</p>
-            <p class="desc">Hot Honey Rub or Louisiana Rub</p>
+            <p class="name">8pc Boneless Wings + Small Fries</p>
+            <p class="desc">Best Control-day Wingstop build under the fat cap · dry rub only</p>
             <div class="macros">
-              <span class="macro p">P 70g</span>
-              <span class="macro c">C 55g</span>
-              <span class="macro f">F 90g</span>
+              <span class="macro p">P 56g</span>
+              <span class="macro c">C 75g</span>
+              <span class="macro f">F 52g</span>
+            </div>
+            <div class="tags"><span class="tag spicy">Dry Rub</span><span class="tag">Control pick</span><span class="fit-tag"></span></div>
+          </div>
+          <div class="side"><div class="kcal">~1,060</div></div>
+        </label>
+
+        <label class="combo" data-slot="break" data-kcal="880" data-p="48" data-c="48" data-f="58" data-brand="wingstop">
+          <input type="radio" name="break" value="ws-6classic-fries" />
+          <div class="body">
+            <p class="name">6pc Classic Wings + Small Fries</p>
+            <p class="desc">Hot Honey or Louisiana · Light Wawa only to stay ≤70g fat</p>
+            <div class="macros">
+              <span class="macro p">P 48g</span>
+              <span class="macro c">C 48g</span>
+              <span class="macro f">F 58g</span>
             </div>
             <div class="tags"><span class="tag spicy">Hot Honey #1</span><span class="tag spicy">Louisiana #2</span><span class="fit-tag"></span></div>
           </div>
-          <div class="side"><div class="kcal">~1,380</div></div>
+          <div class="side"><div class="kcal">~880</div></div>
         </label>
 
-        <label class="combo" data-slot="break" data-kcal="1080" data-p="55" data-c="70" data-f="60" data-brand="wingstop">
-          <input type="radio" name="break" value="ws-6boneless" />
+        <label class="combo" data-slot="break" data-kcal="720" data-p="64" data-c="4" data-f="56" data-brand="wingstop">
+          <input type="radio" name="break" value="ws-8classic-nofries" />
           <div class="body">
-            <p class="name">6pc Boneless Wings + Small Fries</p>
-            <p class="desc">Dry rub only</p>
+            <p class="name">8pc Classic Wings (no fries)</p>
+            <p class="desc">Skip fries to protect the fat budget · still full Wingstop flavor</p>
             <div class="macros">
-              <span class="macro p">P 55g</span>
-              <span class="macro c">C 70g</span>
-              <span class="macro f">F 60g</span>
+              <span class="macro p">P 64g</span>
+              <span class="macro c">C 4g</span>
+              <span class="macro f">F 56g</span>
             </div>
-            <div class="tags"><span class="tag spicy">Dry Rub</span><span class="fit-tag"></span></div>
+            <div class="tags"><span class="tag spicy">Hot Honey #1</span><span class="tag spicy">Louisiana #2</span><span class="fit-tag"></span></div>
           </div>
-          <div class="side"><div class="kcal">~1,080</div></div>
+          <div class="side"><div class="kcal">~720</div></div>
         </label>
 
-        <label class="combo" data-slot="break" data-kcal="1620" data-p="65" data-c="90" data-f="95" data-brand="wingstop">
-          <input type="radio" name="break" value="ws-6tenders" />
-          <div class="body">
-            <p class="name">6pc Crispy Tenders + Small Fries</p>
-            <p class="desc">Dry rub only · heavy option</p>
-            <div class="macros">
-              <span class="macro p">P 65g</span>
-              <span class="macro c">C 90g</span>
-              <span class="macro f">F 95g</span>
-            </div>
-            <div class="tags"><span class="tag spicy">Dry Rub</span><span class="fit-tag"></span></div>
-          </div>
-          <div class="side"><div class="kcal">~1,620</div></div>
-        </label>
-
-        <label class="combo" data-slot="break" data-kcal="1150" data-p="45" data-c="95" data-f="60" data-brand="wingstop">
-          <input type="radio" name="break" value="ws-sandwich" />
+        <label class="combo" data-slot="break" data-kcal="850" data-p="35" data-c="80" data-f="44" data-brand="wingstop">
+          <input type="radio" name="break" value="ws-sandwich-fries" />
           <div class="body">
             <p class="name">Chicken Sandwich + Small Fries</p>
-            <p class="desc">No pickles/veggies</p>
+            <p class="desc">No pickles/veggies · lighter fat than classic wings + fries</p>
             <div class="macros">
-              <span class="macro p">P 45g</span>
-              <span class="macro c">C 95g</span>
-              <span class="macro f">F 60g</span>
+              <span class="macro p">P 35g</span>
+              <span class="macro c">C 80g</span>
+              <span class="macro f">F 44g</span>
             </div>
             <div class="tags"><span class="tag">No pickles</span><span class="fit-tag"></span></div>
           </div>
-          <div class="side"><div class="kcal">~1,150</div></div>
+          <div class="side"><div class="kcal">~850</div></div>
         </label>
 
         <a class="ext-link" href="https://www.wingstop.com/nutrition" target="_blank" rel="noopener">Wingstop nutrition calculator →</a>
@@ -1007,21 +1007,24 @@
           min: 1800,
           max: 2050,
           label: "Control Center Day",
-          note: "Light portions — avoid heavy grease while seated in Control Center. Pair Wawa so the day lands 1,800–2,050."
+          note: "Seated day — hard cap 70g fat. Wingstop is kept: use Light Wawa + boneless/fries or no-fries classic. Fat wins over hitting the full calorie band on Wingstop Control days."
         },
         tour: {
           min: 2000,
           max: 2300,
           label: "7:30 PM Tour Day",
-          note: "Finish eating by 7:00 PM before the 7:30 PM interior walk (~5,000 steps). Aim 2,000–2,300."
+          note: "Finish eating by 7:00 PM before the 7:30 PM interior walk (~5,000 steps). Aim 2,000–2,300 kcal and ≤70g fat."
         },
         patrol: {
           min: 2150,
           max: 2350,
           label: "Multi-Building Car Day",
-          note: "Patrol sweet spot (~10,000 steps). Keep Gatorade Zero / water in the car. Aim 2,150–2,350."
+          note: "Patrol sweet spot (~10,000 steps). Keep Gatorade Zero / water in the car. Aim 2,150–2,350 kcal and ≤70g fat."
         }
       };
+
+      /** Daily fat ceiling for Wawa + break combined. */
+      var FAT_MAX = 70;
 
       var activeMode = "control";
       var activeFilter = "all";
@@ -1056,10 +1059,20 @@
         };
       }
 
-      function fitClass(total, mode) {
+      function calorieFit(total, mode) {
         if (total < mode.min) return "under";
         if (total > mode.max) return "over";
         return "ok";
+      }
+
+      function fatFit(totalFat) {
+        return totalFat <= FAT_MAX ? "ok" : "over";
+      }
+
+      /** Combined badge: fat over beats calorie status; else use calorie fit. */
+      function pairFit(totalKcal, totalFat, mode) {
+        if (fatFit(totalFat) === "over") return "over";
+        return calorieFit(totalKcal, mode);
       }
 
       function updateFitHints() {
@@ -1083,34 +1096,41 @@
 
           if (!counterpart || !macros) return;
 
-          var total = macros.kcal + counterpart.kcal;
-          var fit = fitClass(total, mode);
+          var totalK = macros.kcal + counterpart.kcal;
+          var totalF = macros.f + counterpart.f;
+          var fit = pairFit(totalK, totalF, mode);
           combo.classList.add("fit-" + fit);
           if (tag) {
             tag.className = "tag fit-tag fit-" + fit;
-            if (fit === "ok") tag.textContent = "Fits mode";
-            else if (fit === "under") tag.textContent = "Under mode";
-            else tag.textContent = "Over mode";
+            if (fatFit(totalF) === "over") tag.textContent = "Over fat";
+            else if (fit === "ok") tag.textContent = "Fits mode";
+            else if (fit === "under") tag.textContent = "Under kcal";
+            else tag.textContent = "Over kcal";
           }
         });
 
         if (pre && brk) {
-          var day = pre.kcal + brk.kcal;
-          var fit = fitClass(day, mode);
-          if (fit === "ok") {
-            fitHint.textContent = "This Wawa + break pair lands in " + mode.label + " (" + fmt(mode.min) + "–" + fmt(mode.max) + " kcal).";
-          } else if (fit === "under") {
-            fitHint.textContent = "Under target — pick a higher-calorie break or heavier Wawa to reach " + fmt(mode.min) + "+.";
+          var dayK = pre.kcal + brk.kcal;
+          var dayF = pre.f + brk.f;
+          if (fatFit(dayF) === "over") {
+            fitHint.textContent = "Over the " + FAT_MAX + "g fat cap (" + dayF + "g). For Wingstop on Control days, use Light Wawa + boneless/fries or classic with no fries.";
+          } else if (calorieFit(dayK, mode) === "ok") {
+            fitHint.textContent = "In range for " + mode.label + " · " + fmt(mode.min) + "–" + fmt(mode.max) + " kcal · fat " + dayF + "/" + FAT_MAX + "g.";
+          } else if (calorieFit(dayK, mode) === "under") {
+            fitHint.textContent = "Fat OK (" + dayF + "/" + FAT_MAX + "g) but under kcal. On Wingstop Control days that tradeoff is expected — Light Wawa keeps grease in check.";
           } else {
-            fitHint.textContent = "Over target — swap to a lighter break or Wawa to stay ≤ " + fmt(mode.max) + ".";
+            fitHint.textContent = "Over kcal target — swap lighter while keeping fat ≤ " + FAT_MAX + "g.";
           }
         } else if (pre || brk) {
           var picked = pre || brk;
+          var fatRoom = FAT_MAX - picked.f;
           var needMin = mode.min - picked.kcal;
           var needMax = mode.max - picked.kcal;
-          fitHint.textContent = "Need a partner meal around " + fmt(Math.max(0, needMin)) + "–" + fmt(Math.max(0, needMax)) + " kcal for " + mode.label + ". Green badges = fits.";
+          fitHint.textContent = "Partner needs ≤" + Math.max(0, fatRoom) + "g fat" +
+            (needMin > 0 ? " and ~" + fmt(Math.max(0, needMin)) + "–" + fmt(Math.max(0, needMax)) + " kcal" : "") +
+            " for " + mode.label + ". Green = fits.";
         } else {
-          fitHint.textContent = "Tap a combo to select it. Green = fits active mode with your other pick. Macros are estimates (P / C / F).";
+          fitHint.textContent = "Tap a combo. Green = fits mode kcal + ≤" + FAT_MAX + "g fat. Wingstop stays — Light Wawa on Control days.";
         }
       }
 
@@ -1149,18 +1169,21 @@
         macroTotal.innerHTML =
           '<span class="macro p">P ' + totalP + 'g</span>' +
           '<span class="macro c">C ' + totalC + 'g</span>' +
-          '<span class="macro f">F ' + totalF + 'g</span>';
+          '<span class="macro f">F ' + totalF + '/' + FAT_MAX + 'g</span>';
 
         var status;
         var cls;
         if (!pre || !brk) {
           status = "Add pair";
           cls = "status empty";
+        } else if (fatFit(totalF) === "over") {
+          status = "Over fat";
+          cls = "status over";
         } else if (totalK < mode.min) {
-          status = "Under target";
+          status = "Under kcal";
           cls = "status under";
         } else if (totalK > mode.max) {
-          status = "Over target";
+          status = "Over kcal";
           cls = "status over";
         } else {
           status = "In range";
@@ -1171,7 +1194,8 @@
         statusBadge.textContent = status;
 
         var detail = parts.join(" + ") + " = " + fmt(totalK) +
-          " · " + mode.label + " " + fmt(mode.min) + "–" + fmt(mode.max);
+          " · fat " + totalF + "/" + FAT_MAX + "g · " + mode.label + " " +
+          fmt(mode.min) + "–" + fmt(mode.max);
         if (!pre || !brk) {
           detail += " · add the other meal for a full day read";
         }
