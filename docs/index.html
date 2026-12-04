@@ -55,7 +55,8 @@
       color: var(--text);
       line-height: 1.5;
       -webkit-tap-highlight-color: transparent;
-      padding-bottom: calc(210px + var(--safe-bottom));
+      --tabbar: 64px;
+      padding-bottom: calc(var(--tabbar) + 16px + var(--safe-bottom));
     }
 
     .wrap {
@@ -441,17 +442,26 @@
 
     .ext-link:active { opacity: 0.8; }
 
+    body.view-guide {
+      padding-bottom: calc(210px + var(--tabbar) + var(--safe-bottom));
+    }
+
+    body:not(.view-guide) .dock { display: none; }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
     .dock {
       position: fixed;
       left: 0;
       right: 0;
-      bottom: 0;
+      bottom: calc(var(--tabbar) + var(--safe-bottom));
       z-index: 40;
       max-width: 100%;
       padding:
         10px
         max(16px, var(--safe-right))
-        calc(12px + var(--safe-bottom))
+        12px
         max(16px, var(--safe-left));
       background: linear-gradient(to top, rgba(10,10,11,0.98), rgba(10,10,11,0.92) 70%, transparent);
       backdrop-filter: blur(10px);
@@ -700,17 +710,89 @@
 
     #activityBox {
       display: grid;
-      gap: 8px;
+      gap: 0;
     }
 
     #activityBox .activity-steps {
-      margin: 0;
-      font-size: 1.15rem;
+      margin: 0 0 6px;
+      font-size: 1.35rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
     }
 
-    #activityBox .log-btn { margin-top: 0; }
+    #activityBox .log-btn { margin-top: 12px; }
+
+    .health-row {
+      display: grid;
+      gap: 2px;
+      padding: 12px 0;
+      border-top: 1px solid var(--border);
+    }
+
+    .health-row .label {
+      margin: 0;
+      color: var(--text-dim);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .health-row .value {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .health-row .note {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .tabbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      background: #101012;
+      border-top: 1px solid var(--border);
+      padding-bottom: var(--safe-bottom);
+      min-height: calc(var(--tabbar) + var(--safe-bottom));
+    }
+
+    .tab {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text-dim);
+      display: grid;
+      justify-items: center;
+      align-content: center;
+      gap: 2px;
+      min-height: var(--tabbar);
+      padding: 8px 2px 6px;
+      font: inherit;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .tab svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .tab.active { color: var(--accent); }
 
     @media (max-width: 480px) {
       .tagline { font-size: 1rem; }
@@ -725,7 +807,7 @@
     }
   </style>
 </head>
-<body>
+<body class="view-guide">
   <div class="wrap">
     <header class="hero">
       <div class="brand">
@@ -739,33 +821,14 @@
           <p class="tagline">Offline shift nutrition — ARFID-friendly, retatrutide-aware.</p>
         </div>
       </div>
+    </header>
 
+    <div id="viewGuide" class="view active">
       <div class="shift-window">
         <strong>Shift Window</strong>
         <div class="time">2:30 PM – 10:30 PM</div>
         <div class="meta">Pre-shift Wawa ~2:00 PM · Break meal 6:30 PM · No full dinner at 11:00 PM</div>
       </div>
-    </header>
-
-    <section aria-labelledby="today-heading" id="todaySection">
-      <div class="section-title">
-        <h2 id="today-heading">Today</h2>
-        <span id="todayDate"></span>
-      </div>
-      <div class="today-card" id="todayCard" aria-live="polite">
-        <p class="hint">Meal logging needs the latest ShiftFuel app. This guide still works.</p>
-      </div>
-    </section>
-
-    <section aria-labelledby="menu-heading" id="menuSection">
-      <div class="section-title">
-        <h2 id="menu-heading">My foods</h2>
-        <span>On this phone</span>
-      </div>
-      <div class="today-card" id="menuCard">
-        <p class="hint">Custom foods need the latest ShiftFuel app. This guide still works.</p>
-      </div>
-    </section>
 
     <section aria-labelledby="mode-heading">
       <div class="section-title">
@@ -788,10 +851,6 @@
           <div class="kcal">~2,150 – 2,350 kcal</div>
           <div class="note">Patrol sweet spot. Hydrate with Gatorade Zero / water in the car.</div>
         </button>
-      </div>
-      <div class="notes-box" id="activityBox">
-        <p class="activity-steps">Today's steps</p>
-        <p class="hint">Steps show here in the ShiftFuel app. The meal guide still works.</p>
       </div>
       <div class="notes-box" id="modeNotes">
         <strong>Shift note:</strong> <span id="modeNoteText">Light portions — avoid heavy grease while seated in Control Center.</span>
@@ -1242,7 +1301,64 @@
         <a class="ext-link" href="https://www.wendys.com/nutrition-info" target="_blank" rel="noopener">Wendy's nutrition calculator →</a>
       </div>
     </section>
+    </div>
+
+    <div id="viewToday" class="view">
+      <section aria-labelledby="today-heading" id="todaySection">
+        <div class="section-title">
+          <h2 id="today-heading">Today</h2>
+          <span id="todayDate"></span>
+        </div>
+        <div class="today-card" id="todayCard" aria-live="polite">
+          <p class="hint">Meal logging needs the latest ShiftFuel app. This guide still works.</p>
+        </div>
+      </section>
+    </div>
+
+    <div id="viewFoods" class="view">
+      <section aria-labelledby="menu-heading" id="menuSection">
+        <div class="section-title">
+          <h2 id="menu-heading">My foods</h2>
+          <span>On this phone</span>
+        </div>
+        <div class="today-card" id="menuCard">
+          <p class="hint">Custom foods need the latest ShiftFuel app. This guide still works.</p>
+        </div>
+      </section>
+    </div>
+
+    <div id="viewHealth" class="view">
+      <section aria-labelledby="health-heading" id="healthSection">
+        <div class="section-title">
+          <h2 id="health-heading">Health</h2>
+          <span>Samsung Health</span>
+        </div>
+        <div class="today-card" id="activityBox">
+          <p class="activity-steps">Samsung Health</p>
+          <p class="hint">Steps and the rest of Health Connect show here in the ShiftFuel app. The meal guide still works.</p>
+        </div>
+      </section>
+    </div>
   </div>
+
+  <nav class="tabbar" aria-label="Sections">
+    <button type="button" class="tab active" data-view="guide" aria-current="page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+      <span>Guide</span>
+    </button>
+    <button type="button" class="tab" data-view="today">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>
+      <span>Today</span>
+    </button>
+    <button type="button" class="tab" data-view="foods">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 8h14"/><path d="M7 8c0 5 2.2 8 5 8s5-3 5-8"/></svg>
+      <span>Foods</span>
+    </button>
+    <button type="button" class="tab" data-view="health">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg>
+      <span>Health</span>
+    </button>
+  </nav>
 
   <div class="dock" role="status" aria-live="polite">
     <div class="dock-inner">
@@ -1494,6 +1610,12 @@
       modeButtons.forEach(function (btn) {
         btn.addEventListener("click", function () {
           setMode(btn.getAttribute("data-mode"));
+        });
+      });
+
+      document.querySelectorAll(".tab").forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          showView(tab.getAttribute("data-view"));
         });
       });
 
@@ -2028,25 +2150,82 @@
         refreshFoodList();
       }
 
-      function showActivityMessage(message) {
+      function showView(name) {
+        var id = "view" + name.charAt(0).toUpperCase() + name.slice(1);
+        document.querySelectorAll(".view").forEach(function (view) {
+          view.classList.toggle("active", view.id === id);
+        });
+        document.querySelectorAll(".tab").forEach(function (tab) {
+          var on = tab.getAttribute("data-view") === name;
+          tab.classList.toggle("active", on);
+          if (on) tab.setAttribute("aria-current", "page");
+          else tab.removeAttribute("aria-current");
+        });
+        document.body.classList.toggle("view-guide", name === "guide");
+        try {
+          if (name === "today") renderToday();
+          if (name === "foods") renderMenu();
+          if (name === "health") renderActivity();
+        } catch (err) {
+          /* Switching tabs must not break the guide. */
+        }
+      }
+
+      function showActivityMessage(message, withConnect) {
         var box = document.getElementById("activityBox");
         if (!box) return;
         box.textContent = "";
         var title = document.createElement("p");
         title.className = "activity-steps";
-        title.textContent = "Today's steps";
+        title.textContent = "Samsung Health";
         var note = document.createElement("p");
         note.className = "hint";
         note.textContent = message;
         box.appendChild(title);
         box.appendChild(note);
+        if (withConnect) addConnectButton(box, "Connect");
+      }
+
+      function addConnectButton(box, label) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = "log-btn";
+        button.textContent = label;
+        button.addEventListener("click", function () {
+          if (!window.ShiftFuel || typeof window.ShiftFuel.requestActivityAccess !== "function") {
+            button.textContent = "Needs app update";
+            return;
+          }
+          window.ShiftFuel.requestActivityAccess();
+        });
+        box.appendChild(button);
+      }
+
+      function addHealthRow(box, label, value, note) {
+        var row = document.createElement("div");
+        row.className = "health-row";
+        var labelEl = document.createElement("p");
+        labelEl.className = "label";
+        labelEl.textContent = label;
+        var valueEl = document.createElement("p");
+        valueEl.className = "value";
+        valueEl.textContent = value;
+        row.appendChild(labelEl);
+        row.appendChild(valueEl);
+        if (note) {
+          var noteEl = document.createElement("p");
+          noteEl.className = "note";
+          noteEl.textContent = note;
+          row.appendChild(noteEl);
+        }
+        box.appendChild(row);
       }
 
       function renderActivity() {
         try {
           paintActivity();
         } catch (err) {
-          showActivityMessage("Steps could not be read. The meal guide still works.");
+          showActivityMessage("Health data could not be read. The meal guide still works.", false);
         }
       }
 
@@ -2054,14 +2233,14 @@
         var box = document.getElementById("activityBox");
         if (!box) return;
         if (!window.ShiftFuel || typeof window.ShiftFuel.getActivity !== "function") {
-          showActivityMessage("Steps need the ShiftFuel app. The meal guide still works.");
+          showActivityMessage("Health data needs the ShiftFuel app. The meal guide still works.", false);
           return;
         }
         var activity;
         try {
           activity = JSON.parse(window.ShiftFuel.getActivity(todayKey()));
         } catch (err) {
-          showActivityMessage("Steps could not be read. The meal guide still works.");
+          showActivityMessage("Health data could not be read. The meal guide still works.", false);
           return;
         }
         if (!activity || activity.available !== true) {
@@ -2069,81 +2248,77 @@
           return;
         }
         box.textContent = "";
-        var steps = document.createElement("p");
-        steps.className = "activity-steps";
-        steps.textContent = fmt(activity.steps || 0) + " steps";
-        box.appendChild(steps);
+        var title = document.createElement("p");
+        title.className = "activity-steps";
+        title.textContent = "Samsung Health";
+        box.appendChild(title);
+        var intro = document.createElement("p");
+        intro.className = "hint";
+        intro.textContent = "Read from Health Connect while ShiftFuel is open. Meals are not written back.";
+        box.appendChild(intro);
+
+        (activity.metrics || []).forEach(function (row) {
+          addHealthRow(box, row.label || "Reading", row.value || "", row.note || "");
+        });
 
         var sessions = activity.sessions || [];
-        if (!sessions.length) {
-          var none = document.createElement("p");
-          none.className = "hint";
-          none.textContent = "No exercise sessions in Health Connect for today.";
-          box.appendChild(none);
-        } else {
+        if (sessions.length) {
           sessions.forEach(function (session) {
-            var line = document.createElement("p");
-            line.className = "hint";
             var minutes = Number(session.minutes) > 0 ? session.minutes + " min" : "under a minute";
-            line.textContent = (session.type || "Workout") + " · " + minutes +
-              (session.start ? " · " + session.start : "");
-            box.appendChild(line);
+            addHealthRow(
+              box,
+              "Exercise",
+              session.type || "Workout",
+              minutes + (session.start ? " · " + session.start : "")
+            );
           });
         }
 
-        var bands = document.createElement("p");
-        bands.className = "hint";
-        bands.textContent = "Seated is the low-step day. Tour is about 5,000. Patrol is about 10,000. This does not change the mode above.";
-        box.appendChild(bands);
+        var quiet = activity.quiet || [];
+        if (quiet.length) {
+          var waiting = document.createElement("p");
+          waiting.className = "hint";
+          waiting.style.marginTop = "12px";
+          waiting.textContent = "No reading yet for " + quiet.join(", ") + ".";
+          box.appendChild(waiting);
+        }
 
-        if ((activity.steps || 0) === 0 && !sessions.length) {
+        var missing = activity.missing || [];
+        if (missing.length) {
+          var more = document.createElement("p");
+          more.className = "hint";
+          more.style.marginTop = "12px";
+          more.textContent = "Still needs permission: " + missing.join(", ") + ".";
+          box.appendChild(more);
+          addConnectButton(box, "Allow more");
+        }
+
+        if (!(activity.metrics || []).length && !sessions.length) {
           var setup = document.createElement("p");
           setup.className = "hint";
-          setup.textContent = "If the watch already has steps, open Samsung Health → Settings → Health Connect and allow Steps and Exercise, then open Samsung Health once so it can sync.";
+          setup.style.marginTop = "12px";
+          setup.textContent = "If the watch already has this, open Samsung Health → Settings → Health Connect and allow the types you want, then open Samsung Health once so it can sync.";
           box.appendChild(setup);
         }
 
         if (activity.readAt) {
           var when = document.createElement("p");
           when.className = "hint";
-          when.textContent = "Read at " + activity.readAt + ". Watch steps can lag until Samsung Health syncs.";
+          when.style.marginTop = "12px";
+          when.textContent = "Read at " + activity.readAt + ". ShiftFuel checks again while it is open. Watch data can lag until Samsung Health syncs.";
           box.appendChild(when);
         }
       }
 
       function paintActivityUnavailable(reason) {
-        var box = document.getElementById("activityBox");
-        if (!box) return;
-        box.textContent = "";
-        var title = document.createElement("p");
-        title.className = "activity-steps";
-        title.textContent = "Today's steps";
-        var note = document.createElement("p");
-        note.className = "hint";
         if (reason === "permission_needed") {
-          note.textContent = "ShiftFuel can read today's steps and workouts while this screen is open. It does not write meals back. Samsung Health also has to share them: Settings → Health Connect → allow Steps and Exercise.";
+          showActivityMessage("ShiftFuel can read Samsung Health through Health Connect while this app is open. It does not write meals back. Samsung Health also has to share each type: Settings → Health Connect.", true);
         } else if (reason === "update_required") {
-          note.textContent = "Health Connect needs an update before steps can show. The meal guide still works.";
+          showActivityMessage("Health Connect needs an update before this can show. The meal guide still works.", false);
         } else if (reason === "not_connected") {
-          note.textContent = "Health Connect isn't available to this app yet, so steps stay hidden. The meal guide still works.";
+          showActivityMessage("Health Connect isn't available to this app yet. The meal guide still works.", false);
         } else {
-          note.textContent = "Steps need the latest ShiftFuel app. The meal guide still works.";
-        }
-        box.appendChild(title);
-        box.appendChild(note);
-        if (reason === "permission_needed") {
-          var button = document.createElement("button");
-          button.type = "button";
-          button.className = "log-btn";
-          button.textContent = "Connect";
-          button.addEventListener("click", function () {
-            if (!window.ShiftFuel || typeof window.ShiftFuel.requestActivityAccess !== "function") {
-              button.textContent = "Needs app update";
-              return;
-            }
-            window.ShiftFuel.requestActivityAccess();
-          });
-          box.appendChild(button);
+          showActivityMessage("Health data needs the latest ShiftFuel app. The meal guide still works.", false);
         }
       }
 

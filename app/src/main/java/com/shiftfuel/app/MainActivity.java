@@ -9,6 +9,8 @@ import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Log;
 import android.view.View;
 import android.webkit.WebResourceError;
@@ -44,10 +46,21 @@ public class MainActivity extends AppCompatActivity {
 
     private static final String TAG = "ShiftFuel";
 
+    /** How often to re-read Health Connect while ShiftFuel is in the foreground. */
+    private static final long ACTIVITY_REFRESH_MS = 30_000L;
+
     private WebView webView;
     private SwipeRefreshLayout swipeRefresh;
     private ShiftFuelBridge shiftFuelBridge;
     private ActivityResultLauncher<Set<String>> activityPermissionLauncher;
+    private final Handler activityRefreshHandler = new Handler(Looper.getMainLooper());
+    private final Runnable activityRefreshTick = new Runnable() {
+        @Override
+        public void run() {
+            refreshActivityOnPage();
+            activityRefreshHandler.postDelayed(this, ACTIVITY_REFRESH_MS);
+        }
+    };
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -221,7 +234,14 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        refreshActivityOnPage();
+        activityRefreshHandler.removeCallbacks(activityRefreshTick);
+        activityRefreshHandler.post(activityRefreshTick);
+    }
+
+    @Override
+    protected void onPause() {
+        activityRefreshHandler.removeCallbacks(activityRefreshTick);
+        super.onPause();
     }
 
     private void refreshActivityOnPage() {
@@ -246,6 +266,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        activityRefreshHandler.removeCallbacks(activityRefreshTick);
         if (webView != null) {
             webView.destroy();
             webView = null;
