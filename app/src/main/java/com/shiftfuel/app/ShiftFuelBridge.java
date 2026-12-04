@@ -8,7 +8,7 @@ import org.json.JSONObject;
 
 /**
  * Narrow bridge for the meal page. Methods take and return JSON strings.
- * Guide foods stay in the page. {@code getActivity} stays disconnected until Health Connect.
+ * Guide foods stay in the page. Activity is a foreground Health Connect read.
  */
 final class ShiftFuelBridge {
 
@@ -17,9 +17,13 @@ final class ShiftFuelBridge {
             "{\"available\":false,\"reason\":\"not_connected\"}";
 
     private final MealLogDb db;
+    private final ActivityReader activityReader;
+    private final Runnable requestAccess;
 
-    ShiftFuelBridge(Context context) {
+    ShiftFuelBridge(Context context, Runnable requestAccess) {
         db = new MealLogDb(context);
+        activityReader = new ActivityReader(context);
+        this.requestAccess = requestAccess;
     }
 
     @JavascriptInterface
@@ -52,10 +56,31 @@ final class ShiftFuelBridge {
         return guard(() -> db.deleteFood(id));
     }
 
-    /** Health Connect is a later APK. The page hides activity when this is the answer. */
+    /**
+     * Today's steps and exercise sessions. {@code available:false} when Health Connect
+     * cannot be read. This does not write nutrition.
+     */
     @JavascriptInterface
     public String getActivity(String date) {
-        return NOT_CONNECTED;
+        try {
+            return activityReader.read(date);
+        } catch (Throwable ex) {
+            Log.e(TAG, "Health Connect read failed", ex);
+            return NOT_CONNECTED;
+        }
+    }
+
+    /** Opens the Health Connect permission screen. The page reads again after it closes. */
+    @JavascriptInterface
+    public void requestActivityAccess() {
+        if (requestAccess == null) {
+            return;
+        }
+        try {
+            requestAccess.run();
+        } catch (RuntimeException ex) {
+            Log.e(TAG, "Could not open Health Connect permissions", ex);
+        }
     }
 
     void close() {

@@ -9,6 +9,7 @@ import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.View;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
@@ -17,8 +18,11 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.health.connect.client.HealthConnectClient;
+import androidx.health.connect.client.PermissionController;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
@@ -26,6 +30,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import java.util.Locale;
+import java.util.Set;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -37,14 +42,21 @@ public class MainActivity extends AppCompatActivity {
 
     private static final String PAGES_HOST = "enzxru.github.io";
 
+    private static final String TAG = "ShiftFuel";
+
     private WebView webView;
     private SwipeRefreshLayout swipeRefresh;
     private ShiftFuelBridge shiftFuelBridge;
+    private ActivityResultLauncher<Set<String>> activityPermissionLauncher;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        activityPermissionLauncher = registerForActivityResult(
+                PermissionController.createRequestPermissionResultContract(),
+                granted -> refreshActivityOnPage()
+        );
 
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_main);
@@ -86,7 +98,7 @@ public class MainActivity extends AppCompatActivity {
         settings.setAllowFileAccessFromFileURLs(false);
         settings.setAllowUniversalAccessFromFileURLs(false);
 
-        shiftFuelBridge = new ShiftFuelBridge(getApplicationContext());
+        shiftFuelBridge = new ShiftFuelBridge(getApplicationContext(), this::requestActivityAccess);
         webView.addJavascriptInterface(shiftFuelBridge, "ShiftFuel");
 
         webView.setWebViewClient(new WebViewClient() {
@@ -187,6 +199,44 @@ public class MainActivity extends AppCompatActivity {
         NetworkCapabilities capabilities = connectivityManager.getNetworkCapabilities(network);
         return capabilities != null
                 && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+    }
+
+    /** Health Connect permission UI. Safe to call from the JavaScript bridge thread. */
+    void requestActivityAccess() {
+        runOnUiThread(() -> {
+            try {
+                if (android.os.Build.VERSION.SDK_INT < 28
+                        || HealthConnectClient.getSdkStatus(this) != HealthConnectClient.SDK_AVAILABLE) {
+                    refreshActivityOnPage();
+                    return;
+                }
+                activityPermissionLauncher.launch(ActivityReader.permissions());
+            } catch (Throwable ex) {
+                Log.w(TAG, "Health Connect permission request did not open", ex);
+                refreshActivityOnPage();
+            }
+        });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshActivityOnPage();
+    }
+
+    private void refreshActivityOnPage() {
+        if (webView == null) {
+            return;
+        }
+        webView.post(() -> {
+            if (webView == null) {
+                return;
+            }
+            webView.evaluateJavascript(
+                    "if (window.ShiftFuelRenderActivity) window.ShiftFuelRenderActivity();",
+                    null
+            );
+        });
     }
 
     private void openInBrowser(Uri uri) {

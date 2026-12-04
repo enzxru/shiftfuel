@@ -698,6 +698,20 @@
     .food-actions .log-btn,
     .food-actions .remove-btn { margin-top: 0; }
 
+    #activityBox {
+      display: grid;
+      gap: 8px;
+    }
+
+    #activityBox .activity-steps {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #activityBox .log-btn { margin-top: 0; }
+
     @media (max-width: 480px) {
       .tagline { font-size: 1rem; }
       .shift-window .time { font-size: 1.35rem; }
@@ -774,6 +788,10 @@
           <div class="kcal">~2,150 – 2,350 kcal</div>
           <div class="note">Patrol sweet spot. Hydrate with Gatorade Zero / water in the car.</div>
         </button>
+      </div>
+      <div class="notes-box" id="activityBox">
+        <p class="activity-steps">Today's steps</p>
+        <p class="hint">Steps show here in the ShiftFuel app. The meal guide still works.</p>
       </div>
       <div class="notes-box" id="modeNotes">
         <strong>Shift note:</strong> <span id="modeNoteText">Light portions — avoid heavy grease while seated in Control Center.</span>
@@ -1600,7 +1618,6 @@
         card.appendChild(list);
       }
 
-      // Steps stay hidden. getActivity reports not_connected until Health Connect.
       function renderToday() {
         var dateKey = todayKey();
         var dateEl = document.getElementById("todayDate");
@@ -2011,6 +2028,125 @@
         refreshFoodList();
       }
 
+      function showActivityMessage(message) {
+        var box = document.getElementById("activityBox");
+        if (!box) return;
+        box.textContent = "";
+        var title = document.createElement("p");
+        title.className = "activity-steps";
+        title.textContent = "Today's steps";
+        var note = document.createElement("p");
+        note.className = "hint";
+        note.textContent = message;
+        box.appendChild(title);
+        box.appendChild(note);
+      }
+
+      function renderActivity() {
+        try {
+          paintActivity();
+        } catch (err) {
+          showActivityMessage("Steps could not be read. The meal guide still works.");
+        }
+      }
+
+      function paintActivity() {
+        var box = document.getElementById("activityBox");
+        if (!box) return;
+        if (!window.ShiftFuel || typeof window.ShiftFuel.getActivity !== "function") {
+          showActivityMessage("Steps need the ShiftFuel app. The meal guide still works.");
+          return;
+        }
+        var activity;
+        try {
+          activity = JSON.parse(window.ShiftFuel.getActivity(todayKey()));
+        } catch (err) {
+          showActivityMessage("Steps could not be read. The meal guide still works.");
+          return;
+        }
+        if (!activity || activity.available !== true) {
+          paintActivityUnavailable(activity && activity.reason);
+          return;
+        }
+        box.textContent = "";
+        var steps = document.createElement("p");
+        steps.className = "activity-steps";
+        steps.textContent = fmt(activity.steps || 0) + " steps";
+        box.appendChild(steps);
+
+        var sessions = activity.sessions || [];
+        if (!sessions.length) {
+          var none = document.createElement("p");
+          none.className = "hint";
+          none.textContent = "No exercise sessions in Health Connect for today.";
+          box.appendChild(none);
+        } else {
+          sessions.forEach(function (session) {
+            var line = document.createElement("p");
+            line.className = "hint";
+            var minutes = Number(session.minutes) > 0 ? session.minutes + " min" : "under a minute";
+            line.textContent = (session.type || "Workout") + " · " + minutes +
+              (session.start ? " · " + session.start : "");
+            box.appendChild(line);
+          });
+        }
+
+        var bands = document.createElement("p");
+        bands.className = "hint";
+        bands.textContent = "Seated is the low-step day. Tour is about 5,000. Patrol is about 10,000. This does not change the mode above.";
+        box.appendChild(bands);
+
+        if ((activity.steps || 0) === 0 && !sessions.length) {
+          var setup = document.createElement("p");
+          setup.className = "hint";
+          setup.textContent = "If the watch already has steps, open Samsung Health → Settings → Health Connect and allow Steps and Exercise, then open Samsung Health once so it can sync.";
+          box.appendChild(setup);
+        }
+
+        if (activity.readAt) {
+          var when = document.createElement("p");
+          when.className = "hint";
+          when.textContent = "Read at " + activity.readAt + ". Watch steps can lag until Samsung Health syncs.";
+          box.appendChild(when);
+        }
+      }
+
+      function paintActivityUnavailable(reason) {
+        var box = document.getElementById("activityBox");
+        if (!box) return;
+        box.textContent = "";
+        var title = document.createElement("p");
+        title.className = "activity-steps";
+        title.textContent = "Today's steps";
+        var note = document.createElement("p");
+        note.className = "hint";
+        if (reason === "permission_needed") {
+          note.textContent = "ShiftFuel can read today's steps and workouts while this screen is open. It does not write meals back. Samsung Health also has to share them: Settings → Health Connect → allow Steps and Exercise.";
+        } else if (reason === "update_required") {
+          note.textContent = "Health Connect needs an update before steps can show. The meal guide still works.";
+        } else if (reason === "not_connected") {
+          note.textContent = "Health Connect isn't available to this app yet, so steps stay hidden. The meal guide still works.";
+        } else {
+          note.textContent = "Steps need the latest ShiftFuel app. The meal guide still works.";
+        }
+        box.appendChild(title);
+        box.appendChild(note);
+        if (reason === "permission_needed") {
+          var button = document.createElement("button");
+          button.type = "button";
+          button.className = "log-btn";
+          button.textContent = "Connect";
+          button.addEventListener("click", function () {
+            if (!window.ShiftFuel || typeof window.ShiftFuel.requestActivityAccess !== "function") {
+              button.textContent = "Needs app update";
+              return;
+            }
+            window.ShiftFuel.requestActivityAccess();
+          });
+          box.appendChild(button);
+        }
+      }
+
       function mountLogButtons() {
         combos.forEach(function (combo) {
           if (combo.querySelector(".log-btn")) return;
@@ -2033,10 +2169,12 @@
       setMode("control");
       applyFilter("all");
       updateTotals();
+      window.ShiftFuelRenderActivity = renderActivity;
       try {
         mountLogButtons();
         renderToday();
         renderMenu();
+        renderActivity();
       } catch (err) {
         /* The guide still works if logging fails to start. */
       }
