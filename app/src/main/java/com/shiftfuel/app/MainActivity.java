@@ -39,6 +39,7 @@ public class MainActivity extends AppCompatActivity {
 
     private WebView webView;
     private SwipeRefreshLayout swipeRefresh;
+    private ShiftFuelBridge shiftFuelBridge;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -74,7 +75,7 @@ public class MainActivity extends AppCompatActivity {
         ViewCompat.requestApplyInsets(content);
     }
 
-    @SuppressLint({"SetJavaScriptEnabled", "ObsoleteSdkInt"})
+    @SuppressLint({"SetJavaScriptEnabled", "ObsoleteSdkInt", "AddJavascriptInterface"})
     private void configureWebView() {
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -84,6 +85,9 @@ public class MainActivity extends AppCompatActivity {
         settings.setAllowContentAccess(false);
         settings.setAllowFileAccessFromFileURLs(false);
         settings.setAllowUniversalAccessFromFileURLs(false);
+
+        shiftFuelBridge = new ShiftFuelBridge(getApplicationContext());
+        webView.addJavascriptInterface(shiftFuelBridge, "ShiftFuel");
 
         webView.setWebViewClient(new WebViewClient() {
             @Override
@@ -194,6 +198,11 @@ public class MainActivity extends AppCompatActivity {
     protected void onDestroy() {
         if (webView != null) {
             webView.destroy();
+            webView = null;
+        }
+        if (shiftFuelBridge != null) {
+            shiftFuelBridge.close();
+            shiftFuelBridge = null;
         }
         super.onDestroy();
     }

@@ -557,6 +557,81 @@
 
     .notes-box strong { color: var(--accent); }
 
+    .today-card {
+      display: grid;
+      gap: 10px;
+      padding: 14px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+    }
+
+    .today-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .today-kcal {
+      font-size: 1.35rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .today-list {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .today-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 4px 12px;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .today-item .name {
+      font-weight: 700;
+      overflow-wrap: break-word;
+    }
+
+    .today-item .meta {
+      grid-column: 1;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    .log-btn,
+    .remove-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text);
+      border-radius: 999px;
+      min-height: 44px;
+      padding: 8px 14px;
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      align-self: start;
+      width: fit-content;
+    }
+
+    .log-btn { margin-top: 10px; }
+
+    .remove-btn { color: var(--text-muted); }
+
+    .log-btn:active,
+    .remove-btn:active { opacity: 0.8; }
+
     @media (max-width: 480px) {
       .tagline { font-size: 1rem; }
       .shift-window .time { font-size: 1.35rem; }
@@ -591,6 +666,16 @@
         <div class="meta">Pre-shift Wawa ~2:00 PM · Break meal 6:30 PM · No full dinner at 11:00 PM</div>
       </div>
     </header>
+
+    <section aria-labelledby="today-heading" id="todaySection">
+      <div class="section-title">
+        <h2 id="today-heading">Today</h2>
+        <span id="todayDate"></span>
+      </div>
+      <div class="today-card" id="todayCard" aria-live="polite">
+        <p class="hint">Meal logging needs the latest ShiftFuel app. This guide still works.</p>
+      </div>
+    </section>
 
     <section aria-labelledby="mode-heading">
       <div class="section-title">
@@ -1337,9 +1422,209 @@
         });
       });
 
+      function hasMealBridge() {
+        return !!(window.ShiftFuel && typeof window.ShiftFuel.getLog === "function" &&
+          typeof window.ShiftFuel.addLog === "function" &&
+          typeof window.ShiftFuel.removeLog === "function");
+      }
+
+      function twoDigits(n) {
+        return (n < 10 ? "0" : "") + n;
+      }
+
+      function todayKey() {
+        var now = new Date();
+        return now.getFullYear() + "-" + twoDigits(now.getMonth() + 1) + "-" + twoDigits(now.getDate());
+      }
+
+      function formatDay(key) {
+        var parts = key.split("-");
+        var date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      }
+
+      function slotLabel(slot) {
+        if (slot === "preshift") return "Pre-shift";
+        if (slot === "break") return "Break";
+        return slot || "";
+      }
+
+      function showTodayMessage(message) {
+        var card = document.getElementById("todayCard");
+        if (!card) return;
+        card.textContent = "";
+        var note = document.createElement("p");
+        note.className = "hint";
+        note.textContent = message;
+        card.appendChild(note);
+      }
+
+      function paintLog(log) {
+        var card = document.getElementById("todayCard");
+        if (!card) return;
+        var totals = log.totals || { kcal: 0, protein: 0, carbs: 0, fat: 0 };
+        var entries = log.entries || [];
+        card.textContent = "";
+
+        var head = document.createElement("div");
+        head.className = "today-head";
+        var kcal = document.createElement("div");
+        kcal.className = "today-kcal";
+        kcal.textContent = fmt(totals.kcal) + " kcal";
+        var badge = document.createElement("div");
+        var over = totals.fat > FAT_MAX;
+        badge.className = "status " + (over ? "over" : "ok");
+        badge.textContent = over ? "Over cap" : (totals.fat === FAT_MAX ? "At cap" : "Under cap");
+        head.appendChild(kcal);
+        head.appendChild(badge);
+        card.appendChild(head);
+
+        var macros = document.createElement("div");
+        macros.className = "macros";
+        macros.style.marginTop = "0";
+        [["p", "P " + totals.protein + "g"], ["c", "C " + totals.carbs + "g"], ["f", "F " + totals.fat + "/" + FAT_MAX + "g"]].forEach(function (pair) {
+          var span = document.createElement("span");
+          span.className = "macro " + pair[0];
+          span.textContent = pair[1];
+          macros.appendChild(span);
+        });
+        card.appendChild(macros);
+
+        if (!entries.length) {
+          var empty = document.createElement("p");
+          empty.className = "hint";
+          empty.textContent = "Nothing logged today. Use Log this on a combo.";
+          card.appendChild(empty);
+          return;
+        }
+
+        var list = document.createElement("ul");
+        list.className = "today-list";
+        entries.forEach(function (entry) {
+          var item = document.createElement("li");
+          item.className = "today-item";
+          var name = document.createElement("div");
+          name.className = "name";
+          name.textContent = entry.name || "Meal";
+          var meta = document.createElement("div");
+          meta.className = "meta";
+          meta.textContent = slotLabel(entry.slot) + " · P " + entry.protein + "g · C " + entry.carbs + "g · F " + entry.fat + "g · " + fmt(entry.kcal) + " kcal";
+          var remove = document.createElement("button");
+          remove.type = "button";
+          remove.className = "remove-btn";
+          remove.textContent = "Remove";
+          remove.addEventListener("click", function () {
+            removeEntry(entry.id, remove);
+          });
+          item.appendChild(name);
+          item.appendChild(remove);
+          item.appendChild(meta);
+          list.appendChild(item);
+        });
+        card.appendChild(list);
+      }
+
+      // Steps stay hidden. getActivity reports not_connected until Health Connect.
+      function renderToday() {
+        var dateKey = todayKey();
+        var dateEl = document.getElementById("todayDate");
+        if (dateEl) dateEl.textContent = formatDay(dateKey);
+        if (!hasMealBridge()) {
+          showTodayMessage("Meal logging needs the latest ShiftFuel app. This guide still works.");
+          return;
+        }
+        var log;
+        try {
+          log = JSON.parse(window.ShiftFuel.getLog(dateKey));
+        } catch (err) {
+          showTodayMessage("Could not read the meal log.");
+          return;
+        }
+        if (!log || log.ok !== true) {
+          showTodayMessage((log && log.error) || "Could not read the meal log.");
+          return;
+        }
+        paintLog(log);
+      }
+
+      function removeEntry(id, button) {
+        if (!hasMealBridge()) return;
+        var result;
+        try {
+          result = JSON.parse(window.ShiftFuel.removeLog(String(id)));
+        } catch (err) {
+          if (button) button.textContent = "Try again";
+          return;
+        }
+        if (!result || result.ok !== true) {
+          if (button) button.textContent = "Try again";
+          return;
+        }
+        renderToday();
+      }
+
+      function logCombo(combo, button) {
+        if (!hasMealBridge()) {
+          button.textContent = "Needs app update";
+          return;
+        }
+        var nameEl = combo.querySelector(".name");
+        var macros = readMacros(combo);
+        var payload = {
+          name: nameEl ? nameEl.textContent.replace(/\s+/g, " ").trim() : "",
+          kcal: macros.kcal,
+          protein: macros.p,
+          carbs: macros.c,
+          fat: macros.f,
+          slot: combo.getAttribute("data-slot"),
+          date: todayKey()
+        };
+        var result;
+        try {
+          result = JSON.parse(window.ShiftFuel.addLog(JSON.stringify(payload)));
+        } catch (err) {
+          button.textContent = "Try again";
+          return;
+        }
+        if (!result || result.ok !== true) {
+          button.textContent = "Try again";
+          return;
+        }
+        button.textContent = "Logged";
+        renderToday();
+        window.setTimeout(function () {
+          if (button.textContent === "Logged") button.textContent = "Log this";
+        }, 1200);
+      }
+
+      function mountLogButtons() {
+        combos.forEach(function (combo) {
+          if (combo.querySelector(".log-btn")) return;
+          var button = document.createElement("button");
+          button.type = "button";
+          button.className = "log-btn";
+          button.textContent = hasMealBridge() ? "Log this" : "Needs app update";
+          var nameEl = combo.querySelector(".name");
+          button.setAttribute("aria-label", (hasMealBridge() ? "Log " : "Logging unavailable for ") + (nameEl ? nameEl.textContent.trim() : "this combo"));
+          button.addEventListener("click", function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            logCombo(combo, button);
+          });
+          var body = combo.querySelector(".body");
+          if (body) body.appendChild(button);
+        });
+      }
+
       setMode("control");
       applyFilter("all");
       updateTotals();
+      try {
+        mountLogButtons();
+        renderToday();
+      } catch (err) {
+        /* The guide still works if logging fails to start. */
+      }
     })();
   </script>
 </body>
