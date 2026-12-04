@@ -632,6 +632,72 @@
     .log-btn:active,
     .remove-btn:active { opacity: 0.8; }
 
+    .food-form,
+    .food-grid,
+    .food-card {
+      display: grid;
+      gap: 8px;
+    }
+
+    .food-form label {
+      display: grid;
+      gap: 4px;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .food-grid { grid-template-columns: 1fr 1fr; }
+
+    .food-form input {
+      width: 100%;
+      min-width: 0;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      min-height: 44px;
+      padding: 8px 10px;
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    .food-card {
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .food-card .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .food-card .name {
+      margin: 0;
+      font-weight: 700;
+      overflow-wrap: break-word;
+      min-width: 0;
+    }
+
+    .food-card .kcal {
+      font-weight: 800;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .food-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .food-actions .log-btn,
+    .food-actions .remove-btn { margin-top: 0; }
+
     @media (max-width: 480px) {
       .tagline { font-size: 1rem; }
       .shift-window .time { font-size: 1.35rem; }
@@ -674,6 +740,16 @@
       </div>
       <div class="today-card" id="todayCard" aria-live="polite">
         <p class="hint">Meal logging needs the latest ShiftFuel app. This guide still works.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="menu-heading" id="menuSection">
+      <div class="section-title">
+        <h2 id="menu-heading">My foods</h2>
+        <span>On this phone</span>
+      </div>
+      <div class="today-card" id="menuCard">
+        <p class="hint">Custom foods need the latest ShiftFuel app. This guide still works.</p>
       </div>
     </section>
 
@@ -1493,7 +1569,7 @@
         if (!entries.length) {
           var empty = document.createElement("p");
           empty.className = "hint";
-          empty.textContent = "Nothing logged today. Use Log this on a combo.";
+          empty.textContent = "Nothing logged today. Use Log this on a combo or one of your foods.";
           card.appendChild(empty);
           return;
         }
@@ -1597,6 +1673,344 @@
         }, 1200);
       }
 
+      var editingFoodId = null;
+
+      function hasFoodBridge() {
+        return hasMealBridge() &&
+          typeof window.ShiftFuel.listFoods === "function" &&
+          typeof window.ShiftFuel.saveFood === "function" &&
+          typeof window.ShiftFuel.deleteFood === "function";
+      }
+
+      function wholeNumber(raw, max) {
+        var text = String(raw == null ? "" : raw).trim();
+        if (!/^\d+$/.test(text)) return null;
+        var value = Number(text);
+        if (value > max) return null;
+        return value;
+      }
+
+      function showMenuMessage(message) {
+        var card = document.getElementById("menuCard");
+        if (!card) return;
+        card.textContent = "";
+        var note = document.createElement("p");
+        note.className = "hint";
+        note.textContent = message;
+        card.appendChild(note);
+      }
+
+      function setFoodFormMode(food) {
+        var title = document.getElementById("foodFormTitle");
+        var save = document.getElementById("foodSave");
+        var cancel = document.getElementById("foodCancel");
+        var error = document.getElementById("foodFormError");
+        if (error) {
+          error.hidden = true;
+          error.textContent = "";
+        }
+        if (!food) {
+          editingFoodId = null;
+          if (title) title.textContent = "Add a food";
+          if (save) save.textContent = "Save food";
+          if (cancel) cancel.hidden = true;
+          ["foodName", "foodKcal", "foodProtein", "foodCarbs", "foodFat"].forEach(function (id) {
+            var input = document.getElementById(id);
+            if (input) input.value = "";
+          });
+          return;
+        }
+        editingFoodId = food.id;
+        if (title) title.textContent = "Edit food";
+        if (save) save.textContent = "Save changes";
+        if (cancel) cancel.hidden = false;
+        document.getElementById("foodName").value = food.name || "";
+        document.getElementById("foodKcal").value = food.kcal;
+        document.getElementById("foodProtein").value = food.protein;
+        document.getElementById("foodCarbs").value = food.carbs;
+        document.getElementById("foodFat").value = food.fat;
+      }
+
+      function showFoodError(message) {
+        var error = document.getElementById("foodFormError");
+        if (!error) return;
+        error.hidden = false;
+        error.textContent = message;
+      }
+
+      function readFoodForm() {
+        var name = document.getElementById("foodName").value.replace(/\s+/g, " ").trim();
+        var kcal = wholeNumber(document.getElementById("foodKcal").value, 20000);
+        var protein = wholeNumber(document.getElementById("foodProtein").value, 2000);
+        var carbs = wholeNumber(document.getElementById("foodCarbs").value, 2000);
+        var fat = wholeNumber(document.getElementById("foodFat").value, 2000);
+        if (!name || name.length > 120 || kcal == null || protein == null || carbs == null || fat == null) {
+          return null;
+        }
+        var food = { name: name, kcal: kcal, protein: protein, carbs: carbs, fat: fat };
+        if (editingFoodId != null) food.id = editingFoodId;
+        return food;
+      }
+
+      function refreshFoodList() {
+        var list = document.getElementById("foodList");
+        if (!list || !hasFoodBridge()) return;
+        var result;
+        try {
+          result = JSON.parse(window.ShiftFuel.listFoods());
+        } catch (err) {
+          list.textContent = "";
+          var failed = document.createElement("p");
+          failed.className = "hint";
+          failed.textContent = "Could not read your foods.";
+          list.appendChild(failed);
+          return;
+        }
+        if (!result || result.ok !== true) {
+          list.textContent = "";
+          var note = document.createElement("p");
+          note.className = "hint";
+          note.textContent = (result && result.error) || "Could not read your foods.";
+          list.appendChild(note);
+          return;
+        }
+        var foods = result.foods || [];
+        list.textContent = "";
+        if (!foods.length) {
+          var empty = document.createElement("p");
+          empty.className = "hint";
+          empty.textContent = "No saved foods yet.";
+          list.appendChild(empty);
+          return;
+        }
+        foods.forEach(function (food) {
+          list.appendChild(foodCard(food));
+        });
+      }
+
+      function foodCard(food) {
+        var card = document.createElement("article");
+        card.className = "food-card";
+        var head = document.createElement("div");
+        head.className = "head";
+        var name = document.createElement("p");
+        name.className = "name";
+        name.textContent = food.name || "Food";
+        var kcal = document.createElement("div");
+        kcal.className = "kcal";
+        kcal.textContent = "~" + fmt(food.kcal);
+        head.appendChild(name);
+        head.appendChild(kcal);
+
+        var macros = document.createElement("div");
+        macros.className = "macros";
+        macros.style.marginTop = "0";
+        [["p", "P " + food.protein + "g"], ["c", "C " + food.carbs + "g"], ["f", "F " + food.fat + "g"]].forEach(function (pair) {
+          var span = document.createElement("span");
+          span.className = "macro " + pair[0];
+          span.textContent = pair[1];
+          macros.appendChild(span);
+        });
+
+        var actions = document.createElement("div");
+        actions.className = "food-actions";
+        actions.appendChild(foodAction("Log pre-shift", "log-btn", function (button) {
+          logSavedFood(food, "preshift", button, "Log pre-shift");
+        }));
+        actions.appendChild(foodAction("Log break", "log-btn", function (button) {
+          logSavedFood(food, "break", button, "Log break");
+        }));
+        actions.appendChild(foodAction("Edit", "remove-btn", function () {
+          setFoodFormMode(food);
+          var form = document.getElementById("foodForm");
+          if (form) form.scrollIntoView({ block: "nearest" });
+          var nameInput = document.getElementById("foodName");
+          if (nameInput) nameInput.focus();
+        }));
+        var remove = foodAction("Delete", "remove-btn", function (button) {
+          if (button.getAttribute("data-armed") !== "1") {
+            button.setAttribute("data-armed", "1");
+            button.textContent = "Delete?";
+            return;
+          }
+          deleteSavedFood(food, button);
+        });
+        actions.appendChild(remove);
+
+        card.appendChild(head);
+        card.appendChild(macros);
+        card.appendChild(actions);
+        return card;
+      }
+
+      function foodAction(label, className, onClick) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = className;
+        button.textContent = label;
+        button.addEventListener("click", function () {
+          onClick(button);
+        });
+        return button;
+      }
+
+      function logSavedFood(food, slot, button, restoreLabel) {
+        if (!hasFoodBridge()) {
+          button.textContent = "Needs app update";
+          return;
+        }
+        var payload = {
+          name: food.name,
+          kcal: food.kcal,
+          protein: food.protein,
+          carbs: food.carbs,
+          fat: food.fat,
+          slot: slot,
+          date: todayKey(),
+          foodId: food.id
+        };
+        var result;
+        try {
+          result = JSON.parse(window.ShiftFuel.addLog(JSON.stringify(payload)));
+        } catch (err) {
+          button.textContent = "Try again";
+          return;
+        }
+        if (!result || result.ok !== true) {
+          button.textContent = "Try again";
+          return;
+        }
+        button.textContent = "Logged";
+        renderToday();
+        window.setTimeout(function () {
+          if (button.textContent === "Logged") button.textContent = restoreLabel;
+        }, 1200);
+      }
+
+      function deleteSavedFood(food, button) {
+        var result;
+        try {
+          result = JSON.parse(window.ShiftFuel.deleteFood(String(food.id)));
+        } catch (err) {
+          button.textContent = "Try again";
+          return;
+        }
+        if (!result || result.ok !== true) {
+          button.textContent = "Try again";
+          return;
+        }
+        if (editingFoodId === food.id) setFoodFormMode(null);
+        refreshFoodList();
+      }
+
+      function saveFoodFromForm(event) {
+        event.preventDefault();
+        if (!hasFoodBridge()) return;
+        var food = readFoodForm();
+        if (!food) {
+          showFoodError("Use a name and whole numbers. Kcal up to 20,000. Protein, carbs, and fat up to 2,000g.");
+          return;
+        }
+        var result;
+        try {
+          result = JSON.parse(window.ShiftFuel.saveFood(JSON.stringify(food)));
+        } catch (err) {
+          showFoodError("Could not save that food.");
+          return;
+        }
+        if (!result || result.ok !== true) {
+          showFoodError((result && result.error) || "Could not save that food.");
+          return;
+        }
+        setFoodFormMode(null);
+        refreshFoodList();
+      }
+
+      function buildFoodForm() {
+        var card = document.getElementById("menuCard");
+        card.textContent = "";
+
+        var form = document.createElement("form");
+        form.id = "foodForm";
+        form.className = "food-form";
+        form.autocomplete = "off";
+        form.addEventListener("submit", saveFoodFromForm);
+
+        var title = document.createElement("p");
+        title.id = "foodFormTitle";
+        title.className = "name";
+        title.style.margin = "0";
+        title.textContent = "Add a food";
+        form.appendChild(title);
+
+        form.appendChild(foodField("Name", "foodName", "text"));
+        var grid = document.createElement("div");
+        grid.className = "food-grid";
+        grid.appendChild(foodField("kcal", "foodKcal", "number"));
+        grid.appendChild(foodField("Protein g", "foodProtein", "number"));
+        grid.appendChild(foodField("Carbs g", "foodCarbs", "number"));
+        grid.appendChild(foodField("Fat g", "foodFat", "number"));
+        form.appendChild(grid);
+
+        var hint = document.createElement("p");
+        hint.className = "hint";
+        hint.textContent = "Logged meals keep the macros from the moment you log them.";
+        form.appendChild(hint);
+
+        var error = document.createElement("p");
+        error.id = "foodFormError";
+        error.className = "hint";
+        error.hidden = true;
+        form.appendChild(error);
+
+        var actions = document.createElement("div");
+        actions.className = "food-actions";
+        var save = document.createElement("button");
+        save.type = "submit";
+        save.id = "foodSave";
+        save.className = "log-btn";
+        save.textContent = "Save food";
+        var cancel = document.createElement("button");
+        cancel.type = "button";
+        cancel.id = "foodCancel";
+        cancel.className = "remove-btn";
+        cancel.textContent = "Cancel";
+        cancel.hidden = true;
+        cancel.addEventListener("click", function () {
+          setFoodFormMode(null);
+        });
+        actions.appendChild(save);
+        actions.appendChild(cancel);
+        form.appendChild(actions);
+        card.appendChild(form);
+
+        var list = document.createElement("div");
+        list.id = "foodList";
+        card.appendChild(list);
+      }
+
+      function foodField(labelText, id, type) {
+        var label = document.createElement("label");
+        label.textContent = labelText;
+        var input = document.createElement("input");
+        input.id = id;
+        input.type = "text";
+        input.setAttribute("inputmode", type === "number" ? "numeric" : "text");
+        input.maxLength = type === "number" ? 5 : 120;
+        input.autocomplete = "off";
+        label.appendChild(input);
+        return label;
+      }
+
+      function renderMenu() {
+        if (!hasFoodBridge()) {
+          showMenuMessage("Custom foods need the latest ShiftFuel app. This guide still works.");
+          return;
+        }
+        if (!document.getElementById("foodForm")) buildFoodForm();
+        refreshFoodList();
+      }
+
       function mountLogButtons() {
         combos.forEach(function (combo) {
           if (combo.querySelector(".log-btn")) return;
@@ -1622,6 +2036,7 @@
       try {
         mountLogButtons();
         renderToday();
+        renderMenu();
       } catch (err) {
         /* The guide still works if logging fails to start. */
       }
