@@ -95,6 +95,7 @@ public class MainActivity extends AppCompatActivity {
 
         applyEdgeToEdgeInsets();
         applySystemBarAppearance();
+        LogArchive.sync(this);
         configureWebView();
         configureBackNavigation();
 
@@ -342,6 +343,14 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         applySystemBarAppearance();
+        boolean restored = LogArchive.sync(this);
+        if (restored && webView != null) {
+            webView.reload();
+        }
+        if (LogArchive.shouldAsk(this)) {
+            LogArchive.markAsked(this);
+            LogArchive.ask(this);
+        }
         activityRefreshHandler.removeCallbacks(activityRefreshTick);
         activityRefreshHandler.post(activityRefreshTick);
     }

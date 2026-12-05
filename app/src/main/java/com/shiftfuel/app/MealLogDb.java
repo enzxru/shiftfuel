@@ -16,7 +16,9 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 import java.util.TimeZone;
 import java.util.regex.Pattern;
@@ -234,6 +236,7 @@ final class MealLogDb extends SQLiteOpenHelper {
             put(entry, "foodId", foodId);
             JSONObject result = ok();
             put(result, "entry", entry);
+            touchArchive(db);
             return result.toString();
         }
     }
@@ -246,6 +249,7 @@ final class MealLogDb extends SQLiteOpenHelper {
             if (removed == 0) {
                 throw new IllegalArgumentException("Meal not found");
             }
+            touchArchive(db);
             JSONObject result = ok();
             put(result, "id", entryId);
             return result.toString();
@@ -318,6 +322,7 @@ final class MealLogDb extends SQLiteOpenHelper {
             put(food, "carbs", carbs);
             put(food, "fat", fat);
             put(food, "source", "custom");
+            touchArchive(db);
             JSONObject result = ok();
             put(result, "food", food);
             return result.toString();
@@ -336,10 +341,189 @@ final class MealLogDb extends SQLiteOpenHelper {
             if (removed == 0) {
                 throw new IllegalArgumentException("Food not found");
             }
+            touchArchive(db);
             JSONObject result = ok();
             put(result, "id", foodId);
             return result.toString();
         }
+    }
+
+    /**
+     * Restores Downloads/ShiftFuel when this install has no meals or custom foods.
+     * Otherwise refreshes that file from the private database. Returns true when rows were restored.
+     */
+    boolean syncArchive() {
+        synchronized (lock) {
+            SQLiteDatabase db = getWritableDatabase();
+            if (!personalEmpty(db)) {
+                touchArchive(db);
+                return false;
+            }
+            String json = LogArchive.read(appContext);
+            if (json == null || json.trim().isEmpty()) {
+                return false;
+            }
+            return importPersonal(db, json) > 0;
+        }
+    }
+
+    private boolean personalEmpty(SQLiteDatabase db) {
+        return count(db, "SELECT COUNT(*) FROM entries") == 0
+                && count(db, "SELECT COUNT(*) FROM foods WHERE source = 'custom'") == 0;
+    }
+
+    private static long count(SQLiteDatabase db, String sql) {
+        try (Cursor cursor = db.rawQuery(sql, null)) {
+            cursor.moveToFirst();
+            return cursor.getLong(0);
+        }
+    }
+
+    private void touchArchive(SQLiteDatabase db) {
+        try {
+            LogArchive.write(appContext, exportPersonal(db));
+        } catch (RuntimeException ex) {
+            Log.w(TAG, "Could not update the on-phone log copy", ex);
+        }
+    }
+
+    private String exportPersonal(SQLiteDatabase db) {
+        JSONArray foods = new JSONArray();
+        Map<Long, String> foodKeys = new HashMap<>();
+        try (Cursor cursor = db.query(
+                "foods",
+                null,
+                "source = ?",
+                new String[]{"custom"},
+                null,
+                null,
+                "id ASC"
+        )) {
+            while (cursor.moveToNext()) {
+                long id = cursor.getLong(cursor.getColumnIndexOrThrow("id"));
+                JSONObject food = new JSONObject();
+                put(food, "name", cursor.getString(cursor.getColumnIndexOrThrow("name")));
+                put(food, "kcal", cursor.getInt(cursor.getColumnIndexOrThrow("kcal")));
+                put(food, "protein", cursor.getInt(cursor.getColumnIndexOrThrow("protein")));
+                put(food, "carbs", cursor.getInt(cursor.getColumnIndexOrThrow("carbs")));
+                put(food, "fat", cursor.getInt(cursor.getColumnIndexOrThrow("fat")));
+                foods.put(food);
+                foodKeys.put(id, foodKey(food));
+            }
+        }
+        JSONArray entries = new JSONArray();
+        try (Cursor cursor = db.query("entries", null, null, null, null, null, "id ASC")) {
+            while (cursor.moveToNext()) {
+                JSONObject entry = new JSONObject();
+                put(entry, "date", cursor.getString(cursor.getColumnIndexOrThrow("local_date")));
+                put(entry, "slot", cursor.getString(cursor.getColumnIndexOrThrow("slot")));
+                put(entry, "name", cursor.getString(cursor.getColumnIndexOrThrow("name")));
+                put(entry, "kcal", cursor.getInt(cursor.getColumnIndexOrThrow("kcal")));
+                put(entry, "protein", cursor.getInt(cursor.getColumnIndexOrThrow("protein")));
+                put(entry, "carbs", cursor.getInt(cursor.getColumnIndexOrThrow("carbs")));
+                put(entry, "fat", cursor.getInt(cursor.getColumnIndexOrThrow("fat")));
+                int foodColumn = cursor.getColumnIndexOrThrow("food_id");
+                if (!cursor.isNull(foodColumn)) {
+                    String key = foodKeys.get(cursor.getLong(foodColumn));
+                    if (key != null) {
+                        put(entry, "foodKey", key);
+                    }
+                }
+                entries.put(entry);
+            }
+        }
+        JSONObject root = new JSONObject();
+        put(root, "version", 1);
+        put(root, "foods", foods);
+        put(root, "entries", entries);
+        return root.toString();
+    }
+
+    private int importPersonal(SQLiteDatabase db, String json) {
+        JSONObject root = parseObject(json, "Could not read the saved log");
+        JSONArray foods = root.optJSONArray("foods");
+        JSONArray entries = root.optJSONArray("entries");
+        if (foods == null) {
+            foods = new JSONArray();
+        }
+        if (entries == null) {
+            entries = new JSONArray();
+        }
+        db.beginTransaction();
+        try {
+            Map<String, Long> ids = new HashMap<>();
+            int restored = 0;
+            for (int i = 0; i < foods.length(); i++) {
+                JSONObject food = foods.optJSONObject(i);
+                if (food == null) {
+                    continue;
+                }
+                try {
+                    String name = requireName(food.optString("name", ""));
+                    int kcal = requireWhole(food, "kcal", KCAL_MAX);
+                    int protein = requireWhole(food, "protein", MACRO_MAX);
+                    int carbs = requireWhole(food, "carbs", MACRO_MAX);
+                    int fat = requireWhole(food, "fat", MACRO_MAX);
+                    ContentValues values = new ContentValues();
+                    values.put("name", name);
+                    values.put("kcal", kcal);
+                    values.put("protein", protein);
+                    values.put("carbs", carbs);
+                    values.put("fat", fat);
+                    values.put("source", "custom");
+                    long id = db.insertOrThrow("foods", null, values);
+                    JSONObject saved = new JSONObject();
+                    put(saved, "name", name);
+                    put(saved, "kcal", kcal);
+                    put(saved, "protein", protein);
+                    put(saved, "carbs", carbs);
+                    put(saved, "fat", fat);
+                    ids.put(foodKey(saved), id);
+                    restored++;
+                } catch (IllegalArgumentException ex) {
+                    Log.w(TAG, "Skipped a saved custom food", ex);
+                }
+            }
+            for (int i = 0; i < entries.length(); i++) {
+                JSONObject entry = entries.optJSONObject(i);
+                if (entry == null) {
+                    continue;
+                }
+                try {
+                    ContentValues values = new ContentValues();
+                    values.put("local_date", requireDate(entry.optString("date", "")));
+                    values.put("slot", requireSlot(entry.optString("slot", "")));
+                    values.put("name", requireName(entry.optString("name", "")));
+                    values.put("kcal", requireWhole(entry, "kcal", KCAL_MAX));
+                    values.put("protein", requireWhole(entry, "protein", MACRO_MAX));
+                    values.put("carbs", requireWhole(entry, "carbs", MACRO_MAX));
+                    values.put("fat", requireWhole(entry, "fat", MACRO_MAX));
+                    String key = entry.optString("foodKey", "");
+                    Long foodId = key.isEmpty() ? null : ids.get(key);
+                    if (foodId == null) {
+                        values.putNull("food_id");
+                    } else {
+                        values.put("food_id", foodId);
+                    }
+                    db.insertOrThrow("entries", null, values);
+                    restored++;
+                } catch (IllegalArgumentException ex) {
+                    Log.w(TAG, "Skipped a saved meal", ex);
+                }
+            }
+            db.setTransactionSuccessful();
+            return restored;
+        } finally {
+            db.endTransaction();
+        }
+    }
+
+    private static String foodKey(JSONObject food) {
+        return food.optString("name") + "|"
+                + food.optInt("kcal") + "|"
+                + food.optInt("protein") + "|"
+                + food.optInt("carbs") + "|"
+                + food.optInt("fat");
     }
 
     private void ensureCatalog(SQLiteDatabase db) {
