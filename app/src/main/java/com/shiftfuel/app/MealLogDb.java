@@ -28,7 +28,7 @@ import java.util.regex.Pattern;
 final class MealLogDb extends SQLiteOpenHelper {
 
     private static final String DB_NAME = "shiftfuel.db";
-    private static final int DB_VERSION = 2;
+    private static final int DB_VERSION = 3;
     private static final String TAG = "ShiftFuel";
     private static final Object IMPORT_LOCK = new Object();
     private static volatile boolean catalogReady;
@@ -358,6 +358,7 @@ final class MealLogDb extends SQLiteOpenHelper {
             if (count == 0) {
                 importBundledCatalog(db);
             }
+            importWawaFoods(db);
             catalogReady = true;
         }
     }
@@ -406,6 +407,88 @@ final class MealLogDb extends SQLiteOpenHelper {
         }
     }
 
+    /**
+     * Wawa ordered foods from the published interactive nutrition menu.
+     * A row is skipped when a Wawa entry with the same normalized name is already stored.
+     */
+    private void importWawaFoods(SQLiteDatabase db) {
+        try {
+            String json;
+            try (InputStream input = appContext.getAssets().open("wawa.json")) {
+                ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+                byte[] chunk = new byte[8192];
+                int read;
+                while ((read = input.read(chunk)) != -1) {
+                    buffer.write(chunk, 0, read);
+                }
+                json = buffer.toString(StandardCharsets.UTF_8.name());
+            }
+            JSONArray rows = new JSONArray(json);
+            java.util.HashSet<String> present = new java.util.HashSet<>();
+            try (Cursor cursor = db.rawQuery(
+                    "SELECT name FROM catalog WHERE source = 'wawa' OR LOWER(brand) = 'wawa' "
+                            + "OR LOWER(name) LIKE '%wawa%'",
+                    null
+            )) {
+                while (cursor.moveToNext()) {
+                    present.add(wawaKey(cursor.getString(0)));
+                }
+            }
+            db.beginTransaction();
+            try {
+                SQLiteStatement statement = db.compileStatement(
+                        "INSERT INTO catalog (name, brand, barcode, kcal100, protein100, carbs100, fat100, "
+                                + "kcal_srv, protein_srv, carbs_srv, fat_srv, serving_grams, serving_label, source) "
+                                + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+                );
+                for (int i = 0; i < rows.length(); i++) {
+                    JSONObject row = rows.getJSONObject(i);
+                    String name = row.getString("name").trim();
+                    String key = wawaKey(name);
+                    if (key.isEmpty() || !present.add(key)) {
+                        continue;
+                    }
+                    statement.clearBindings();
+                    statement.bindString(1, name);
+                    statement.bindString(2, "Wawa");
+                    statement.bindNull(3);
+                    statement.bindNull(4);
+                    statement.bindNull(5);
+                    statement.bindNull(6);
+                    statement.bindNull(7);
+                    statement.bindDouble(8, row.getDouble("kcal"));
+                    statement.bindDouble(9, row.getDouble("protein"));
+                    statement.bindDouble(10, row.getDouble("carbs"));
+                    statement.bindDouble(11, row.getDouble("fat"));
+                    statement.bindNull(12);
+                    statement.bindString(13, row.optString("serving", "1 order"));
+                    statement.bindString(14, "wawa");
+                    statement.executeInsert();
+                }
+                db.setTransactionSuccessful();
+            } finally {
+                db.endTransaction();
+            }
+        } catch (Exception ex) {
+            Log.e(TAG, "Could not load Wawa foods", ex);
+            throw new IllegalStateException("Could not load Wawa foods");
+        }
+    }
+
+    /** Same key for "Wawa Roasted Chicken Strip" and "Roasted Chicken Strip". */
+    static String wawaKey(String name) {
+        String text = name == null ? "" : name.toLowerCase(Locale.US).trim();
+        if (text.startsWith("*")) {
+            text = text.substring(1).trim();
+        }
+        text = text.replace("&", " and ");
+        text = text.replaceAll("[^a-z0-9]+", " ").trim();
+        if (text.startsWith("wawa ")) {
+            text = text.substring(5).trim();
+        }
+        return text;
+    }
+
     private JSONArray queryCatalog(SQLiteDatabase db, String query, int limit) {
         JSONArray foods = new JSONArray();
         String trimmed = query == null ? "" : query.trim().toLowerCase(Locale.US);
@@ -436,15 +519,16 @@ final class MealLogDb extends SQLiteOpenHelper {
             return foods;
         }
         int capped = Math.max(1, Math.min(limit, 30));
-        try (Cursor cursor = db.query(
-                "catalog",
-                null,
-                where.toString(),
-                args.toArray(new String[0]),
-                null,
-                null,
-                "CASE WHEN source = 'off' THEN 0 ELSE 1 END, LENGTH(name) ASC",
-                Integer.toString(capped)
+        String phrase = "%" + escapeLike(trimmed) + "%";
+        args.add(phrase);
+        args.add(phrase);
+        args.add(Integer.toString(capped));
+        try (Cursor cursor = db.rawQuery(
+                "SELECT * FROM catalog WHERE " + where
+                        + " ORDER BY CASE WHEN source = 'off' THEN 0 ELSE 1 END,"
+                        + " CASE WHEN LOWER(name) LIKE ? ESCAPE '\\' OR LOWER(brand) LIKE ? ESCAPE '\\' THEN 0 ELSE 1 END,"
+                        + " LENGTH(name) ASC LIMIT ?",
+                args.toArray(new String[0])
         )) {
             while (cursor.moveToNext()) {
                 add(foods, catalogJson(cursor));

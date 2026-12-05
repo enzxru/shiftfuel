@@ -2959,7 +2959,7 @@
         if (food.serving) {
           var serving = document.createElement("span");
           serving.className = "hint";
-          serving.textContent = food.serving + (food.source === "usda" ? " · USDA" : " · saved package");
+          serving.textContent = food.serving + (food.source === "usda" ? " · USDA" : (food.source === "wawa" ? " · Wawa" : " · saved package"));
           amountRow.appendChild(serving);
         }
 
