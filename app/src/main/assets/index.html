@@ -770,6 +770,62 @@
       letter-spacing: -0.03em;
     }
 
+    .today-summary {
+      display: grid;
+      justify-items: center;
+    }
+
+    .today-summary .ring {
+      flex: none;
+      width: min(9rem, 70%);
+    }
+
+    .meter-list {
+      display: grid;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .meter {
+      display: grid;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .meter-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .meter-top span:last-child {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .meter-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--ring-track);
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0;
+      border-radius: 999px;
+    }
+
+    .meter-note {
+      color: var(--text-dim);
+      font-size: 0.72rem;
+      line-height: 1.3;
+    }
+
     .today-list {
       display: grid;
       gap: 8px;
@@ -1628,6 +1684,18 @@
       /** Daily fat ceiling for Wawa + break combined. */
       var FAT_MAX = 70;
 
+      /**
+       * Daily protein target. Light Wawa is 73g. The highest-protein break that
+       * stays under the fat cap with it is 8pc classic wings at 64g (137g).
+       */
+      var PROTEIN_MAX = 140;
+
+      /**
+       * Daily carb target. Light Wawa is 10g. The highest-carb break that stays
+       * under the fat cap with it is the chicken sandwich and small fries at 80g.
+       */
+      var CARB_MAX = 90;
+
       /** Visual fill for the steps ring. Same 10,000-step patrol reference already in the guide. */
       var STEP_REFERENCE = 10000;
 
@@ -1791,6 +1859,43 @@
         figure.appendChild(label);
         figure.appendChild(note);
         return figure;
+      }
+
+      function makeMeter(spec) {
+        var row = document.createElement("div");
+        row.className = "meter";
+        var caption = spec.value > spec.goal
+          ? "Over the " + spec.goal + "g daily target"
+          : (spec.value === spec.goal
+            ? "At the " + spec.goal + "g daily target"
+            : "Daily target · " + spec.goal + "g");
+        row.setAttribute("aria-label", spec.aria + ". " + caption);
+
+        var top = document.createElement("div");
+        top.className = "meter-top";
+        var name = document.createElement("span");
+        name.textContent = spec.label;
+        var amount = document.createElement("span");
+        amount.textContent = spec.value + " / " + spec.goal + "g";
+        top.appendChild(name);
+        top.appendChild(amount);
+
+        var track = document.createElement("div");
+        track.className = "meter-track";
+        var fill = document.createElement("div");
+        fill.className = "meter-fill";
+        fill.style.width = (ringProgress(spec.value, spec.goal) * 100).toFixed(1) + "%";
+        fill.style.background = spec.color;
+        track.appendChild(fill);
+
+        var note = document.createElement("div");
+        note.className = "meter-note";
+        note.textContent = caption;
+
+        row.appendChild(top);
+        row.appendChild(track);
+        row.appendChild(note);
+        return row;
       }
 
       function paintGuideRings(kcal, fat) {
@@ -2059,52 +2164,44 @@
         var entries = log.entries || [];
         card.textContent = "";
 
-        var head = document.createElement("div");
-        head.className = "today-head";
-        var kcal = document.createElement("div");
-        kcal.className = "today-kcal";
-        kcal.textContent = fmt(totals.kcal) + " kcal";
-        var badge = document.createElement("div");
-        var over = totals.fat > FAT_MAX;
-        badge.className = "status " + (over ? "over" : "ok");
-        badge.textContent = over ? "Over cap" : (totals.fat === FAT_MAX ? "At cap" : "Under cap");
-        head.appendChild(kcal);
-        head.appendChild(badge);
-        card.appendChild(head);
-
-        var rings = document.createElement("div");
-        rings.className = "ring-row";
         var mode = MODES[activeMode];
-        rings.appendChild(makeRing({
-          value: totals.fat,
-          goal: FAT_MAX,
-          center: totals.fat + "g",
-          label: "Fat",
-          caption: "Logged · " + totals.fat + " of " + FAT_MAX + "g cap",
-          color: totals.fat > FAT_MAX ? "var(--over)" : "var(--ring-fat)",
-          aria: "Logged fat " + totals.fat + " of " + FAT_MAX + " grams"
-        }));
-        rings.appendChild(makeRing({
+        var summary = document.createElement("div");
+        summary.className = "today-summary";
+        summary.appendChild(makeRing({
           value: totals.kcal,
           goal: mode.max,
           center: fmt(totals.kcal),
           label: "Calories",
-          caption: "Logged · " + fmt(mode.min) + "–" + fmt(mode.max),
+          caption: "Daily target · " + fmt(mode.min) + "–" + fmt(mode.max),
           color: totals.kcal > mode.max ? "var(--over)" : (totals.kcal > 0 && totals.kcal < mode.min ? "var(--warn)" : "var(--ring-kcal)"),
-          aria: "Logged " + fmt(totals.kcal) + " calories toward " + fmt(mode.min) + " to " + fmt(mode.max)
+          aria: "Logged " + fmt(totals.kcal) + " calories toward the daily target " + fmt(mode.min) + " to " + fmt(mode.max)
         }));
-        card.appendChild(rings);
+        card.appendChild(summary);
 
-        var macros = document.createElement("div");
-        macros.className = "macros";
-        macros.style.marginTop = "0";
-        [["p", "P " + totals.protein + "g"], ["c", "C " + totals.carbs + "g"], ["f", "F " + totals.fat + "/" + FAT_MAX + "g"]].forEach(function (pair) {
-          var span = document.createElement("span");
-          span.className = "macro " + pair[0];
-          span.textContent = pair[1];
-          macros.appendChild(span);
-        });
-        card.appendChild(macros);
+        var meters = document.createElement("div");
+        meters.className = "meter-list";
+        meters.appendChild(makeMeter({
+          label: "Protein",
+          value: totals.protein,
+          goal: PROTEIN_MAX,
+          color: totals.protein > PROTEIN_MAX ? "var(--over)" : "var(--accent)",
+          aria: "Protein " + totals.protein + " of " + PROTEIN_MAX + " grams"
+        }));
+        meters.appendChild(makeMeter({
+          label: "Carbs",
+          value: totals.carbs,
+          goal: CARB_MAX,
+          color: totals.carbs > CARB_MAX ? "var(--over)" : "var(--warn)",
+          aria: "Carbs " + totals.carbs + " of " + CARB_MAX + " grams"
+        }));
+        meters.appendChild(makeMeter({
+          label: "Fat",
+          value: totals.fat,
+          goal: FAT_MAX,
+          color: totals.fat > FAT_MAX ? "var(--over)" : "var(--ring-fat)",
+          aria: "Fat " + totals.fat + " of " + FAT_MAX + " grams"
+        }));
+        card.appendChild(meters);
 
         if (!entries.length) {
           var empty = document.createElement("p");
