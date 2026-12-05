@@ -2456,6 +2456,7 @@
         var save = document.getElementById("foodSave");
         var cancel = document.getElementById("foodCancel");
         var error = document.getElementById("foodFormError");
+        clearFoodSaved();
         if (error) {
           error.hidden = true;
           error.textContent = "";
@@ -2482,7 +2483,22 @@
         document.getElementById("foodFat").value = food.fat;
       }
 
+      function clearFoodSaved() {
+        var note = document.getElementById("foodSaved");
+        if (!note) return;
+        note.hidden = true;
+        note.textContent = "";
+      }
+
+      function showFoodSaved(name) {
+        var note = document.getElementById("foodSaved");
+        if (!note) return;
+        note.hidden = false;
+        note.textContent = "Saved " + (name || "food") + ".";
+      }
+
       function showFoodError(message) {
+        clearFoodSaved();
         var error = document.getElementById("foodFormError");
         if (!error) return;
         error.hidden = false;
@@ -2654,27 +2670,60 @@
         refreshFoodList();
       }
 
-      function saveFoodFromForm(event) {
-        event.preventDefault();
-        if (!hasFoodBridge()) return;
-        var food = readFoodForm();
-        if (!food) {
-          showFoodError("Use a name and whole numbers. Kcal up to 20,000. Protein, carbs, and fat up to 2,000g.");
-          return;
+      var foodSaveLock = false;
+
+      function saveCustomFood(food, button, fromForm) {
+        if (!hasFoodBridge()) {
+          if (button) button.textContent = "Needs app update";
+          showFoodError("Custom foods need the latest ShiftFuel app.");
+          return false;
         }
         var result;
         try {
           result = JSON.parse(window.ShiftFuel.saveFood(JSON.stringify(food)));
         } catch (err) {
+          if (button && !fromForm) button.textContent = "Try again";
           showFoodError("Could not save that food.");
-          return;
+          if (!fromForm) setCatalogStatus("Could not save that food.");
+          return false;
         }
         if (!result || result.ok !== true) {
-          showFoodError((result && result.error) || "Could not save that food.");
-          return;
+          if (button && !fromForm) button.textContent = "Try again";
+          var message = (result && result.error) || "Could not save that food.";
+          showFoodError(message);
+          if (!fromForm) setCatalogStatus(message);
+          return false;
         }
-        setFoodFormMode(null);
+        var saved = (result.food && result.food.name) || food.name;
+        if (!document.getElementById("foodForm")) buildFoodForm();
+        if (fromForm) setFoodFormMode(null);
+        showFoodSaved(saved);
         refreshFoodList();
+        if (button && !fromForm) button.textContent = "Saved";
+        if (!fromForm) setCatalogStatus("Saved " + saved + ".");
+        var list = document.getElementById("foodList");
+        if (fromForm && list) list.scrollIntoView({ block: "nearest" });
+        return true;
+      }
+
+      function saveFoodFromForm(event) {
+        if (event && event.preventDefault) event.preventDefault();
+        if (foodSaveLock) return;
+        foodSaveLock = true;
+        try {
+          if (!hasFoodBridge()) {
+            showFoodError("Custom foods need the latest ShiftFuel app.");
+            return;
+          }
+          var food = readFoodForm();
+          if (!food) {
+            showFoodError("Use a name and whole numbers. Kcal up to 20,000. Protein, carbs, and fat up to 2,000g.");
+            return;
+          }
+          saveCustomFood(food, document.getElementById("foodSave"), true);
+        } finally {
+          foodSaveLock = false;
+        }
       }
 
       function buildFoodForm() {
@@ -2686,6 +2735,12 @@
         form.className = "food-form";
         form.autocomplete = "off";
         form.addEventListener("submit", saveFoodFromForm);
+        form.addEventListener("keydown", function (event) {
+          if (event.key === "Enter" && event.target && event.target.tagName === "INPUT") {
+            event.preventDefault();
+            saveFoodFromForm(event);
+          }
+        });
 
         var title = document.createElement("p");
         title.id = "foodFormTitle";
@@ -2717,10 +2772,14 @@
         var actions = document.createElement("div");
         actions.className = "food-actions";
         var save = document.createElement("button");
-        save.type = "submit";
+        save.type = "button";
         save.id = "foodSave";
         save.className = "log-btn";
         save.textContent = "Save food";
+        save.addEventListener("click", function (event) {
+          event.preventDefault();
+          saveFoodFromForm(event);
+        });
         var cancel = document.createElement("button");
         cancel.type = "button";
         cancel.id = "foodCancel";
@@ -2733,6 +2792,13 @@
         actions.appendChild(save);
         actions.appendChild(cancel);
         form.appendChild(actions);
+        var savedNote = document.createElement("p");
+        savedNote.id = "foodSaved";
+        savedNote.className = "hint";
+        savedNote.hidden = true;
+        savedNote.style.color = "var(--accent)";
+        savedNote.style.fontWeight = "700";
+        form.appendChild(savedNote);
         card.appendChild(form);
 
         var list = document.createElement("div");
@@ -2937,6 +3003,26 @@
         actions.appendChild(foodAction(logTargetLabel("Log break"), "log-btn", function (button) {
           logCatalogFood(food, amount.value, "break", button, "Log break");
         }));
+        var saveFoodBtn = foodAction("Save food", "log-btn", function (button) {
+          if (button.textContent === "Saved") return;
+          var scaled = scaleCatalogFood(food, amount.value);
+          if (!scaled) {
+            button.textContent = "Check the amount";
+            setCatalogStatus("Check the amount, then save.");
+            return;
+          }
+          saveCustomFood({
+            name: scaled.name,
+            kcal: scaled.kcal,
+            protein: scaled.protein,
+            carbs: scaled.carbs,
+            fat: scaled.fat
+          }, button, false);
+        });
+        actions.appendChild(saveFoodBtn);
+        amount.addEventListener("input", function () {
+          if (saveFoodBtn.textContent !== "Save food") saveFoodBtn.textContent = "Save food";
+        });
 
         card.appendChild(head);
         if (food.label) card.appendChild(meta);
