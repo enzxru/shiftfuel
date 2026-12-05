@@ -703,8 +703,6 @@
       font-size: 1rem;
     }
 
-    .glance { gap: 14px; }
-
     .ring-row {
       display: flex;
       justify-content: space-around;
@@ -1107,11 +1105,6 @@
         <strong>Shift Window</strong>
         <div class="time">2:30 PM – 10:30 PM</div>
         <div class="meta">Pre-shift Wawa ~2:00 PM · Break meal 6:30 PM · No full dinner at 11:00 PM</div>
-      </div>
-
-      <div class="today-card glance" id="guideGlance">
-        <p class="hint">Guide estimate. These rings follow the combos you pick, including meals marked ~. Logged food is on Today.</p>
-        <div class="ring-row" id="guideRings"></div>
       </div>
 
     <section aria-labelledby="mode-heading">
@@ -1905,31 +1898,6 @@
         return row;
       }
 
-      function paintGuideRings(kcal, fat) {
-        var row = document.getElementById("guideRings");
-        if (!row) return;
-        var mode = MODES[activeMode];
-        row.textContent = "";
-        row.appendChild(makeRing({
-          value: fat,
-          goal: FAT_MAX,
-          center: fat + "g",
-          label: "Fat",
-          caption: fat + " of " + FAT_MAX + "g cap",
-          color: fat > FAT_MAX ? "var(--over)" : "var(--ring-fat)",
-          aria: "Guide estimate, fat " + fat + " of " + FAT_MAX + " grams"
-        }));
-        row.appendChild(makeRing({
-          value: kcal,
-          goal: mode.max,
-          center: fmt(kcal),
-          label: "Calories",
-          caption: fmt(mode.min) + "–" + fmt(mode.max) + " " + mode.label,
-          color: kcal > mode.max ? "var(--over)" : (kcal > 0 && kcal < mode.min ? "var(--warn)" : "var(--ring-kcal)"),
-          aria: "Guide estimate, " + fmt(kcal) + " calories toward " + fmt(mode.min) + " to " + fmt(mode.max)
-        }));
-      }
-
       function updateTotals() {
         var preEl = selectedCombo("preshift");
         var brkEl = selectedCombo("break");
@@ -1950,7 +1918,6 @@
           breakdown.textContent =
             mode.label + " target " + fmt(mode.min) + "–" + fmt(mode.max) +
             " kcal · pick a pre-shift + break combo";
-          paintGuideRings(0, 0);
           updateFitHints();
           return;
         }
@@ -1997,7 +1964,6 @@
           detail += " · add the other meal for a full day read";
         }
         breakdown.textContent = detail;
-        paintGuideRings(totalK, totalF);
         updateFitHints();
       }
 
