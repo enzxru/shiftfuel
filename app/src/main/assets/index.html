@@ -31,7 +31,10 @@
       --spicy: #C4234E;
       --chip-bg: #EEF1F6;
       --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 0 0 1px rgba(16, 24, 40, 0.05);
-      --radius: 22px;
+      --radius: 26px;
+      --ring-track: rgba(16, 24, 40, 0.08);
+      --ring-fat: #C4892A;
+      --ring-kcal: #1F8A7B;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-right: env(safe-area-inset-right, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -63,6 +66,9 @@
         --spicy: #FF6B8A;
         --chip-bg: rgba(255, 255, 255, 0.08);
         --shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.06);
+        --ring-track: rgba(255, 255, 255, 0.12);
+        --ring-fat: #E0B15A;
+        --ring-kcal: #5ED0BE;
       }
     }
 
@@ -623,6 +629,70 @@
       gap: 12px;
     }
 
+    .glance { gap: 14px; }
+
+    .ring-row {
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .ring {
+      margin: 0;
+      flex: 1 1 0;
+      max-width: 9rem;
+      min-width: 0;
+      display: grid;
+      justify-items: center;
+      text-align: center;
+      gap: 2px;
+    }
+
+    .ring-face {
+      position: relative;
+      width: min(7.25rem, 100%);
+      aspect-ratio: 1;
+    }
+
+    .ring svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .ring-track,
+    .ring-arc {
+      fill: none;
+      stroke-width: 10;
+    }
+
+    .ring-track { stroke: var(--ring-track); }
+
+    .ring-arc { stroke-linecap: round; }
+
+    .ring-mid {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .ring-label {
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .ring-note {
+      color: var(--text-dim);
+      font-size: 0.72rem;
+      line-height: 1.3;
+    }
+
     .today-kcal {
       font-size: 2rem;
       font-weight: 700;
@@ -893,6 +963,11 @@
         <strong>Shift Window</strong>
         <div class="time">2:30 PM – 10:30 PM</div>
         <div class="meta">Pre-shift Wawa ~2:00 PM · Break meal 6:30 PM · No full dinner at 11:00 PM</div>
+      </div>
+
+      <div class="today-card glance" id="guideGlance">
+        <p class="hint">Guide estimate. These rings follow the combos you pick, including meals marked ~. Logged food is on Today.</p>
+        <div class="ring-row" id="guideRings"></div>
       </div>
 
     <section aria-labelledby="mode-heading">
@@ -1472,6 +1547,9 @@
       /** Daily fat ceiling for Wawa + break combined. */
       var FAT_MAX = 70;
 
+      /** Visual fill for the steps ring. Same 10,000-step patrol reference already in the guide. */
+      var STEP_REFERENCE = 10000;
+
       var activeMode = "control";
       var activeFilter = "all";
 
@@ -1580,6 +1658,85 @@
         }
       }
 
+      function ringProgress(value, goal) {
+        if (!goal || goal <= 0) return 0;
+        var progress = Number(value) / goal;
+        if (!isFinite(progress) || progress < 0) return 0;
+        return progress > 1 ? 1 : progress;
+      }
+
+      function makeRing(spec) {
+        var figure = document.createElement("figure");
+        figure.className = "ring";
+        figure.setAttribute("aria-label", spec.aria);
+
+        var face = document.createElement("div");
+        face.className = "ring-face";
+        var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", "0 0 120 120");
+        svg.setAttribute("aria-hidden", "true");
+        var track = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        track.setAttribute("class", "ring-track");
+        track.setAttribute("cx", "60");
+        track.setAttribute("cy", "60");
+        track.setAttribute("r", "48");
+        var arc = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        arc.setAttribute("class", "ring-arc");
+        arc.setAttribute("cx", "60");
+        arc.setAttribute("cy", "60");
+        arc.setAttribute("r", "48");
+        var length = 2 * Math.PI * 48;
+        var progress = ringProgress(spec.value, spec.goal);
+        arc.style.stroke = spec.color;
+        arc.style.strokeDasharray = length.toFixed(2);
+        arc.style.strokeDashoffset = ((1 - progress) * length).toFixed(2);
+        if (progress <= 0) arc.style.visibility = "hidden";
+        svg.appendChild(track);
+        svg.appendChild(arc);
+        var mid = document.createElement("div");
+        mid.className = "ring-mid";
+        mid.textContent = spec.center;
+        face.appendChild(svg);
+        face.appendChild(mid);
+
+        var label = document.createElement("div");
+        label.className = "ring-label";
+        label.textContent = spec.label;
+        var note = document.createElement("div");
+        note.className = "ring-note";
+        note.textContent = spec.caption;
+
+        figure.appendChild(face);
+        figure.appendChild(label);
+        figure.appendChild(note);
+        return figure;
+      }
+
+      function paintGuideRings(kcal, fat) {
+        var row = document.getElementById("guideRings");
+        if (!row) return;
+        var mode = MODES[activeMode];
+        row.textContent = "";
+        row.appendChild(makeRing({
+          value: fat,
+          goal: FAT_MAX,
+          center: fat + "g",
+          label: "Fat",
+          caption: fat + " of " + FAT_MAX + "g cap",
+          color: fat > FAT_MAX ? "var(--over)" : "var(--ring-fat)",
+          aria: "Guide estimate, fat " + fat + " of " + FAT_MAX + " grams"
+        }));
+        row.appendChild(makeRing({
+          value: kcal,
+          goal: mode.max,
+          center: fmt(kcal),
+          label: "Calories",
+          caption: fmt(mode.min) + "–" + fmt(mode.max) + " " + mode.label,
+          color: kcal > mode.max ? "var(--over)" : (kcal > 0 && kcal < mode.min ? "var(--warn)" : "var(--ring-kcal)"),
+          aria: "Guide estimate, " + fmt(kcal) + " calories toward " + fmt(mode.min) + " to " + fmt(mode.max)
+        }));
+      }
+
       function updateTotals() {
         var preEl = selectedCombo("preshift");
         var brkEl = selectedCombo("break");
@@ -1600,6 +1757,7 @@
           breakdown.textContent =
             mode.label + " target " + fmt(mode.min) + "–" + fmt(mode.max) +
             " kcal · pick a pre-shift + break combo";
+          paintGuideRings(0, 0);
           updateFitHints();
           return;
         }
@@ -1646,6 +1804,7 @@
           detail += " · add the other meal for a full day read";
         }
         breakdown.textContent = detail;
+        paintGuideRings(totalK, totalF);
         updateFitHints();
       }
 
@@ -1768,6 +1927,29 @@
         head.appendChild(kcal);
         head.appendChild(badge);
         card.appendChild(head);
+
+        var rings = document.createElement("div");
+        rings.className = "ring-row";
+        var mode = MODES[activeMode];
+        rings.appendChild(makeRing({
+          value: totals.fat,
+          goal: FAT_MAX,
+          center: totals.fat + "g",
+          label: "Fat",
+          caption: "Logged · " + totals.fat + " of " + FAT_MAX + "g cap",
+          color: totals.fat > FAT_MAX ? "var(--over)" : "var(--ring-fat)",
+          aria: "Logged fat " + totals.fat + " of " + FAT_MAX + " grams"
+        }));
+        rings.appendChild(makeRing({
+          value: totals.kcal,
+          goal: mode.max,
+          center: fmt(totals.kcal),
+          label: "Calories",
+          caption: "Logged · " + fmt(mode.min) + "–" + fmt(mode.max),
+          color: totals.kcal > mode.max ? "var(--over)" : (totals.kcal > 0 && totals.kcal < mode.min ? "var(--warn)" : "var(--ring-kcal)"),
+          aria: "Logged " + fmt(totals.kcal) + " calories toward " + fmt(mode.min) + " to " + fmt(mode.max)
+        }));
+        card.appendChild(rings);
 
         var macros = document.createElement("div");
         macros.className = "macros";
@@ -2620,6 +2802,21 @@
         intro.className = "hint";
         intro.textContent = "Read from Health Connect while ShiftFuel is open. Meals are not written back.";
         box.appendChild(intro);
+
+        if (typeof activity.steps === "number") {
+          var stepsRow = document.createElement("div");
+          stepsRow.className = "ring-row";
+          stepsRow.appendChild(makeRing({
+            value: activity.steps,
+            goal: STEP_REFERENCE,
+            center: fmt(activity.steps),
+            label: "Steps",
+            caption: "Measured · ring fills at the " + fmt(STEP_REFERENCE) + " step reference",
+            color: "var(--accent)",
+            aria: fmt(activity.steps) + " steps measured today. The ring fills at " + fmt(STEP_REFERENCE) + ", the patrol-day reference."
+          }));
+          box.appendChild(stepsRow);
+        }
 
         (activity.metrics || []).forEach(function (row) {
           addHealthRow(box, row.label || "Reading", row.value || "", row.note || "");
