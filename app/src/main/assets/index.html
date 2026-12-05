@@ -632,6 +632,73 @@
       gap: 12px;
     }
 
+    .day-picker {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 8px;
+    }
+
+    .day-picker input[type="date"] {
+      flex: 1 1 9rem;
+      min-width: 0;
+      min-height: 44px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 0 10px;
+      font: inherit;
+      font-size: 1rem;
+    }
+
+    .day-btn {
+      appearance: none;
+      border: 0;
+      background: var(--chip-bg);
+      color: var(--text);
+      border-radius: 999px;
+      min-height: 44px;
+      padding: 8px 14px;
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .day-btn:disabled {
+      opacity: 0.45;
+    }
+
+    .entry-edit {
+      display: grid;
+      gap: 8px;
+      grid-column: 1 / -1;
+    }
+
+    .entry-edit label {
+      display: grid;
+      gap: 4px;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .entry-edit input,
+    .entry-edit select {
+      width: 100%;
+      min-width: 0;
+      min-height: 44px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font: inherit;
+      font-size: 1rem;
+    }
+
     .glance { gap: 14px; }
 
     .ring-row {
@@ -726,9 +793,13 @@
     }
 
     .today-item .meta {
-      grid-column: 1;
+      grid-column: 1 / -1;
       color: var(--text-muted);
       font-size: 0.82rem;
+    }
+
+    .today-item .food-actions {
+      justify-content: flex-end;
     }
 
     .log-btn,
@@ -1452,6 +1523,13 @@
           <h2 id="today-heading">Today</h2>
           <span id="todayDate"></span>
         </div>
+        <div class="day-picker">
+          <button type="button" class="day-btn" id="dayPrev">Previous</button>
+          <input id="dayInput" type="date" aria-label="Choose a day" />
+          <button type="button" class="day-btn" id="dayNext">Next</button>
+          <button type="button" class="day-btn" id="dayToday">Today</button>
+        </div>
+        <p class="hint" id="dayNote"></p>
         <div class="today-card" id="todayCard" aria-live="polite">
           <p class="hint">Meal logging needs the latest ShiftFuel app. This guide still works.</p>
         </div>
@@ -1889,6 +1967,69 @@
         return now.getFullYear() + "-" + twoDigits(now.getMonth() + 1) + "-" + twoDigits(now.getDate());
       }
 
+      var selectedDate = todayKey();
+
+      function selectedLogDate() {
+        return selectedDate || todayKey();
+      }
+
+      function dateKeyFrom(date) {
+        return date.getFullYear() + "-" + twoDigits(date.getMonth() + 1) + "-" + twoDigits(date.getDate());
+      }
+
+      function shiftDate(key, delta) {
+        var parts = String(key || "").split("-");
+        var date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        date.setDate(date.getDate() + delta);
+        return dateKeyFrom(date);
+      }
+
+      function clampLogDate(key) {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return todayKey();
+        if (key < "2000-01-01") return "2000-01-01";
+        if (key > todayKey()) return todayKey();
+        return key;
+      }
+
+      function setLogDate(key) {
+        selectedDate = clampLogDate(key);
+        paintDayPicker();
+        refreshLogLabels();
+        renderToday();
+      }
+
+      function paintDayPicker() {
+        var input = document.getElementById("dayInput");
+        var next = document.getElementById("dayNext");
+        var note = document.getElementById("dayNote");
+        var day = selectedLogDate();
+        if (input) {
+          input.min = "2000-01-01";
+          input.max = todayKey();
+          input.value = day;
+        }
+        if (next) next.disabled = day >= todayKey();
+        if (note) {
+          note.textContent = day === todayKey()
+            ? "Showing today. Pick an earlier date to see or edit that log."
+            : "Showing " + formatDay(day) + ". New meals and saved edits go to this date only.";
+        }
+      }
+
+      function logTargetLabel(base) {
+        if (selectedLogDate() === todayKey()) return base;
+        return base + " · " + formatDay(selectedLogDate());
+      }
+
+      function refreshLogLabels() {
+        document.querySelectorAll(".log-btn").forEach(function (button) {
+          var text = button.textContent;
+          if (text.indexOf("Log this") === 0) button.textContent = logTargetLabel("Log this");
+          else if (text.indexOf("Log pre-shift") === 0) button.textContent = logTargetLabel("Log pre-shift");
+          else if (text.indexOf("Log break") === 0) button.textContent = logTargetLabel("Log break");
+        });
+      }
+
       function formatDay(key) {
         var parts = key.split("-");
         var date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
@@ -1968,7 +2109,9 @@
         if (!entries.length) {
           var empty = document.createElement("p");
           empty.className = "hint";
-          empty.textContent = "Nothing logged today. Use Log this on a combo or one of your foods.";
+          empty.textContent = selectedLogDate() === todayKey()
+            ? "Nothing logged today. Use Log this on a combo or one of your foods."
+            : "Nothing logged on " + formatDay(selectedLogDate()) + ". Log a meal from the guide or Foods, and it is saved to this date.";
           card.appendChild(empty);
           return;
         }
@@ -1984,6 +2127,15 @@
           var meta = document.createElement("div");
           meta.className = "meta";
           meta.textContent = slotLabel(entry.slot) + " · P " + entry.protein + "g · C " + entry.carbs + "g · F " + entry.fat + "g · " + fmt(entry.kcal) + " kcal";
+          var actions = document.createElement("div");
+          actions.className = "food-actions";
+          var edit = document.createElement("button");
+          edit.type = "button";
+          edit.className = "day-btn";
+          edit.textContent = "Edit";
+          edit.addEventListener("click", function () {
+            openEntryEdit(entry, item);
+          });
           var remove = document.createElement("button");
           remove.type = "button";
           remove.className = "remove-btn";
@@ -1991,18 +2143,148 @@
           remove.addEventListener("click", function () {
             removeEntry(entry.id, remove);
           });
+          actions.appendChild(edit);
+          actions.appendChild(remove);
           item.appendChild(name);
-          item.appendChild(remove);
+          item.appendChild(actions);
           item.appendChild(meta);
           list.appendChild(item);
         });
         card.appendChild(list);
       }
 
+      function openEntryEdit(entry, item) {
+        item.textContent = "";
+        item.style.display = "block";
+        var form = document.createElement("form");
+        form.className = "entry-edit";
+        form.addEventListener("submit", function (event) {
+          event.preventDefault();
+        });
+        function field(label, value, type) {
+          var wrap = document.createElement("label");
+          wrap.textContent = label;
+          var input = document.createElement("input");
+          input.type = type || "text";
+          input.value = value == null ? "" : String(value);
+          wrap.appendChild(input);
+          form.appendChild(wrap);
+          return input;
+        }
+        var nameInput = field("Name", entry.name || "");
+        var kcalInput = field("Calories", entry.kcal, "number");
+        var proteinInput = field("Protein g", entry.protein, "number");
+        var carbsInput = field("Carbs g", entry.carbs, "number");
+        var fatInput = field("Fat g", entry.fat, "number");
+        var dateInput = field("Date", entry.date || selectedLogDate(), "date");
+        dateInput.min = "2000-01-01";
+        dateInput.max = todayKey();
+        var slotWrap = document.createElement("label");
+        slotWrap.textContent = "Slot";
+        var slotInput = document.createElement("select");
+        [["preshift", "Pre-shift"], ["break", "Break"]].forEach(function (pair) {
+          var option = document.createElement("option");
+          option.value = pair[0];
+          option.textContent = pair[1];
+          if ((entry.slot || "preshift") === pair[0]) option.selected = true;
+          slotInput.appendChild(option);
+        });
+        slotWrap.appendChild(slotInput);
+        form.appendChild(slotWrap);
+        var note = document.createElement("p");
+        note.className = "hint";
+        note.textContent = "Save changes writes the edited meal, then removes the previous copy. Nothing changes until you save.";
+        form.appendChild(note);
+        var actions = document.createElement("div");
+        actions.className = "food-actions";
+        var save = document.createElement("button");
+        save.type = "button";
+        save.className = "log-btn";
+        save.textContent = "Save changes";
+        save.addEventListener("click", function () {
+          saveEntryEdit(entry, {
+            name: nameInput,
+            kcal: kcalInput,
+            protein: proteinInput,
+            carbs: carbsInput,
+            fat: fatInput,
+            date: dateInput,
+            slot: slotInput
+          }, save);
+        });
+        var cancel = document.createElement("button");
+        cancel.type = "button";
+        cancel.className = "day-btn";
+        cancel.textContent = "Cancel";
+        cancel.addEventListener("click", function () {
+          renderToday();
+        });
+        actions.appendChild(save);
+        actions.appendChild(cancel);
+        form.appendChild(actions);
+        item.appendChild(form);
+      }
+
+      function saveEntryEdit(entry, fields, button) {
+        var name = String(fields.name.value || "").replace(/\s+/g, " ").trim();
+        if (!name || name.length > 120) {
+          button.textContent = "Check name";
+          return;
+        }
+        var kcal = wholeNumber(fields.kcal.value, 20000);
+        var protein = wholeNumber(fields.protein.value, 2000);
+        var carbs = wholeNumber(fields.carbs.value, 2000);
+        var fat = wholeNumber(fields.fat.value, 2000);
+        var date = String(fields.date.value || "");
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < "2000-01-01" || date > todayKey() || dateKeyFrom(new Date(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10)))) !== date) {
+          button.textContent = "Check date";
+          return;
+        }
+        var slot = fields.slot.value === "break" ? "break" : "preshift";
+        if (kcal == null || protein == null || carbs == null || fat == null) {
+          button.textContent = "Check numbers";
+          return;
+        }
+        var added;
+        try {
+          added = JSON.parse(window.ShiftFuel.addLog(JSON.stringify({
+            name: name,
+            kcal: kcal,
+            protein: protein,
+            carbs: carbs,
+            fat: fat,
+            slot: slot,
+            date: date
+          })));
+        } catch (err) {
+          button.textContent = "Try again";
+          return;
+        }
+        if (!added || added.ok !== true) {
+          button.textContent = "Try again";
+          return;
+        }
+        var removed;
+        try {
+          removed = JSON.parse(window.ShiftFuel.removeLog(String(entry.id)));
+        } catch (err) {
+          renderToday();
+          return;
+        }
+        if (!removed || removed.ok !== true) {
+          renderToday();
+          return;
+        }
+        renderToday();
+      }
+
       function renderToday() {
-        var dateKey = todayKey();
+        var dateKey = selectedLogDate();
+        paintDayPicker();
+        var heading = document.getElementById("today-heading");
         var dateEl = document.getElementById("todayDate");
-        if (dateEl) dateEl.textContent = formatDay(dateKey);
+        if (heading) heading.textContent = dateKey === todayKey() ? "Today" : formatDay(dateKey);
+        if (dateEl) dateEl.textContent = dateKey === todayKey() ? formatDay(dateKey) : "Past day";
         if (!hasMealBridge()) {
           showTodayMessage("Meal logging needs the latest ShiftFuel app. This guide still works.");
           return;
@@ -2051,7 +2333,7 @@
           carbs: macros.c,
           fat: macros.f,
           slot: combo.getAttribute("data-slot"),
-          date: todayKey()
+          date: selectedLogDate()
         };
         var result;
         try {
@@ -2067,7 +2349,7 @@
         button.textContent = "Logged";
         renderToday();
         window.setTimeout(function () {
-          if (button.textContent === "Logged") button.textContent = "Log this";
+          if (button.textContent === "Logged") button.textContent = logTargetLabel("Log this");
         }, 1200);
       }
 
@@ -2212,10 +2494,10 @@
 
         var actions = document.createElement("div");
         actions.className = "food-actions";
-        actions.appendChild(foodAction("Log pre-shift", "log-btn", function (button) {
+        actions.appendChild(foodAction(logTargetLabel("Log pre-shift"), "log-btn", function (button) {
           logSavedFood(food, "preshift", button, "Log pre-shift");
         }));
-        actions.appendChild(foodAction("Log break", "log-btn", function (button) {
+        actions.appendChild(foodAction(logTargetLabel("Log break"), "log-btn", function (button) {
           logSavedFood(food, "break", button, "Log break");
         }));
         actions.appendChild(foodAction("Edit", "remove-btn", function () {
@@ -2264,7 +2546,7 @@
           carbs: food.carbs,
           fat: food.fat,
           slot: slot,
-          date: todayKey(),
+          date: selectedLogDate(),
           foodId: food.id
         };
         var result;
@@ -2281,7 +2563,7 @@
         button.textContent = "Logged";
         renderToday();
         window.setTimeout(function () {
-          if (button.textContent === "Logged") button.textContent = restoreLabel;
+          if (button.textContent === "Logged") button.textContent = logTargetLabel(restoreLabel);
         }, 1200);
       }
 
@@ -2578,10 +2860,10 @@
 
         var actions = document.createElement("div");
         actions.className = "food-actions";
-        actions.appendChild(foodAction("Log pre-shift", "log-btn", function (button) {
+        actions.appendChild(foodAction(logTargetLabel("Log pre-shift"), "log-btn", function (button) {
           logCatalogFood(food, amount.value, "preshift", button, "Log pre-shift");
         }));
-        actions.appendChild(foodAction("Log break", "log-btn", function (button) {
+        actions.appendChild(foodAction(logTargetLabel("Log break"), "log-btn", function (button) {
           logCatalogFood(food, amount.value, "break", button, "Log break");
         }));
 
@@ -2638,7 +2920,7 @@
             carbs: scaled.carbs,
             fat: scaled.fat,
             slot: slot,
-            date: todayKey()
+            date: selectedLogDate()
           })));
         } catch (err) {
           button.textContent = "Try again";
@@ -2651,7 +2933,7 @@
         button.textContent = "Logged";
         renderToday();
         window.setTimeout(function () {
-          if (button.textContent === "Logged") button.textContent = restoreLabel;
+          if (button.textContent === "Logged") button.textContent = logTargetLabel(restoreLabel);
         }, 1200);
       }
 
@@ -2886,13 +3168,32 @@
         }
       }
 
+      function mountDayPicker() {
+        var prev = document.getElementById("dayPrev");
+        var next = document.getElementById("dayNext");
+        var todayBtn = document.getElementById("dayToday");
+        var input = document.getElementById("dayInput");
+        if (prev) prev.addEventListener("click", function () {
+          setLogDate(shiftDate(selectedLogDate(), -1));
+        });
+        if (next) next.addEventListener("click", function () {
+          setLogDate(shiftDate(selectedLogDate(), 1));
+        });
+        if (todayBtn) todayBtn.addEventListener("click", function () {
+          setLogDate(todayKey());
+        });
+        if (input) input.addEventListener("change", function () {
+          setLogDate(input.value);
+        });
+      }
+
       function mountLogButtons() {
         combos.forEach(function (combo) {
           if (combo.querySelector(".log-btn")) return;
           var button = document.createElement("button");
           button.type = "button";
           button.className = "log-btn";
-          button.textContent = hasMealBridge() ? "Log this" : "Needs app update";
+          button.textContent = hasMealBridge() ? logTargetLabel("Log this") : "Needs app update";
           var nameEl = combo.querySelector(".name");
           button.setAttribute("aria-label", (hasMealBridge() ? "Log " : "Logging unavailable for ") + (nameEl ? nameEl.textContent.trim() : "this combo"));
           button.addEventListener("click", function (event) {
@@ -2910,6 +3211,7 @@
       updateTotals();
       window.ShiftFuelRenderActivity = renderActivity;
       try {
+        mountDayPicker();
         mountLogButtons();
         renderToday();
         renderMenu();
