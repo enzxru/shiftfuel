@@ -1172,7 +1172,7 @@
         <button type="button" class="filter" data-filter="wendys">Wendy's</button>
       </div>
 
-      <p class="hint" id="fitHint">Tap a combo. Green = mode kcal + ≤70g fat. Wingstop stays on Control days with Light Wawa. Macros are estimates (P / C / F).</p>
+      <p class="hint" id="fitHint">Tap a combo. Green = mode kcal + ≤70g fat. With Light Wawa, smaller Taco Bell and Wingstop builds stay under 70g. Macros are estimates (P / C / F).</p>
 
       <!-- PRE-SHIFT WAWA -->
       <div class="meal-block" data-restaurant="wawa" data-slot="preshift">
@@ -1249,12 +1249,13 @@
 
       <div class="meal-block" data-restaurant="tacobell" data-slot="break">
         <h3><span class="dot"></span> 6:30 PM · Taco Bell</h3>
+        <p class="hint">No veggies, beans, or side sauces. A Fire Sauce packet is 0 kcal. With Light Wawa (6g fat), the first four stay under the 70g day cap. Two chicken quesadillas plus a cheese quesadilla sits just over it.</p>
 
         <label class="combo" data-slot="break" data-kcal="510" data-p="35" data-c="40" data-f="20" data-brand="tacobell">
           <input type="radio" name="break" value="tb-soft" />
           <div class="body">
             <p class="name">2 Grilled Chicken Soft Tacos + Cheesy Rollup</p>
-            <p class="desc">No lettuce · Fire Sauce</p>
+            <p class="desc">No lettuce · Fire Sauce · with Light Wawa ≈ 26g fat · under the 70g cap</p>
             <div class="macros">
               <span class="macro p">P 35g</span>
               <span class="macro c">C 40g</span>
@@ -1269,7 +1270,7 @@
           <input type="radio" name="break" value="tb-chalupa" />
           <div class="body">
             <p class="name">Chicken Chalupa Supreme + Nacho Cheese Doritos Locos Taco</p>
-            <p class="desc">No lettuce/tomato · Fire Sauce</p>
+            <p class="desc">No lettuce/tomato · Fire Sauce · with Light Wawa ≈ 31g fat · under the 70g cap</p>
             <div class="macros">
               <span class="macro p">P 30g</span>
               <span class="macro c">C 42g</span>
@@ -1284,7 +1285,7 @@
           <input type="radio" name="break" value="tb-quesadilla" />
           <div class="body">
             <p class="name">Chicken Quesadilla + Grilled Chicken Soft Taco</p>
-            <p class="desc">No veggies · Fire Sauce</p>
+            <p class="desc">No veggies · Fire Sauce · with Light Wawa ≈ 38g fat · under the 70g cap</p>
             <div class="macros">
               <span class="macro p">P 45g</span>
               <span class="macro c">C 48g</span>
@@ -1295,7 +1296,37 @@
           <div class="side"><div class="kcal">~690</div></div>
         </label>
 
-        <a class="ext-link" href="https://www.tacobell.com/food/nutrition" target="_blank" rel="noopener">Taco Bell nutrition calculator →</a>
+        <label class="combo" data-slot="break" data-kcal="1320" data-p="68" data-c="124" data-f="62" data-brand="tacobell">
+          <input type="radio" name="break" value="tb-two-quesadilla-rollups" />
+          <div class="body">
+            <p class="name">2 Chicken Quesadillas + 2 Cheesy Roll Ups</p>
+            <p class="desc">Estimate: published items added together · no veggies or side sauce · with Light Wawa ≈ 68g fat · just under 70g</p>
+            <div class="macros">
+              <span class="macro p">P 68g</span>
+              <span class="macro c">C 124g</span>
+              <span class="macro f">F 62g</span>
+            </div>
+            <div class="tags"><span class="tag">No veggies</span><span class="tag">Near cap</span><span class="fit-tag"></span></div>
+          </div>
+          <div class="side"><div class="kcal">~1,320</div></div>
+        </label>
+
+        <label class="combo" data-slot="break" data-kcal="1420" data-p="70" data-c="131" data-f="68" data-brand="tacobell">
+          <input type="radio" name="break" value="tb-three-quesadillas" />
+          <div class="body">
+            <p class="name">2 Chicken Quesadillas + Cheese Quesadilla</p>
+            <p class="desc">Estimate: published items added together · no veggies or side sauce · with Light Wawa ≈ 74g fat · just over 70g</p>
+            <div class="macros">
+              <span class="macro p">P 70g</span>
+              <span class="macro c">C 131g</span>
+              <span class="macro f">F 68g</span>
+            </div>
+            <div class="tags"><span class="tag">No veggies</span><span class="tag">Near cap</span><span class="fit-tag"></span></div>
+          </div>
+          <div class="side"><div class="kcal">~1,420</div></div>
+        </label>
+
+        <a class="ext-link" href="https://www.tacobell.com/nutrition/info" target="_blank" rel="noopener">Taco Bell full nutrition →</a>
       </div>
 
       <div class="meal-block" data-restaurant="wingstop" data-slot="break">
@@ -1665,7 +1696,7 @@
           min: 1800,
           max: 2050,
           label: "Control Center Day",
-          note: "Seated day — 70g fat cap. With Light Wawa, sandwich, boneless + fries, and the smaller classic builds stay under. 10pc classic and 8 classic + fries land just over, on purpose."
+          note: "Seated day — 70g fat cap. With Light Wawa, sandwich, boneless + fries, and the smaller classic builds stay under. 10pc classic and 8 classic + fries land just over, on purpose. Taco Bell two-quesadilla roll ups stay just under; three quesadillas land just over."
         },
         tour: {
           min: 2000,
@@ -1786,11 +1817,11 @@
           var dayK = pre.kcal + brk.kcal;
           var dayF = pre.f + brk.f;
           if (fatFit(dayF) === "over") {
-            fitHint.textContent = "Over the " + FAT_MAX + "g fat cap (" + dayF + "g). Seated Wingstop stays under with Light Wawa plus the sandwich, boneless + fries, or a smaller classic.";
+            fitHint.textContent = "Over the " + FAT_MAX + "g fat cap (" + dayF + "g). With Light Wawa, the smaller Taco Bell builds and the two-quesadilla roll ups stay under. The three-quesadilla stack, 10pc classic, and 8 classic plus fries sit just over.";
           } else if (calorieFit(dayK, mode) === "ok") {
             fitHint.textContent = "In range for " + mode.label + " · " + fmt(mode.min) + "–" + fmt(mode.max) + " kcal · fat " + dayF + "/" + FAT_MAX + "g.";
           } else if (calorieFit(dayK, mode) === "under") {
-            fitHint.textContent = "Fat OK (" + dayF + "/" + FAT_MAX + "g) but under kcal. On Wingstop Control days that tradeoff is expected — Light Wawa keeps grease in check.";
+            fitHint.textContent = "Fat OK (" + dayF + "/" + FAT_MAX + "g) but under kcal. With Light Wawa, a day under 1,800 kcal is expected when fat stays at or under " + FAT_MAX + "g.";
           } else {
             fitHint.textContent = "Over kcal target — swap lighter while keeping fat ≤ " + FAT_MAX + "g.";
           }
@@ -1803,7 +1834,7 @@
             (needMin > 0 ? " and ~" + fmt(Math.max(0, needMin)) + "–" + fmt(Math.max(0, needMax)) + " kcal" : "") +
             " for " + mode.label + ". Green = fits.";
         } else {
-          fitHint.textContent = "Tap a combo. Green = fits mode kcal + ≤" + FAT_MAX + "g fat. Wingstop stays — Light Wawa on Control days.";
+          fitHint.textContent = "Tap a combo. Green = fits mode kcal + ≤" + FAT_MAX + "g fat. With Light Wawa, smaller Taco Bell and Wingstop builds stay under the fat cap.";
         }
       }
 
