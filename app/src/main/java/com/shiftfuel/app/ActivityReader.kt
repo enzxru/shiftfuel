@@ -93,7 +93,7 @@ class ActivityReader(private val context: Context) {
 
         if (allowed(StepsRecord::class)) {
             steps = aggregate(client, StepsRecord.COUNT_TOTAL, today, "steps") ?: 0L
-            metrics.put(metric("Steps", integer(steps), "Today"))
+            metrics.put(metric("Steps", integer(steps), dayWord(day, zone)))
         }
         if (allowed(DistanceRecord::class)) {
             val distance = aggregate(client, DistanceRecord.DISTANCE_TOTAL, today, "distance")
@@ -108,7 +108,7 @@ class ActivityReader(private val context: Context) {
         }
         if (allowed(FloorsClimbedRecord::class)) {
             val floors = aggregate(client, FloorsClimbedRecord.FLOORS_CLIMBED_TOTAL, today, "floors") ?: 0.0
-            metrics.put(metric("Floors", floorsLabel(floors), "Today"))
+            metrics.put(metric("Floors", floorsLabel(floors), dayWord(day, zone)))
         }
         if (allowed(ActiveCaloriesBurnedRecord::class)) {
             val energy = aggregate(client, ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL, today, "active calories")
@@ -138,14 +138,18 @@ class ActivityReader(private val context: Context) {
             val min = aggregate(client, HeartRateRecord.BPM_MIN, today, "heart rate min")
             val max = aggregate(client, HeartRateRecord.BPM_MAX, today, "heart rate max")
             if (avg != null) {
-                val note = if (min != null && max != null && min != max) "$min–$max bpm today" else "Today"
+                val note = if (min != null && max != null && min != max) {
+                    "$min–$max bpm · ${dayWord(day, zone)}"
+                } else {
+                    dayWord(day, zone)
+                }
                 metrics.put(metric("Heart rate", "$avg bpm", note))
             } else {
                 quiet.put("Heart rate")
             }
         }
         if (allowed(RestingHeartRateRecord::class)) {
-            val resting = latest(client, RestingHeartRateRecord::class, now.minus(Duration.ofDays(14)), now, "resting heart rate")
+            val resting = latest(client, RestingHeartRateRecord::class, start, end, "resting heart rate")
             if (resting != null) {
                 metrics.put(metric("Resting heart rate", "${resting.beatsPerMinute} bpm", whenLabel(resting.time, zone, day)))
             } else {
@@ -153,7 +157,7 @@ class ActivityReader(private val context: Context) {
             }
         }
         if (allowed(SleepSessionRecord::class)) {
-            val sessions = readSleep(client, now)
+            val sessions = readSleep(client, today)
             if (sessions.isEmpty()) {
                 quiet.put("Sleep")
             } else {
@@ -165,7 +169,7 @@ class ActivityReader(private val context: Context) {
             }
         }
         addLatest(metrics, quiet, "Weight", allowed(WeightRecord::class)) {
-            val record = latest(client, WeightRecord::class, now.minus(Duration.ofDays(400)), now, "weight")
+            val record = latest(client, WeightRecord::class, start, end, "weight")
             record?.let {
                 metric(
                     "Weight",
@@ -175,23 +179,23 @@ class ActivityReader(private val context: Context) {
             }
         }
         addLatest(metrics, quiet, "Height", allowed(HeightRecord::class)) {
-            val record = latest(client, HeightRecord::class, now.minus(Duration.ofDays(400)), now, "height")
+            val record = latest(client, HeightRecord::class, start, end, "height")
             record?.let { heightMetric(it, zone, day) }
         }
         addLatest(metrics, quiet, "Body fat", allowed(BodyFatRecord::class)) {
-            val record = latest(client, BodyFatRecord::class, now.minus(Duration.ofDays(400)), now, "body fat")
+            val record = latest(client, BodyFatRecord::class, start, end, "body fat")
             record?.let {
                 metric("Body fat", String.format(Locale.getDefault(), "%.1f%%", it.percentage.value), whenLabel(it.time, zone, day))
             }
         }
         addLatest(metrics, quiet, "Oxygen", allowed(OxygenSaturationRecord::class)) {
-            val record = latest(client, OxygenSaturationRecord::class, now.minus(Duration.ofDays(14)), now, "oxygen")
+            val record = latest(client, OxygenSaturationRecord::class, start, end, "oxygen")
             record?.let {
                 metric("Oxygen", String.format(Locale.getDefault(), "%.0f%%", it.percentage.value), whenLabel(it.time, zone, day))
             }
         }
         addLatest(metrics, quiet, "Blood pressure", allowed(BloodPressureRecord::class)) {
-            val record = latest(client, BloodPressureRecord::class, now.minus(Duration.ofDays(14)), now, "blood pressure")
+            val record = latest(client, BloodPressureRecord::class, start, end, "blood pressure")
             record?.let {
                 metric(
                     "Blood pressure",
@@ -201,7 +205,7 @@ class ActivityReader(private val context: Context) {
             }
         }
         addLatest(metrics, quiet, "Blood glucose", allowed(BloodGlucoseRecord::class)) {
-            val record = latest(client, BloodGlucoseRecord::class, now.minus(Duration.ofDays(14)), now, "blood glucose")
+            val record = latest(client, BloodGlucoseRecord::class, start, end, "blood glucose")
             record?.let {
                 metric(
                     "Blood glucose",
@@ -211,7 +215,7 @@ class ActivityReader(private val context: Context) {
             }
         }
         addLatest(metrics, quiet, "Temperature", allowed(BodyTemperatureRecord::class)) {
-            val record = latest(client, BodyTemperatureRecord::class, now.minus(Duration.ofDays(14)), now, "temperature")
+            val record = latest(client, BodyTemperatureRecord::class, start, end, "temperature")
             record?.let {
                 metric(
                     "Temperature",
@@ -221,7 +225,7 @@ class ActivityReader(private val context: Context) {
             }
         }
         addLatest(metrics, quiet, "Respiratory rate", allowed(RespiratoryRateRecord::class)) {
-            val record = latest(client, RespiratoryRateRecord::class, now.minus(Duration.ofDays(14)), now, "respiratory rate")
+            val record = latest(client, RespiratoryRateRecord::class, start, end, "respiratory rate")
             record?.let {
                 metric(
                     "Respiratory rate",
@@ -288,12 +292,12 @@ class ActivityReader(private val context: Context) {
         return json
     }
 
-    private suspend fun readSleep(client: HealthConnectClient, now: Instant): List<SleepSessionRecord> {
+    private suspend fun readSleep(client: HealthConnectClient, range: TimeRangeFilter): List<SleepSessionRecord> {
         return safe("sleep") {
             client.readRecords(
                 ReadRecordsRequest(
                     recordType = SleepSessionRecord::class,
-                    timeRangeFilter = TimeRangeFilter.between(now.minus(Duration.ofHours(36)), now.plusSeconds(60)),
+                    timeRangeFilter = range,
                     ascendingOrder = false,
                     pageSize = 8,
                 )
@@ -428,14 +432,20 @@ class ActivityReader(private val context: Context) {
         fun permissions(): Set<String> = KINDS.map { HealthPermission.getReadPermission(it.type) }.toSet()
 
         private fun parseDay(date: String?, zone: ZoneId): LocalDate {
+            val today = LocalDate.now(zone)
             if (date != null && date.length == 10) {
                 try {
-                    return LocalDate.parse(date)
+                    val parsed = LocalDate.parse(date)
+                    if (parsed.year in 2000..2100 && !parsed.isAfter(today)) return parsed
                 } catch (_: Exception) {
                     // Fall through to today.
                 }
             }
-            return LocalDate.now(zone)
+            return today
+        }
+
+        private fun dayWord(day: LocalDate, zone: ZoneId): String {
+            return if (day == LocalDate.now(zone)) "Today" else DAY.format(day)
         }
 
         private fun unavailable(reason: String): String {

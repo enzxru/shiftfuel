@@ -632,6 +632,10 @@
       gap: 12px;
     }
 
+    .day-switch {
+      margin: 0 0 18px;
+    }
+
     .day-picker {
       display: flex;
       flex-wrap: wrap;
@@ -1087,6 +1091,16 @@
         </div>
       </div>
     </header>
+
+    <div class="day-switch" role="group" aria-label="Day">
+      <div class="day-picker">
+        <button type="button" class="day-btn" id="dayPrev">Previous</button>
+        <input id="dayInput" type="date" aria-label="Choose a day" />
+        <button type="button" class="day-btn" id="dayNext">Next</button>
+        <button type="button" class="day-btn" id="dayToday">Today</button>
+      </div>
+      <p class="hint" id="dayNote"></p>
+    </div>
 
     <div id="viewGuide" class="view active">
       <div class="shift-window">
@@ -1579,13 +1593,6 @@
           <h2 id="today-heading">Today</h2>
           <span id="todayDate"></span>
         </div>
-        <div class="day-picker">
-          <button type="button" class="day-btn" id="dayPrev">Previous</button>
-          <input id="dayInput" type="date" aria-label="Choose a day" />
-          <button type="button" class="day-btn" id="dayNext">Next</button>
-          <button type="button" class="day-btn" id="dayToday">Today</button>
-        </div>
-        <p class="hint" id="dayNote"></p>
         <div class="today-card" id="todayCard" aria-live="polite">
           <p class="hint">Meal logging needs the latest ShiftFuel app. This guide still works.</p>
         </div>
@@ -2101,6 +2108,7 @@
         paintDayPicker();
         refreshLogLabels();
         renderToday();
+        renderActivity();
       }
 
       function paintDayPicker() {
@@ -2116,8 +2124,8 @@
         if (next) next.disabled = day >= todayKey();
         if (note) {
           note.textContent = day === todayKey()
-            ? "Showing today. Pick an earlier date to see or edit that log."
-            : "Showing " + formatDay(day) + ". New meals and saved edits go to this date only.";
+            ? "Showing today. The food log and Samsung Health use this day."
+            : "Showing " + formatDay(day) + ". The food log and Samsung Health use this day.";
         }
       }
 
@@ -3166,7 +3174,7 @@
         }
         var activity;
         try {
-          activity = JSON.parse(window.ShiftFuel.getActivity(todayKey()));
+          activity = JSON.parse(window.ShiftFuel.getActivity(selectedLogDate()));
         } catch (err) {
           showActivityMessage("Health data could not be read. The meal guide still works.", false);
           return;
@@ -3182,7 +3190,9 @@
         box.appendChild(title);
         var intro = document.createElement("p");
         intro.className = "hint";
-        intro.textContent = "Read from Health Connect while ShiftFuel is open. Meals are not written back.";
+        intro.textContent = selectedLogDate() === todayKey()
+          ? "Read from Health Connect for today while ShiftFuel is open. Meals are not written back."
+          : "Read from Health Connect for " + formatDay(selectedLogDate()) + ". Meals are not written back.";
         box.appendChild(intro);
 
         if (typeof activity.steps === "number") {
@@ -3195,7 +3205,7 @@
             label: "Steps",
             caption: "Measured · ring fills at the " + fmt(STEP_REFERENCE) + " step reference",
             color: "var(--accent)",
-            aria: fmt(activity.steps) + " steps measured today. The ring fills at " + fmt(STEP_REFERENCE) + ", the patrol-day reference."
+            aria: fmt(activity.steps) + " steps measured " + (selectedLogDate() === todayKey() ? "today" : "on " + formatDay(selectedLogDate())) + ". The ring fills at " + fmt(STEP_REFERENCE) + ", the patrol-day reference."
           }));
           box.appendChild(stepsRow);
         }
@@ -3222,7 +3232,9 @@
           var waiting = document.createElement("p");
           waiting.className = "hint";
           waiting.style.marginTop = "12px";
-          waiting.textContent = "No reading yet for " + quiet.join(", ") + ".";
+          waiting.textContent = selectedLogDate() === todayKey()
+            ? "No reading yet for " + quiet.join(", ") + "."
+            : "No reading on " + formatDay(selectedLogDate()) + " for " + quiet.join(", ") + ".";
           box.appendChild(waiting);
         }
 

@@ -84,8 +84,8 @@ final class ShiftFuelBridge {
     }
 
     /**
-     * Today's steps and exercise sessions. {@code available:false} when Health Connect
-     * cannot be read. This does not write nutrition.
+     * Health Connect readings for one local date. {@code available:false} when Health
+     * Connect cannot be read. This does not write nutrition.
      */
     @JavascriptInterface
     public String getActivity(String date) {
