@@ -3,11 +3,14 @@ package com.shiftfuel.app;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
+import android.graphics.drawable.ColorDrawable;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -30,6 +33,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import org.json.JSONObject;
@@ -54,6 +58,10 @@ public class MainActivity extends AppCompatActivity {
 
     private WebView webView;
     private SwipeRefreshLayout swipeRefresh;
+    private int safeTopCss;
+    private int safeRightCss;
+    private int safeBottomCss;
+    private int safeLeftCss;
     private ShiftFuelBridge shiftFuelBridge;
     private ActivityResultLauncher<Set<String>> activityPermissionLauncher;
     private ActivityResultLauncher<Intent> foodScanLauncher;
@@ -86,6 +94,7 @@ public class MainActivity extends AppCompatActivity {
         webView = findViewById(R.id.webView);
 
         applyEdgeToEdgeInsets();
+        applySystemBarAppearance();
         configureWebView();
         configureBackNavigation();
 
@@ -98,14 +107,69 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * The page paints the whole display, including under the punch hole and the
+     * gesture bar. Only the keyboard shrinks the WebView. Safe areas are CSS
+     * pixels so the title and tab bar clear those insets.
+     */
     private void applyEdgeToEdgeInsets() {
         View content = findViewById(android.R.id.content);
         ViewCompat.setOnApplyWindowInsetsListener(content, (v, windowInsets) -> {
-            Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
-            swipeRefresh.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            int types = WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout();
+            Insets bars = windowInsets.getInsets(types);
+            boolean imeVisible = windowInsets.isVisible(WindowInsetsCompat.Type.ime());
+            int imeBottom = windowInsets.getInsets(WindowInsetsCompat.Type.ime()).bottom;
+            int keyboard = 0;
+            int bottomPx = bars.bottom;
+            if (imeVisible && imeBottom > bars.bottom) {
+                keyboard = imeBottom;
+                bottomPx = 0;
+            }
+            swipeRefresh.setPadding(0, 0, 0, keyboard);
+            float density = getResources().getDisplayMetrics().density;
+            if (density <= 0f) {
+                density = 1f;
+            }
+            safeTopCss = Math.round(bars.top / density);
+            safeRightCss = Math.round(bars.right / density);
+            safeBottomCss = Math.round(bottomPx / density);
+            safeLeftCss = Math.round(bars.left / density);
+            publishScreenInsets();
             return WindowInsetsCompat.CONSUMED;
         });
         ViewCompat.requestApplyInsets(content);
+    }
+
+    private void applySystemBarAppearance() {
+        int night = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        boolean dark = night == Configuration.UI_MODE_NIGHT_YES;
+        int canvas = dark ? 0xFF010101 : 0xFFF4F6FA;
+        getWindow().setBackgroundDrawable(new ColorDrawable(canvas));
+        if (webView != null) {
+            webView.setBackgroundColor(canvas);
+        }
+        if (swipeRefresh != null) {
+            swipeRefresh.setProgressBackgroundColorSchemeColor(dark ? 0xFF1C1C1E : 0xFFFFFFFF);
+            swipeRefresh.setColorSchemeColors(dark ? 0xFF4DA3FF : 0xFF0381FE);
+        }
+        WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(
+                getWindow(),
+                getWindow().getDecorView()
+        );
+        controller.setAppearanceLightStatusBars(!dark);
+        controller.setAppearanceLightNavigationBars(!dark);
+    }
+
+    private void publishScreenInsets() {
+        if (webView == null) {
+            return;
+        }
+        String script = "document.documentElement.style.setProperty('--safe-top','" + safeTopCss
+                + "px');document.documentElement.style.setProperty('--safe-right','" + safeRightCss
+                + "px');document.documentElement.style.setProperty('--safe-bottom','" + safeBottomCss
+                + "px');document.documentElement.style.setProperty('--safe-left','" + safeLeftCss
+                + "px');";
+        webView.evaluateJavascript(script, null);
     }
 
     @SuppressLint({"SetJavaScriptEnabled", "ObsoleteSdkInt", "AddJavascriptInterface"})
@@ -118,6 +182,12 @@ public class MainActivity extends AppCompatActivity {
         settings.setAllowContentAccess(false);
         settings.setAllowFileAccessFromFileURLs(false);
         settings.setAllowUniversalAccessFromFileURLs(false);
+        if (Build.VERSION.SDK_INT >= 33) {
+            settings.setAlgorithmicDarkeningAllowed(false);
+        } else if (Build.VERSION.SDK_INT >= 29) {
+            settings.setForceDark(WebSettings.FORCE_DARK_OFF);
+        }
+        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
 
         shiftFuelBridge = new ShiftFuelBridge(
                 getApplicationContext(),
@@ -148,6 +218,7 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 swipeRefresh.setRefreshing(false);
+                publishScreenInsets();
             }
 
             @Override
@@ -270,6 +341,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        applySystemBarAppearance();
         activityRefreshHandler.removeCallbacks(activityRefreshTick);
         activityRefreshHandler.post(activityRefreshTick);
     }
