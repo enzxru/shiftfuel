@@ -543,6 +543,7 @@ final class MealLogDb extends SQLiteOpenHelper {
                 importBundledCatalog(db);
             }
             importWawaFoods(db);
+            importChainFoods(db);
             catalogReady = true;
         }
     }
@@ -657,6 +658,87 @@ final class MealLogDb extends SQLiteOpenHelper {
             Log.e(TAG, "Could not load Wawa foods", ex);
             throw new IllegalStateException("Could not load Wawa foods");
         }
+    }
+
+    /**
+     * Fast-food items published by chains that have a restaurant within 25 miles
+     * of both Malvern and King of Prussia. A row is skipped when that chain
+     * already has the same normalized name.
+     */
+    private void importChainFoods(SQLiteDatabase db) {
+        try {
+            String json;
+            try (InputStream input = appContext.getAssets().open("chains.json")) {
+                ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+                byte[] chunk = new byte[8192];
+                int read;
+                while ((read = input.read(chunk)) != -1) {
+                    buffer.write(chunk, 0, read);
+                }
+                json = buffer.toString(StandardCharsets.UTF_8.name());
+            }
+            JSONArray rows = new JSONArray(json);
+            java.util.HashSet<String> present = new java.util.HashSet<>();
+            try (Cursor cursor = db.rawQuery(
+                    "SELECT name, source FROM catalog WHERE source IN ('chickfila','chipotle','arbys')",
+                    null
+            )) {
+                while (cursor.moveToNext()) {
+                    present.add(cursor.getString(1) + "|" + chainKey(cursor.getString(0)));
+                }
+            }
+            db.beginTransaction();
+            try {
+                SQLiteStatement statement = db.compileStatement(
+                        "INSERT INTO catalog (name, brand, barcode, kcal100, protein100, carbs100, fat100, "
+                                + "kcal_srv, protein_srv, carbs_srv, fat_srv, serving_grams, serving_label, source) "
+                                + "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+                );
+                for (int i = 0; i < rows.length(); i++) {
+                    JSONObject row = rows.getJSONObject(i);
+                    String name = row.optString("name", "").trim();
+                    String source = row.optString("source", "").trim();
+                    String key = source + "|" + chainKey(name);
+                    if (name.isEmpty() || source.isEmpty() || !present.add(key)) {
+                        continue;
+                    }
+                    if (!row.has("kcal") || !row.has("protein") || !row.has("carbs") || !row.has("fat")) {
+                        present.remove(key);
+                        continue;
+                    }
+                    statement.clearBindings();
+                    statement.bindString(1, name);
+                    statement.bindString(2, row.optString("brand", ""));
+                    statement.bindNull(3);
+                    statement.bindNull(4);
+                    statement.bindNull(5);
+                    statement.bindNull(6);
+                    statement.bindNull(7);
+                    statement.bindDouble(8, row.getDouble("kcal"));
+                    statement.bindDouble(9, row.getDouble("protein"));
+                    statement.bindDouble(10, row.getDouble("carbs"));
+                    statement.bindDouble(11, row.getDouble("fat"));
+                    statement.bindNull(12);
+                    statement.bindString(13, row.optString("serving", "1 serving"));
+                    statement.bindString(14, source);
+                    statement.executeInsert();
+                }
+                db.setTransactionSuccessful();
+            } finally {
+                db.endTransaction();
+            }
+        } catch (Exception ex) {
+            Log.e(TAG, "Could not load chain foods", ex);
+            throw new IllegalStateException("Could not load chain foods");
+        }
+    }
+
+    /** Lowercase name key shared by a chain import and a later copy of the same item. */
+    static String chainKey(String name) {
+        String text = name == null ? "" : name.toLowerCase(Locale.US).trim();
+        text = text.replace("&", " and ");
+        text = text.replaceAll("[^a-z0-9]+", " ").trim();
+        return text;
     }
 
     /** Same key for "Wawa Roasted Chicken Strip" and "Roasted Chicken Strip". */

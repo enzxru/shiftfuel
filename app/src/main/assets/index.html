@@ -2991,7 +2991,7 @@
         if (food.serving) {
           var serving = document.createElement("span");
           serving.className = "hint";
-          serving.textContent = food.serving + (food.source === "usda" ? " · USDA" : (food.source === "wawa" ? " · Wawa" : " · saved package"));
+          serving.textContent = food.serving + catalogSource(food);
           amountRow.appendChild(serving);
         }
 
@@ -3030,6 +3030,14 @@
         card.appendChild(amountRow);
         card.appendChild(actions);
         return card;
+      }
+
+      function catalogSource(food) {
+        if (!food) return "";
+        if (food.source === "usda") return " · USDA";
+        if (food.source === "wawa") return " · Wawa";
+        if (food.brand && food.source !== "off") return " · " + food.brand;
+        return " · saved package";
       }
 
       function scaleCatalogFood(food, rawAmount) {
