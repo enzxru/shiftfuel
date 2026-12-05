@@ -2229,9 +2229,6 @@
         item.style.display = "block";
         var form = document.createElement("form");
         form.className = "entry-edit";
-        form.addEventListener("submit", function (event) {
-          event.preventDefault();
-        });
         function field(label, value, type) {
           var wrap = document.createElement("label");
           wrap.textContent = label;
@@ -2272,7 +2269,8 @@
         save.type = "button";
         save.className = "log-btn";
         save.textContent = "Save changes";
-        save.addEventListener("click", function () {
+        function commitEdit(event) {
+          if (event && event.preventDefault) event.preventDefault();
           saveEntryEdit(entry, {
             name: nameInput,
             kcal: kcalInput,
@@ -2282,7 +2280,9 @@
             date: dateInput,
             slot: slotInput
           }, save);
-        });
+        }
+        form.addEventListener("submit", commitEdit);
+        save.addEventListener("click", commitEdit);
         var cancel = document.createElement("button");
         cancel.type = "button";
         cancel.className = "day-btn";

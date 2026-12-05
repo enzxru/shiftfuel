@@ -150,6 +150,7 @@ final class LogArchive {
         }
         File dest = new File(dir, FILE_NAME);
         File tmp = new File(dir, FILE_NAME + ".tmp");
+        File bak = new File(dir, FILE_NAME + ".bak");
         try (FileOutputStream out = new FileOutputStream(tmp)) {
             out.write(bytes);
             out.flush();
@@ -158,12 +159,24 @@ final class LogArchive {
             tmp.delete();
             return;
         }
-        if (dest.exists() && !dest.delete()) {
+        if (bak.exists() && !bak.delete()) {
+            Log.w(TAG, "Could not clear the previous Downloads log copy");
+        }
+        if (dest.exists() && !dest.renameTo(bak)) {
             Log.w(TAG, "Could not replace the Downloads log copy");
+            tmp.delete();
+            return;
         }
         if (!tmp.renameTo(dest)) {
             Log.w(TAG, "Could not move the Downloads log copy into place");
+            if (bak.exists() && !bak.renameTo(dest)) {
+                Log.w(TAG, "Could not restore the previous Downloads log copy");
+            }
             tmp.delete();
+            return;
+        }
+        if (bak.exists() && !bak.delete()) {
+            Log.w(TAG, "Could not remove the previous Downloads log copy");
         }
     }
 
