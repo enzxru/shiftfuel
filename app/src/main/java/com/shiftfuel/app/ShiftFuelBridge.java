@@ -6,6 +6,8 @@ import android.webkit.JavascriptInterface;
 
 import org.json.JSONObject;
 
+import java.util.function.Consumer;
+
 /**
  * Narrow bridge for the meal page. Methods take and return JSON strings.
  * Guide foods stay in the page. Activity is a foreground Health Connect read.
@@ -19,11 +21,16 @@ final class ShiftFuelBridge {
     private final MealLogDb db;
     private final ActivityReader activityReader;
     private final Runnable requestAccess;
+    private final Consumer<String> requestScan;
 
-    ShiftFuelBridge(Context context, Runnable requestAccess) {
+    ShiftFuelBridge(Context context, Runnable requestAccess, Consumer<String> requestScan) {
         db = new MealLogDb(context);
         activityReader = new ActivityReader(context);
         this.requestAccess = requestAccess;
+        this.requestScan = requestScan;
+        Thread warmer = new Thread(db::warmCatalog, "shiftfuel-catalog");
+        warmer.setDaemon(true);
+        warmer.start();
     }
 
     @JavascriptInterface
@@ -54,6 +61,26 @@ final class ShiftFuelBridge {
     @JavascriptInterface
     public String deleteFood(String id) {
         return guard(() -> db.deleteFood(id));
+    }
+
+    /** USDA catalog on the phone, plus packaged foods saved from a search or barcode. */
+    @JavascriptInterface
+    public String searchFoods(String query) {
+        return guard(() -> FoodLookup.search(db, query));
+    }
+
+    @JavascriptInterface
+    public void requestBarcodeScan() {
+        if (requestScan != null) {
+            requestScan.accept("barcode");
+        }
+    }
+
+    @JavascriptInterface
+    public void requestPlateScan() {
+        if (requestScan != null) {
+            requestScan.accept("plate");
+        }
     }
 
     /**

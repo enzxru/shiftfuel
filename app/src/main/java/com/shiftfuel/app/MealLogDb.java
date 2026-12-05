@@ -5,11 +5,18 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+import android.database.sqlite.SQLiteStatement;
+import android.util.Log;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.List;
 import java.util.Locale;
 import java.util.TimeZone;
 import java.util.regex.Pattern;
@@ -21,16 +28,39 @@ import java.util.regex.Pattern;
 final class MealLogDb extends SQLiteOpenHelper {
 
     private static final String DB_NAME = "shiftfuel.db";
-    private static final int DB_VERSION = 1;
+    private static final int DB_VERSION = 2;
+    private static final String TAG = "ShiftFuel";
+    private static final Object IMPORT_LOCK = new Object();
+    private static volatile boolean catalogReady;
     private static final Pattern DATE = Pattern.compile("\\d{4}-\\d{2}-\\d{2}");
     private static final int NAME_MAX = 120;
     private static final int KCAL_MAX = 20000;
     private static final int MACRO_MAX = 2000;
 
+    private static final String CATALOG_SQL =
+            "CREATE TABLE catalog ("
+                    + "id INTEGER PRIMARY KEY AUTOINCREMENT,"
+                    + "name TEXT NOT NULL,"
+                    + "brand TEXT NOT NULL DEFAULT '',"
+                    + "barcode TEXT,"
+                    + "kcal100 REAL,"
+                    + "protein100 REAL,"
+                    + "carbs100 REAL,"
+                    + "fat100 REAL,"
+                    + "kcal_srv REAL,"
+                    + "protein_srv REAL,"
+                    + "carbs_srv REAL,"
+                    + "fat_srv REAL,"
+                    + "serving_grams REAL,"
+                    + "serving_label TEXT NOT NULL,"
+                    + "source TEXT NOT NULL)";
+
     private final Object lock = new Object();
+    private final Context appContext;
 
     MealLogDb(Context context) {
         super(context.getApplicationContext(), DB_NAME, null, DB_VERSION);
+        this.appContext = context.getApplicationContext();
     }
 
     @Override
@@ -58,11 +88,69 @@ final class MealLogDb extends SQLiteOpenHelper {
                         + "food_id INTEGER)"
         );
         db.execSQL("CREATE INDEX idx_entries_date ON entries(local_date)");
+        db.execSQL(CATALOG_SQL);
+        db.execSQL(
+                "CREATE UNIQUE INDEX idx_catalog_barcode ON catalog(barcode) "
+                        + "WHERE barcode IS NOT NULL AND barcode != ''"
+        );
     }
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // Version 1 is the first schema.
+        if (oldVersion < 2) {
+            db.execSQL(CATALOG_SQL);
+            db.execSQL(
+                    "CREATE UNIQUE INDEX idx_catalog_barcode ON catalog(barcode) "
+                            + "WHERE barcode IS NOT NULL AND barcode != ''"
+            );
+        }
+    }
+
+    /** Loads the bundled USDA catalog the first time a search needs it. */
+    void warmCatalog() {
+        synchronized (lock) {
+            ensureCatalog(getWritableDatabase());
+        }
+    }
+
+    String searchCatalog(String query, int limit) {
+        synchronized (lock) {
+            SQLiteDatabase db = getWritableDatabase();
+            ensureCatalog(db);
+            JSONArray foods = queryCatalog(db, query, limit);
+            JSONObject result = ok();
+            put(result, "foods", foods);
+            return result.toString();
+        }
+    }
+
+    void rememberPackaged(JSONObject food) {
+        synchronized (lock) {
+            SQLiteDatabase db = getWritableDatabase();
+            ensureCatalog(db);
+            String barcode = food.optString("barcode", "").trim();
+            String name = food.optString("name", "").trim();
+            if (name.isEmpty()) {
+                return;
+            }
+            if (!barcode.isEmpty()) {
+                try (Cursor cursor = db.query(
+                        "catalog",
+                        new String[]{"id"},
+                        "barcode = ?",
+                        new String[]{barcode},
+                        null,
+                        null,
+                        null
+                )) {
+                    if (cursor.moveToFirst()) {
+                        return;
+                    }
+                }
+            }
+            ContentValues values = catalogValues(food);
+            db.insert("catalog", null, values);
+        }
     }
 
     String getLog(String date) {
@@ -252,6 +340,187 @@ final class MealLogDb extends SQLiteOpenHelper {
             put(result, "id", foodId);
             return result.toString();
         }
+    }
+
+    private void ensureCatalog(SQLiteDatabase db) {
+        if (catalogReady) {
+            return;
+        }
+        synchronized (IMPORT_LOCK) {
+            if (catalogReady) {
+                return;
+            }
+            long count;
+            try (Cursor cursor = db.rawQuery("SELECT COUNT(*) FROM catalog", null)) {
+                cursor.moveToFirst();
+                count = cursor.getLong(0);
+            }
+            if (count == 0) {
+                importBundledCatalog(db);
+            }
+            catalogReady = true;
+        }
+    }
+
+    private void importBundledCatalog(SQLiteDatabase db) {
+        try {
+            String json;
+            try (InputStream input = appContext.getAssets().open("catalog.json")) {
+                ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+                byte[] chunk = new byte[8192];
+                int read;
+                while ((read = input.read(chunk)) != -1) {
+                    buffer.write(chunk, 0, read);
+                }
+                json = buffer.toString(StandardCharsets.UTF_8.name());
+            }
+            JSONArray rows = new JSONArray(json);
+            db.beginTransaction();
+            try {
+                SQLiteStatement statement = db.compileStatement(
+                        "INSERT INTO catalog (name, brand, barcode, kcal100, protein100, carbs100, fat100, "
+                                + "serving_grams, serving_label, source) VALUES (?,?,?,?,?,?,?,?,?,?)"
+                );
+                for (int i = 0; i < rows.length(); i++) {
+                    JSONArray row = rows.getJSONArray(i);
+                    statement.clearBindings();
+                    statement.bindString(1, row.getString(0));
+                    statement.bindString(2, "");
+                    statement.bindNull(3);
+                    statement.bindDouble(4, row.getDouble(1));
+                    statement.bindDouble(5, row.getDouble(2));
+                    statement.bindDouble(6, row.getDouble(3));
+                    statement.bindDouble(7, row.getDouble(4));
+                    statement.bindDouble(8, row.getDouble(5));
+                    statement.bindString(9, row.getString(6));
+                    statement.bindString(10, "usda");
+                    statement.executeInsert();
+                }
+                db.setTransactionSuccessful();
+            } finally {
+                db.endTransaction();
+            }
+        } catch (Exception ex) {
+            Log.e(TAG, "Could not load the food catalog", ex);
+            throw new IllegalStateException("Could not load the food catalog");
+        }
+    }
+
+    private JSONArray queryCatalog(SQLiteDatabase db, String query, int limit) {
+        JSONArray foods = new JSONArray();
+        String trimmed = query == null ? "" : query.trim().toLowerCase(Locale.US);
+        if (trimmed.length() < 2) {
+            return foods;
+        }
+        if (trimmed.length() > 60) {
+            trimmed = trimmed.substring(0, 60);
+        }
+        String[] tokens = trimmed.split("\\s+");
+        StringBuilder where = new StringBuilder();
+        List<String> args = new ArrayList<>();
+        int used = 0;
+        for (String token : tokens) {
+            if (token.isEmpty() || used == 5) {
+                continue;
+            }
+            String like = "%" + escapeLike(token) + "%";
+            if (where.length() > 0) {
+                where.append(" AND ");
+            }
+            where.append("(LOWER(name) LIKE ? ESCAPE '\\' OR LOWER(brand) LIKE ? ESCAPE '\\')");
+            args.add(like);
+            args.add(like);
+            used++;
+        }
+        if (used == 0) {
+            return foods;
+        }
+        int capped = Math.max(1, Math.min(limit, 30));
+        try (Cursor cursor = db.query(
+                "catalog",
+                null,
+                where.toString(),
+                args.toArray(new String[0]),
+                null,
+                null,
+                "CASE WHEN source = 'off' THEN 0 ELSE 1 END, LENGTH(name) ASC",
+                Integer.toString(capped)
+        )) {
+            while (cursor.moveToNext()) {
+                add(foods, catalogJson(cursor));
+            }
+        }
+        return foods;
+    }
+
+    private static ContentValues catalogValues(JSONObject food) {
+        ContentValues values = new ContentValues();
+        values.put("name", food.optString("name", "").trim());
+        values.put("brand", food.optString("brand", ""));
+        String barcode = food.optString("barcode", "").trim();
+        if (barcode.isEmpty()) {
+            values.putNull("barcode");
+        } else {
+            values.put("barcode", barcode);
+        }
+        putNullable(values, "kcal100", food, "kcal100");
+        putNullable(values, "protein100", food, "protein100");
+        putNullable(values, "carbs100", food, "carbs100");
+        putNullable(values, "fat100", food, "fat100");
+        putNullable(values, "kcal_srv", food, "kcalServing");
+        putNullable(values, "protein_srv", food, "proteinServing");
+        putNullable(values, "carbs_srv", food, "carbsServing");
+        putNullable(values, "fat_srv", food, "fatServing");
+        if (food.has("grams") && !food.isNull("grams")) {
+            values.put("serving_grams", food.optDouble("grams"));
+        } else {
+            values.put("serving_grams", 100);
+        }
+        String serving = food.optString("serving", "").trim();
+        values.put("serving_label", serving.isEmpty() ? "1 serving" : serving);
+        values.put("source", "off");
+        return values;
+    }
+
+    private static void putNullable(ContentValues values, String column, JSONObject food, String key) {
+        if (!food.has(key) || food.isNull(key)) {
+            values.putNull(column);
+            return;
+        }
+        values.put(column, food.optDouble(key));
+    }
+
+    private static JSONObject catalogJson(Cursor cursor) {
+        JSONObject food = new JSONObject();
+        put(food, "name", cursor.getString(cursor.getColumnIndexOrThrow("name")));
+        put(food, "brand", cursor.getString(cursor.getColumnIndexOrThrow("brand")));
+        int barcode = cursor.getColumnIndexOrThrow("barcode");
+        put(food, "barcode", cursor.isNull(barcode) ? "" : cursor.getString(barcode));
+        putNullableJson(food, "kcal100", cursor, "kcal100");
+        putNullableJson(food, "protein100", cursor, "protein100");
+        putNullableJson(food, "carbs100", cursor, "carbs100");
+        putNullableJson(food, "fat100", cursor, "fat100");
+        putNullableJson(food, "kcalServing", cursor, "kcal_srv");
+        putNullableJson(food, "proteinServing", cursor, "protein_srv");
+        putNullableJson(food, "carbsServing", cursor, "carbs_srv");
+        putNullableJson(food, "fatServing", cursor, "fat_srv");
+        putNullableJson(food, "grams", cursor, "serving_grams");
+        put(food, "serving", cursor.getString(cursor.getColumnIndexOrThrow("serving_label")));
+        put(food, "source", cursor.getString(cursor.getColumnIndexOrThrow("source")));
+        return food;
+    }
+
+    private static void putNullableJson(JSONObject food, String key, Cursor cursor, String column) {
+        int index = cursor.getColumnIndexOrThrow(column);
+        if (cursor.isNull(index)) {
+            put(food, key, null);
+        } else {
+            put(food, key, cursor.getDouble(index));
+        }
+    }
+
+    private static String escapeLike(String token) {
+        return token.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
     }
 
     private Long optionalFoodId(JSONObject input) {

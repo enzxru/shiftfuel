@@ -659,6 +659,7 @@
 
     .food-grid { grid-template-columns: 1fr 1fr; }
 
+    .catalog-field,
     .food-form input {
       width: 100%;
       min-width: 0;
@@ -706,7 +707,26 @@
     }
 
     .food-actions .log-btn,
-    .food-actions .remove-btn { margin-top: 0; }
+    .food-actions .remove-btn,
+    .scan-row .log-btn { margin-top: 0; }
+
+    .scan-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .catalog-amount {
+      width: 6.5rem;
+      min-height: 44px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 0 10px;
+      font: inherit;
+    }
 
     #activityBox {
       display: grid;
@@ -1316,6 +1336,15 @@
     </div>
 
     <div id="viewFoods" class="view">
+      <section aria-labelledby="catalog-heading" id="catalogSection">
+        <div class="section-title">
+          <h2 id="catalog-heading">Food catalog</h2>
+          <span>On this phone</span>
+        </div>
+        <div class="today-card" id="catalogCard">
+          <p class="hint">Search, barcode, and plate scan need the latest ShiftFuel app. The meal guide still works.</p>
+        </div>
+      </section>
       <section aria-labelledby="menu-heading" id="menuSection">
         <div class="section-title">
           <h2 id="menu-heading">My foods</h2>
@@ -2141,6 +2170,293 @@
         return label;
       }
 
+      function hasCatalogBridge() {
+        return !!(window.ShiftFuel && typeof window.ShiftFuel.searchFoods === "function");
+      }
+
+      function setCatalogStatus(message) {
+        var status = document.getElementById("catalogStatus");
+        if (!status) return;
+        status.textContent = message || "";
+      }
+
+      function renderCatalog() {
+        var card = document.getElementById("catalogCard");
+        if (!card || card.getAttribute("data-ready") === "1") return;
+        if (!hasCatalogBridge()) return;
+        card.textContent = "";
+        card.setAttribute("data-ready", "1");
+
+        var search = document.createElement("input");
+        search.className = "catalog-field";
+        search.type = "search";
+        search.placeholder = "Search foods";
+        search.setAttribute("aria-label", "Search foods");
+        search.autocomplete = "off";
+        search.enterKeyHint = "search";
+        card.appendChild(search);
+
+        var scans = document.createElement("div");
+        scans.className = "scan-row";
+        scans.appendChild(scanButton("Scan barcode", function () {
+          if (typeof window.ShiftFuel.requestBarcodeScan !== "function") {
+            setCatalogStatus("Barcode scan needs an app update.");
+            return;
+          }
+          setCatalogStatus("Opening the camera…");
+          window.ShiftFuel.requestBarcodeScan();
+        }));
+        scans.appendChild(scanButton("Scan plate", function () {
+          if (typeof window.ShiftFuel.requestPlateScan !== "function") {
+            setCatalogStatus("Plate scan needs an app update.");
+            return;
+          }
+          setCatalogStatus("Opening the camera…");
+          window.ShiftFuel.requestPlateScan();
+        }));
+        card.appendChild(scans);
+
+        var status = document.createElement("p");
+        status.id = "catalogStatus";
+        status.className = "hint";
+        status.textContent = "Generic foods are on this phone. A barcode lookup asks Open Food Facts for that package, then saves it here. Plate photos are not uploaded.";
+        card.appendChild(status);
+
+        var scanBox = document.createElement("div");
+        scanBox.id = "catalogScan";
+        card.appendChild(scanBox);
+
+        var results = document.createElement("div");
+        results.id = "catalogResults";
+        card.appendChild(results);
+
+        var timer = null;
+        search.addEventListener("input", function () {
+          window.clearTimeout(timer);
+          timer = window.setTimeout(function () {
+            runCatalogSearch(search.value);
+          }, 350);
+        });
+      }
+
+      function scanButton(label, onClick) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = "log-btn";
+        button.textContent = label;
+        button.addEventListener("click", onClick);
+        return button;
+      }
+
+      function runCatalogSearch(query) {
+        var results = document.getElementById("catalogResults");
+        if (!results || !hasCatalogBridge()) return;
+        var text = String(query || "").trim();
+        results.textContent = "";
+        if (text.length < 2) return;
+        var parsed;
+        try {
+          parsed = JSON.parse(window.ShiftFuel.searchFoods(text));
+        } catch (err) {
+          setCatalogStatus("Could not search the catalog.");
+          return;
+        }
+        if (!parsed || parsed.ok !== true) {
+          setCatalogStatus((parsed && parsed.error) || "Could not search the catalog.");
+          return;
+        }
+        var foods = parsed.foods || [];
+        if (!foods.length) {
+          setCatalogStatus("Nothing matched. Try another name, or add it under My foods.");
+          return;
+        }
+        setCatalogStatus(parsed.remote
+          ? "Showing foods on this phone, plus packaged matches that are now saved here."
+          : "Showing foods on this phone.");
+        foods.forEach(function (food) {
+          results.appendChild(catalogCard(food));
+        });
+      }
+
+      function catalogCard(food) {
+        var card = document.createElement("article");
+        card.className = "food-card";
+        var per100 = food.kcal100 != null;
+        var amount = document.createElement("input");
+        amount.className = "catalog-amount";
+        amount.type = "number";
+        amount.inputMode = "decimal";
+        if (per100) {
+          amount.min = "1";
+          amount.max = "1500";
+          amount.step = "1";
+          amount.value = String(food.grams && Number(food.grams) > 0 ? Math.round(Number(food.grams)) : 100);
+        } else {
+          amount.min = "0.5";
+          amount.max = "8";
+          amount.step = "0.5";
+          amount.value = "1";
+        }
+        amount.setAttribute("aria-label", per100 ? "Grams" : "Servings");
+
+        var head = document.createElement("div");
+        head.className = "head";
+        var name = document.createElement("p");
+        name.className = "name";
+        name.textContent = (food.brand ? food.brand + " " : "") + (food.name || "Food");
+        var kcal = document.createElement("div");
+        kcal.className = "kcal";
+        head.appendChild(name);
+        head.appendChild(kcal);
+
+        var macros = document.createElement("div");
+        macros.className = "macros";
+        macros.style.marginTop = "0";
+        var meta = document.createElement("p");
+        meta.className = "hint";
+        if (food.label) meta.textContent = "Looks like " + food.label + ". Confirm before logging.";
+
+        function paint() {
+          var scaled = scaleCatalogFood(food, amount.value);
+          kcal.textContent = scaled ? fmt(scaled.kcal) + " kcal" : "—";
+          macros.textContent = "";
+          if (!scaled) return;
+          [["p", "P " + scaled.protein + "g"], ["c", "C " + scaled.carbs + "g"], ["f", "F " + scaled.fat + "g"]].forEach(function (pair) {
+            var span = document.createElement("span");
+            span.className = "macro " + pair[0];
+            span.textContent = pair[1];
+            macros.appendChild(span);
+          });
+        }
+        amount.addEventListener("input", paint);
+        paint();
+
+        var amountRow = document.createElement("label");
+        amountRow.style.display = "grid";
+        amountRow.style.gap = "4px";
+        amountRow.style.color = "var(--text-muted)";
+        amountRow.style.fontSize = "0.78rem";
+        amountRow.style.fontWeight = "700";
+        amountRow.textContent = per100 ? "Grams" : "Servings";
+        amountRow.appendChild(amount);
+        if (food.serving) {
+          var serving = document.createElement("span");
+          serving.className = "hint";
+          serving.textContent = food.serving + (food.source === "usda" ? " · USDA" : " · saved package");
+          amountRow.appendChild(serving);
+        }
+
+        var actions = document.createElement("div");
+        actions.className = "food-actions";
+        actions.appendChild(foodAction("Log pre-shift", "log-btn", function (button) {
+          logCatalogFood(food, amount.value, "preshift", button, "Log pre-shift");
+        }));
+        actions.appendChild(foodAction("Log break", "log-btn", function (button) {
+          logCatalogFood(food, amount.value, "break", button, "Log break");
+        }));
+
+        card.appendChild(head);
+        if (food.label) card.appendChild(meta);
+        card.appendChild(macros);
+        card.appendChild(amountRow);
+        card.appendChild(actions);
+        return card;
+      }
+
+      function scaleCatalogFood(food, rawAmount) {
+        var amount = Number(rawAmount);
+        if (!isFinite(amount) || amount <= 0) return null;
+        var per100 = food.kcal100 != null;
+        var scale = per100 ? amount / 100 : amount;
+        var kcal = per100 ? food.kcal100 : food.kcalServing;
+        var protein = per100 ? food.protein100 : food.proteinServing;
+        var carbs = per100 ? food.carbs100 : food.carbsServing;
+        var fat = per100 ? food.fat100 : food.fatServing;
+        if (kcal == null) return null;
+        function whole(value) {
+          var rounded = Math.round(Number(value) * scale);
+          if (!isFinite(rounded) || rounded < 0) return null;
+          return rounded;
+        }
+        var scaled = {
+          kcal: whole(kcal),
+          protein: whole(protein || 0),
+          carbs: whole(carbs || 0),
+          fat: whole(fat || 0)
+        };
+        if (scaled.kcal == null || scaled.protein == null || scaled.carbs == null || scaled.fat == null) return null;
+        if (scaled.kcal > 20000 || scaled.protein > 2000 || scaled.carbs > 2000 || scaled.fat > 2000) return null;
+        var label = (food.brand ? food.brand + " " : "") + (food.name || "Food");
+        var portion = per100 ? Math.round(amount) + " g" : amount + " serving";
+        var full = label + ", " + portion;
+        scaled.name = full.length > 120 ? full.slice(0, 120).trim() : full;
+        return scaled;
+      }
+
+      function logCatalogFood(food, rawAmount, slot, button, restoreLabel) {
+        var scaled = scaleCatalogFood(food, rawAmount);
+        if (!scaled || !hasMealBridge()) {
+          button.textContent = "Try again";
+          return;
+        }
+        var result;
+        try {
+          result = JSON.parse(window.ShiftFuel.addLog(JSON.stringify({
+            name: scaled.name,
+            kcal: scaled.kcal,
+            protein: scaled.protein,
+            carbs: scaled.carbs,
+            fat: scaled.fat,
+            slot: slot,
+            date: todayKey()
+          })));
+        } catch (err) {
+          button.textContent = "Try again";
+          return;
+        }
+        if (!result || result.ok !== true) {
+          button.textContent = "Try again";
+          return;
+        }
+        button.textContent = "Logged";
+        renderToday();
+        window.setTimeout(function () {
+          if (button.textContent === "Logged") button.textContent = restoreLabel;
+        }, 1200);
+      }
+
+      function paintScan(payload) {
+        renderCatalog();
+        showView("foods");
+        var box = document.getElementById("catalogScan");
+        if (!box) return;
+        box.textContent = "";
+        if (!payload || payload.ok !== true) {
+          setCatalogStatus((payload && payload.error) || "Scan cancelled.");
+          return;
+        }
+        var foods = payload.foods || [];
+        if (payload.error) setCatalogStatus(payload.error);
+        else if (payload.kind === "plate") setCatalogStatus("Suggestions only. Log the ones that are actually on the plate.");
+        else setCatalogStatus("Barcode saved on this phone. Check the amount, then log it.");
+        if (!foods.length) return;
+        var title = document.createElement("p");
+        title.className = "hint";
+        title.textContent = payload.kind === "plate" ? "On the plate" : "Scanned package";
+        box.appendChild(title);
+        foods.forEach(function (food) {
+          box.appendChild(catalogCard(food));
+        });
+      }
+
+      window.ShiftFuelOnScan = function (raw) {
+        try {
+          paintScan(typeof raw === "string" ? JSON.parse(raw) : raw);
+        } catch (err) {
+          setCatalogStatus("Could not read that scan.");
+        }
+      };
+
       function renderMenu() {
         if (!hasFoodBridge()) {
           showMenuMessage("Custom foods need the latest ShiftFuel app. This guide still works.");
@@ -2164,7 +2480,10 @@
         document.body.classList.toggle("view-guide", name === "guide");
         try {
           if (name === "today") renderToday();
-          if (name === "foods") renderMenu();
+          if (name === "foods") {
+            renderMenu();
+            renderCatalog();
+          }
           if (name === "health") renderActivity();
         } catch (err) {
           /* Switching tabs must not break the guide. */
@@ -2349,6 +2668,7 @@
         mountLogButtons();
         renderToday();
         renderMenu();
+        renderCatalog();
         renderActivity();
       } catch (err) {
         /* The guide still works if logging fails to start. */

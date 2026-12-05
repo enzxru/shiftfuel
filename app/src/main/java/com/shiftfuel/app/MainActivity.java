@@ -21,6 +21,7 @@ import android.webkit.WebViewClient;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.health.connect.client.HealthConnectClient;
@@ -30,6 +31,8 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
+
+import org.json.JSONObject;
 
 import java.util.Locale;
 import java.util.Set;
@@ -53,6 +56,7 @@ public class MainActivity extends AppCompatActivity {
     private SwipeRefreshLayout swipeRefresh;
     private ShiftFuelBridge shiftFuelBridge;
     private ActivityResultLauncher<Set<String>> activityPermissionLauncher;
+    private ActivityResultLauncher<Intent> foodScanLauncher;
     private final Handler activityRefreshHandler = new Handler(Looper.getMainLooper());
     private final Runnable activityRefreshTick = new Runnable() {
         @Override
@@ -69,6 +73,10 @@ public class MainActivity extends AppCompatActivity {
         activityPermissionLauncher = registerForActivityResult(
                 PermissionController.createRequestPermissionResultContract(),
                 granted -> refreshActivityOnPage()
+        );
+        foodScanLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> deliverFoodScan(result.getData())
         );
 
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
@@ -111,7 +119,11 @@ public class MainActivity extends AppCompatActivity {
         settings.setAllowFileAccessFromFileURLs(false);
         settings.setAllowUniversalAccessFromFileURLs(false);
 
-        shiftFuelBridge = new ShiftFuelBridge(getApplicationContext(), this::requestActivityAccess);
+        shiftFuelBridge = new ShiftFuelBridge(
+                getApplicationContext(),
+                this::requestActivityAccess,
+                this::requestFoodScan
+        );
         webView.addJavascriptInterface(shiftFuelBridge, "ShiftFuel");
 
         webView.setWebViewClient(new WebViewClient() {
@@ -212,6 +224,30 @@ public class MainActivity extends AppCompatActivity {
         NetworkCapabilities capabilities = connectivityManager.getNetworkCapabilities(network);
         return capabilities != null
                 && capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET);
+    }
+
+    /** Camera scan. Safe to call from the JavaScript bridge thread. */
+    void requestFoodScan(String mode) {
+        runOnUiThread(() -> {
+            Intent intent = new Intent(this, FoodScanActivity.class);
+            intent.putExtra(FoodScanActivity.EXTRA_MODE, mode);
+            foodScanLauncher.launch(intent);
+        });
+    }
+
+    private void deliverFoodScan(Intent data) {
+        String json = data == null ? null : data.getStringExtra(FoodScanActivity.EXTRA_RESULT);
+        if (json == null) {
+            json = "{\"ok\":false,\"error\":\"Scan cancelled.\"}";
+        }
+        String script = "if (window.ShiftFuelOnScan) window.ShiftFuelOnScan(" + JSONObject.quote(json) + ");";
+        if (webView != null) {
+            webView.post(() -> {
+                if (webView != null) {
+                    webView.evaluateJavascript(script, null);
+                }
+            });
+        }
     }
 
     /** Health Connect permission UI. Safe to call from the JavaScript bridge thread. */
