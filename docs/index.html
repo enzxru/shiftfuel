@@ -1162,17 +1162,7 @@
         <span>Pick 1 Wawa + 1 break meal</span>
       </div>
 
-      <div class="filters" role="tablist" aria-label="Restaurant filter">
-        <button type="button" class="filter active" data-filter="all">All</button>
-        <button type="button" class="filter" data-filter="wawa">Wawa</button>
-        <button type="button" class="filter" data-filter="tacobell">Taco Bell</button>
-        <button type="button" class="filter" data-filter="wingstop">Wingstop</button>
-        <button type="button" class="filter" data-filter="cfa">Chick-fil-A</button>
-        <button type="button" class="filter" data-filter="bk">Burger King</button>
-        <button type="button" class="filter" data-filter="wendys">Wendy's</button>
-      </div>
-
-      <p class="hint" id="fitHint">Tap a combo. Green = mode kcal + ≤70g fat. With Light Wawa, smaller Taco Bell and Wingstop builds stay under 70g. Macros are estimates (P / C / F).</p>
+      <p class="hint" id="fitHint">Tap a combo. Green = mode kcal + ≤70g fat. Pick one break restaurant. With Light Wawa, the lighter builds stay under 70g. Macros are estimates (P / C / F).</p>
 
       <!-- PRE-SHIFT WAWA -->
       <div class="meal-block" data-restaurant="wawa" data-slot="preshift">
@@ -1227,9 +1217,20 @@
         <a class="ext-link" href="https://www.wawa.com/menu/nutrition" target="_blank" rel="noopener">Official Wawa nutrition →</a>
       </div>
 
+      <p class="hint">Break restaurant. One at a time. Pre-shift Wawa stays up top.</p>
+      <div class="filters" role="tablist" aria-label="Break restaurant">
+        <button type="button" class="filter active" data-filter="wawa" aria-pressed="true">Wawa</button>
+        <button type="button" class="filter" data-filter="tacobell" aria-pressed="false">Taco Bell</button>
+        <button type="button" class="filter" data-filter="wingstop" aria-pressed="false">Wingstop</button>
+        <button type="button" class="filter" data-filter="cfa" aria-pressed="false">Chick-fil-A</button>
+        <button type="button" class="filter" data-filter="bk" aria-pressed="false">Burger King</button>
+        <button type="button" class="filter" data-filter="wendys" aria-pressed="false">Wendy's</button>
+      </div>
+
       <!-- 6:30 BREAK -->
       <div class="meal-block" data-restaurant="wawa" data-slot="break">
         <h3><span class="dot"></span> 6:30 PM · Wawa Break</h3>
+        <p class="hint">No veggies or side sauces. With Light Wawa (6g fat), strips and the cheese quesadilla stay under the cap. The no-bun double lands just under 70g, and buffalo mac plus a no-bun burger sits just over.</p>
         <label class="combo" data-slot="break" data-kcal="650" data-p="35" data-c="55" data-f="22" data-brand="wawa">
           <input type="radio" name="break" value="wawa-shorti" />
           <div class="body">
@@ -1244,10 +1245,70 @@
           </div>
           <div class="side"><div class="kcal">~650</div></div>
         </label>
+
+        <label class="combo" data-slot="break" data-kcal="660" data-p="28" data-c="64" data-f="30" data-brand="wawa">
+          <input type="radio" name="break" value="wawa-strips-fries" />
+          <div class="body">
+            <p class="name">5 Chicken Strips + Fries</p>
+            <p class="desc">Estimate: published strips plus fries · no sauce · with Light Wawa ≈ 36g fat · under the 70g cap</p>
+            <div class="macros">
+              <span class="macro p">P 28g</span>
+              <span class="macro c">C 64g</span>
+              <span class="macro f">F 30g</span>
+            </div>
+            <div class="tags"><span class="tag">No dips</span><span class="fit-tag"></span></div>
+          </div>
+          <div class="side"><div class="kcal">~660</div></div>
+        </label>
+
+        <label class="combo" data-slot="break" data-kcal="600" data-p="30" data-c="42" data-f="33" data-brand="wawa">
+          <input type="radio" name="break" value="wawa-quesadilla" />
+          <div class="body">
+            <p class="name">Cheese Quesadilla</p>
+            <p class="desc">Published Wawa item · no veggies · with Light Wawa ≈ 39g fat · under the 70g cap</p>
+            <div class="macros">
+              <span class="macro p">P 30g</span>
+              <span class="macro c">C 42g</span>
+              <span class="macro f">F 33g</span>
+            </div>
+            <div class="tags"><span class="tag">No veggies</span><span class="fit-tag"></span></div>
+          </div>
+          <div class="side"><div class="kcal">~600</div></div>
+        </label>
+
+        <label class="combo" data-slot="break" data-kcal="720" data-p="40" data-c="0" data-f="62" data-brand="wawa">
+          <input type="radio" name="break" value="wawa-nobun-double" />
+          <div class="body">
+            <p class="name">No-Bun Burger, Double</p>
+            <p class="desc">Published Wawa item · 0g carbs, no bun or veggies · with Light Wawa ≈ 68g fat · just under 70g</p>
+            <div class="macros">
+              <span class="macro p">P 40g</span>
+              <span class="macro c">C 0g</span>
+              <span class="macro f">F 62g</span>
+            </div>
+            <div class="tags"><span class="tag">No veggies</span><span class="tag">Near cap</span><span class="fit-tag"></span></div>
+          </div>
+          <div class="side"><div class="kcal">~720</div></div>
+        </label>
+
+        <label class="combo" data-slot="break" data-kcal="1110" data-p="49" data-c="69" data-f="72" data-brand="wawa">
+          <input type="radio" name="break" value="wawa-buffalo-nobun" />
+          <div class="body">
+            <p class="name">Buffalo Mac &amp; Cheese, Large + No-Bun Burger</p>
+            <p class="desc">Estimate: published items added together · with Light Wawa ≈ 78g fat · just over 70g</p>
+            <div class="macros">
+              <span class="macro p">P 49g</span>
+              <span class="macro c">C 69g</span>
+              <span class="macro f">F 72g</span>
+            </div>
+            <div class="tags"><span class="tag spicy">Buffalo</span><span class="tag">Near cap</span><span class="fit-tag"></span></div>
+          </div>
+          <div class="side"><div class="kcal">~1,110</div></div>
+        </label>
         <a class="ext-link" href="https://www.wawa.com/menu/nutrition" target="_blank" rel="noopener">Wawa nutrition calculator →</a>
       </div>
 
-      <div class="meal-block" data-restaurant="tacobell" data-slot="break">
+      <div class="meal-block hidden" data-restaurant="tacobell" data-slot="break">
         <h3><span class="dot"></span> 6:30 PM · Taco Bell</h3>
         <p class="hint">No veggies, beans, or side sauces. A Fire Sauce packet is 0 kcal. With Light Wawa (6g fat), the first four stay under the 70g day cap. Two chicken quesadillas plus a cheese quesadilla sits just over it.</p>
 
@@ -1329,7 +1390,7 @@
         <a class="ext-link" href="https://www.tacobell.com/nutrition/info" target="_blank" rel="noopener">Taco Bell full nutrition →</a>
       </div>
 
-      <div class="meal-block" data-restaurant="wingstop" data-slot="break">
+      <div class="meal-block hidden" data-restaurant="wingstop" data-slot="break">
         <h3><span class="dot"></span> 6:30 PM · Wingstop</h3>
         <p class="hint">Dry rubs only — Hot Honey #1, Louisiana #2. No dipping sauces. With Light Wawa (6g fat), the first four stay under the 70g day cap. The last two sit just over it.</p>
 
@@ -1426,8 +1487,9 @@
         <a class="ext-link" href="https://www.wingstop.com/nutrition" target="_blank" rel="noopener">Wingstop nutrition calculator →</a>
       </div>
 
-      <div class="meal-block" data-restaurant="cfa" data-slot="break">
+      <div class="meal-block hidden" data-restaurant="cfa" data-slot="break">
         <h3><span class="dot"></span> 6:30 PM · Chick-fil-A</h3>
+        <p class="hint">No dipping sauces or veggies. With Light Wawa, grilled nuggets stay light. 10-count strips plus a small mac land just under 70g. Nuggets, medium mac, and medium fries sit just over.</p>
 
         <label class="combo" data-slot="break" data-kcal="470" data-p="45" data-c="30" data-f="18" data-brand="cfa">
           <input type="radio" name="break" value="cfa-nugs" />
@@ -1474,11 +1536,57 @@
           <div class="side"><div class="kcal">~830</div></div>
         </label>
 
+        <label class="combo" data-slot="break" data-kcal="510" data-p="98" data-c="4" data-f="11" data-brand="cfa">
+          <input type="radio" name="break" value="cfa-30-grilled" />
+          <div class="body">
+            <p class="name">30 ct Grilled Nuggets</p>
+            <p class="desc">Published Chick-fil-A item · no sauce · with Light Wawa ≈ 17g fat · under the 70g cap</p>
+            <div class="macros">
+              <span class="macro p">P 98g</span>
+              <span class="macro c">C 4g</span>
+              <span class="macro f">F 11g</span>
+            </div>
+            <div class="tags"><span class="tag">No dips</span><span class="fit-tag"></span></div>
+          </div>
+          <div class="side"><div class="kcal">~510</div></div>
+        </label>
+
+        <label class="combo" data-slot="break" data-kcal="1290" data-p="108" data-c="71" data-f="63" data-brand="cfa">
+          <input type="radio" name="break" value="cfa-10strips-mac" />
+          <div class="body">
+            <p class="name">10 ct Chick-n-Strips + Small Mac &amp; Cheese</p>
+            <p class="desc">Estimate: published items added together · no sauce · with Light Wawa ≈ 69g fat · just under 70g</p>
+            <div class="macros">
+              <span class="macro p">P 108g</span>
+              <span class="macro c">C 71g</span>
+              <span class="macro f">F 63g</span>
+            </div>
+            <div class="tags"><span class="tag">No dips</span><span class="tag">Near cap</span><span class="fit-tag"></span></div>
+          </div>
+          <div class="side"><div class="kcal">~1,290</div></div>
+        </label>
+
+        <label class="combo" data-slot="break" data-kcal="1250" data-p="65" data-c="89" data-f="70" data-brand="cfa">
+          <input type="radio" name="break" value="cfa-nugs-mac-fries" />
+          <div class="body">
+            <p class="name">12 ct Nuggets + Medium Mac &amp; Cheese + Medium Waffle Fries</p>
+            <p class="desc">Estimate: published items added together · no sauce · with Light Wawa ≈ 76g fat · just over 70g</p>
+            <div class="macros">
+              <span class="macro p">P 65g</span>
+              <span class="macro c">C 89g</span>
+              <span class="macro f">F 70g</span>
+            </div>
+            <div class="tags"><span class="tag">No dips</span><span class="tag">Near cap</span><span class="fit-tag"></span></div>
+          </div>
+          <div class="side"><div class="kcal">~1,250</div></div>
+        </label>
+
         <a class="ext-link" href="https://www.chick-fil-a.com/nutrition-allergens" target="_blank" rel="noopener">Chick-fil-A nutrition calculator →</a>
       </div>
 
-      <div class="meal-block" data-restaurant="bk" data-slot="break">
+      <div class="meal-block hidden" data-restaurant="bk" data-slot="break">
         <h3><span class="dot"></span> 6:30 PM · Burger King</h3>
+        <p class="hint">No dipping sauces. With Light Wawa, 20-count nuggets land on 70g. Nuggets, 12-count chicken fries, and large fries sit just over.</p>
 
         <label class="combo" data-slot="break" data-kcal="510" data-p="18" data-c="50" data-f="24" data-brand="bk">
           <input type="radio" name="break" value="bk-fries" />
@@ -1540,11 +1648,57 @@
           <div class="side"><div class="kcal">~470</div></div>
         </label>
 
+        <label class="combo" data-slot="break" data-kcal="820" data-p="30" data-c="71" data-f="45" data-brand="bk">
+          <input type="radio" name="break" value="bk-10nug-small" />
+          <div class="body">
+            <p class="name">10 Pc. Chicken Nuggets + Small French Fries</p>
+            <p class="desc">Estimate: published items added together · no sauce · with Light Wawa ≈ 51g fat · under the 70g cap</p>
+            <div class="macros">
+              <span class="macro p">P 30g</span>
+              <span class="macro c">C 71g</span>
+              <span class="macro f">F 45g</span>
+            </div>
+            <div class="tags"><span class="tag">No dips</span><span class="fit-tag"></span></div>
+          </div>
+          <div class="side"><div class="kcal">~820</div></div>
+        </label>
+
+        <label class="combo" data-slot="break" data-kcal="1030" data-p="53" data-c="62" data-f="64" data-brand="bk">
+          <input type="radio" name="break" value="bk-20nug" />
+          <div class="body">
+            <p class="name">20 Pc. Chicken Nuggets</p>
+            <p class="desc">Published Burger King item · no sauce · with Light Wawa ≈ 70g fat · on the cap</p>
+            <div class="macros">
+              <span class="macro p">P 53g</span>
+              <span class="macro c">C 62g</span>
+              <span class="macro f">F 64g</span>
+            </div>
+            <div class="tags"><span class="tag">No dips</span><span class="tag">Near cap</span><span class="fit-tag"></span></div>
+          </div>
+          <div class="side"><div class="kcal">~1,030</div></div>
+        </label>
+
+        <label class="combo" data-slot="break" data-kcal="1300" data-p="52" data-c="116" data-f="70" data-brand="bk">
+          <input type="radio" name="break" value="bk-nug-cfries-large" />
+          <div class="body">
+            <p class="name">10 Pc. Nuggets + 12 Pc. Chicken Fries + Large Fries</p>
+            <p class="desc">Estimate: published items added together · no sauce · with Light Wawa ≈ 76g fat · just over 70g</p>
+            <div class="macros">
+              <span class="macro p">P 52g</span>
+              <span class="macro c">C 116g</span>
+              <span class="macro f">F 70g</span>
+            </div>
+            <div class="tags"><span class="tag">No dips</span><span class="tag">Near cap</span><span class="fit-tag"></span></div>
+          </div>
+          <div class="side"><div class="kcal">~1,300</div></div>
+        </label>
+
         <a class="ext-link" href="https://www.bk.com/nutrition-explorer" target="_blank" rel="noopener">Burger King nutrition calculator →</a>
       </div>
 
-      <div class="meal-block" data-restaurant="wendys" data-slot="break">
+      <div class="meal-block hidden" data-restaurant="wendys" data-slot="break">
         <h3><span class="dot"></span> 6:30 PM · Wendy's</h3>
+        <p class="hint">No dipping sauces. With Light Wawa, spicy nuggets plus 4-count tenders stay just under 70g. Adding 3-count tenders and Jr. fries sits just over.</p>
 
         <label class="combo" data-slot="break" data-kcal="730" data-p="28" data-c="55" data-f="40" data-brand="wendys">
           <input type="radio" name="break" value="wen-nugs" />
@@ -1606,7 +1760,52 @@
           <div class="side"><div class="kcal">~680</div></div>
         </label>
 
-        <a class="ext-link" href="https://www.wendys.com/nutrition-info" target="_blank" rel="noopener">Wendy's nutrition calculator →</a>
+        <label class="combo" data-slot="break" data-kcal="560" data-p="44" data-c="29" data-f="30" data-brand="wendys">
+          <input type="radio" name="break" value="wen-4tenders" />
+          <div class="body">
+            <p class="name">4 PC. Tenders</p>
+            <p class="desc">Published Wendy's item · no sauce · with Light Wawa ≈ 36g fat · under the 70g cap</p>
+            <div class="macros">
+              <span class="macro p">P 44g</span>
+              <span class="macro c">C 29g</span>
+              <span class="macro f">F 30g</span>
+            </div>
+            <div class="tags"><span class="tag">No dips</span><span class="fit-tag"></span></div>
+          </div>
+          <div class="side"><div class="kcal">~560</div></div>
+        </label>
+
+        <label class="combo" data-slot="break" data-kcal="1030" data-p="70" data-c="51" data-f="61" data-brand="wendys">
+          <input type="radio" name="break" value="wen-spicy-4tenders" />
+          <div class="body">
+            <p class="name">10 PC. Spicy Nuggets + 4 PC. Tenders</p>
+            <p class="desc">Estimate: published items added together · no sauce · with Light Wawa ≈ 67g fat · just under 70g</p>
+            <div class="macros">
+              <span class="macro p">P 70g</span>
+              <span class="macro c">C 51g</span>
+              <span class="macro f">F 61g</span>
+            </div>
+            <div class="tags"><span class="tag spicy">Spicy</span><span class="tag">No dips</span><span class="tag">Near cap</span><span class="fit-tag"></span></div>
+          </div>
+          <div class="side"><div class="kcal">~1,030</div></div>
+        </label>
+
+        <label class="combo" data-slot="break" data-kcal="1150" data-p="63" data-c="79" data-f="65" data-brand="wendys">
+          <input type="radio" name="break" value="wen-spicy-3tenders-fries" />
+          <div class="body">
+            <p class="name">10 PC. Spicy Nuggets + 3 PC. Tenders + Jr. Fries</p>
+            <p class="desc">Estimate: published items added together · no sauce · with Light Wawa ≈ 71g fat · just over 70g</p>
+            <div class="macros">
+              <span class="macro p">P 63g</span>
+              <span class="macro c">C 79g</span>
+              <span class="macro f">F 65g</span>
+            </div>
+            <div class="tags"><span class="tag spicy">Spicy</span><span class="tag">No dips</span><span class="tag">Near cap</span><span class="fit-tag"></span></div>
+          </div>
+          <div class="side"><div class="kcal">~1,150</div></div>
+        </label>
+
+        <a class="ext-link" href="https://order.wendys.com/us/en/national/menu" target="_blank" rel="noopener">Wendy's nutrition calculator →</a>
       </div>
     </section>
     </div>
@@ -1731,7 +1930,7 @@
       var STEP_REFERENCE = 10000;
 
       var activeMode = "control";
-      var activeFilter = "all";
+      var activeFilter = "wawa";
 
       var modeButtons = document.querySelectorAll(".mode");
       var filterButtons = document.querySelectorAll(".filter");
@@ -1834,7 +2033,7 @@
             (needMin > 0 ? " and ~" + fmt(Math.max(0, needMin)) + "–" + fmt(Math.max(0, needMax)) + " kcal" : "") +
             " for " + mode.label + ". Green = fits.";
         } else {
-          fitHint.textContent = "Tap a combo. Green = fits mode kcal + ≤" + FAT_MAX + "g fat. With Light Wawa, smaller Taco Bell and Wingstop builds stay under the fat cap.";
+          fitHint.textContent = "Tap a combo. Green = fits mode kcal + ≤" + FAT_MAX + "g fat. Pick one break restaurant. With Light Wawa, the lighter builds stay under the fat cap.";
         }
       }
 
@@ -2012,20 +2211,15 @@
       function applyFilter(filter) {
         activeFilter = filter;
         filterButtons.forEach(function (btn) {
-          btn.classList.toggle("active", btn.getAttribute("data-filter") === filter);
+          var on = btn.getAttribute("data-filter") === filter;
+          btn.classList.toggle("active", on);
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
         });
 
         mealBlocks.forEach(function (block) {
           var restaurant = block.getAttribute("data-restaurant");
           var slot = block.getAttribute("data-slot");
-          var show;
-          if (filter === "all") {
-            show = true;
-          } else if (filter === "wawa") {
-            show = restaurant === "wawa";
-          } else {
-            show = (slot === "preshift" && restaurant === "wawa") || restaurant === filter;
-          }
+          var show = slot === "preshift" || restaurant === filter;
           block.classList.toggle("hidden", !show);
         });
       }
@@ -3407,7 +3601,7 @@
       }
 
       setMode("control");
-      applyFilter("all");
+      applyFilter("wawa");
       updateTotals();
       window.ShiftFuelRenderActivity = renderActivity;
       try {
