@@ -312,7 +312,8 @@
     .filters::-webkit-scrollbar { display: none; }
 
     .filter,
-    .place {
+    .place,
+    .kcal-band {
       appearance: none;
       white-space: nowrap;
       border: 1px solid var(--border);
@@ -326,14 +327,16 @@
       cursor: pointer;
     }
 
-    .filters.slim .place {
+    .filters.slim .place,
+    .filters.slim .kcal-band {
       min-height: 36px;
       padding: 6px 14px;
       font-size: 0.8125rem;
     }
 
     .filter.active,
-    .place.active {
+    .place.active,
+    .kcal-band.active {
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
@@ -582,7 +585,8 @@
       border: 1px solid transparent;
     }
 
-    .status.under {
+    .status.under,
+    .status.near {
       color: var(--warn);
       background: var(--warn-soft);
       border-color: rgba(234, 179, 8, 0.35);
@@ -1124,7 +1128,7 @@
       <div class="modes" role="radiogroup" aria-label="Shift activity mode">
         <button type="button" class="mode active" data-mode="control" role="radio" aria-checked="true">
           <div class="label">1. Control Center Day (Seated)</div>
-          <div class="kcal">~1,800 – 2,050 kcal</div>
+          <div class="kcal">1,750 – 2,050 kcal</div>
           <div class="note">Light portions. Avoid heavy grease while seated.</div>
         </button>
         <button type="button" class="mode" data-mode="tour" role="radio" aria-checked="false">
@@ -1139,12 +1143,17 @@
         </button>
         <button type="button" class="mode" data-mode="dayoff" role="radio" aria-checked="false">
           <div class="label">4. Days Off at Home</div>
-          <div class="kcal">~1,800 – 2,050 kcal</div>
+          <div class="kcal">1,750 – 2,050 kcal</div>
           <div class="note">Same meals as Control Center. Sitting or walking both fit.</div>
         </button>
       </div>
       <div class="notes-box" id="modeNotes">
         <strong>Shift note:</strong> <span id="modeNoteText">Light portions — avoid heavy grease while seated in Control Center.</span>
+      </div>
+      <p class="hint">Calorie target</p>
+      <div class="filters slim" role="group" aria-label="Calorie target">
+        <button type="button" class="kcal-band active" data-kcal-band="default" aria-pressed="true">1,750–2,050</button>
+        <button type="button" class="kcal-band" data-kcal-band="higher" aria-pressed="false">2,000–2,300</button>
       </div>
     </section>
 
@@ -1187,7 +1196,8 @@
           <div class="breakdown" id="breakdown">Pre-shift + 6:30 meal + late snack</div>
         </div>
       </div>
-      <p class="hint" id="fitHint">Fat uses the selected pre-shift, the 6:30 meal, and the late snack. A warning shows only above 85g.</p>
+      <p class="hint" id="fitHint">Fat target is 55–75g. Yellow near 75–85g. Red only above 85g.</p>
+      <p class="hint" id="tourReadout">Before 6:30 and after the break meal load with the selected meals.</p>
 
       <div class="meal-block" data-restaurant="wawa" data-slot="preshift" data-zones='["home","work"]'>
         <h3><span class="dot"></span> Pre-Shift Wawa (~2:00 PM)</h3>
@@ -1848,44 +1858,45 @@
     (function () {
       var MODES = {
         control: {
-          min: 1800,
+          min: 1750,
           max: 2050,
           label: "Control Center Day",
-          note: "Seated day — 85g fat cap. Day fat is the selected pre-shift, the 6:30 meal, and the late snack. A warning shows only above 85g."
+          note: "Seated day. Default calories 1,750–2,050. Fat target 55–75g. Yellow from just over 75g through 85g. Red only above 85g."
         },
         tour: {
           min: 2000,
           max: 2300,
           label: "7:30 PM Tour Day",
-          note: "Finish eating by 7:00 PM before the 7:30 PM interior walk (~5,000 steps). Aim 2,000–2,300 kcal and ≤85g fat."
+          note: "Finish eating by 7:00 PM before the 7:30 PM interior walk (~5,000 steps). The readout shows calories before and after the 6:30 meal against 2,000–2,300."
         },
         patrol: {
           min: 2150,
           max: 2350,
           label: "Multi-Building Car Day",
-          note: "Patrol sweet spot (~10,000 steps). Keep Gatorade Zero / water in the car. Aim 2,150–2,350 kcal and ≤85g fat."
+          note: "Multi-building day (~10,000 steps). Keep Gatorade Zero / water in the car. The readout compares this 2,150–2,350 band with the 7:30 PM tour."
         },
         dayoff: {
-          min: 1800,
+          min: 1750,
           max: 2050,
           label: "Days Off at Home",
           stepsAreReading: true,
-          note: "Days off at home. Same meals as Control Center: Default Wawa, and a warning only above 85g fat. Steps are the Health Connect reading. A low or high count is not a miss."
+          note: "Days off at home. Same meals and 1,750–2,050 calorie band as Control Center. Fat target 55–75g. Red only above 85g. Steps are a Health Connect reading, not a goal."
         }
       };
 
-      /** Daily fat ceiling for pre-shift + 6:30 meal + late snack. */
+      /** Red fat warning starts above this. 85.0 stays yellow. */
       var FAT_MAX = 85;
-
-      /**
-       * Daily protein meter. Default Wawa is 73g. Not a hard fail.
-       */
+      /** Fat target band. Yellow starts just above the high end. */
+      var FAT_TARGET_LOW = 55;
+      var FAT_TARGET_HIGH = 75;
+      /** Protein floor and target for the line meter. */
+      var PROTEIN_MIN = 110;
       var PROTEIN_MAX = 140;
+      /** Carbohydrate meter for the calories left after protein and fat. */
+      var CARB_MIN = 165;
+      var CARB_MAX = 220;
 
-      /**
-       * Daily carb meter. Default Wawa is 11.5g. Not a hard fail.
-       */
-      var CARB_MAX = 90;
+      var activeCalorieTarget = "default";
 
       /** Visual fill for the steps ring. Same 10,000-step patrol reference already in the guide. */
       var STEP_REFERENCE = 10000;
@@ -1905,6 +1916,8 @@
       var breakdown = document.getElementById("breakdown");
       var macroTotal = document.getElementById("macroTotal");
       var fitHint = document.getElementById("fitHint");
+      var tourReadout = document.getElementById("tourReadout");
+      var calorieButtons = document.querySelectorAll("[data-kcal-band]");
 
       function fmt(n) {
         return n.toLocaleString("en-US");
@@ -1938,7 +1951,21 @@
       }
 
       function fatFit(totalFat) {
-        return totalFat <= FAT_MAX ? "ok" : "over";
+        if (totalFat > FAT_MAX) return "over";
+        if (totalFat > FAT_TARGET_HIGH) return "near";
+        return "ok";
+      }
+
+      function viewedDefaultBand() {
+        return activeCalorieTarget === "higher"
+          ? { min: 2000, max: 2300 }
+          : { min: 1750, max: 2050 };
+      }
+
+      function modeBand(modeName) {
+        if (modeName === "tour") return { min: 2000, max: 2300 };
+        if (modeName === "patrol") return { min: 2150, max: 2350 };
+        return viewedDefaultBand();
       }
 
       /** Combined badge: fat over beats calorie status; else use calorie fit. */
@@ -1974,11 +2001,39 @@
         });
         var total = sumParts(dayParts());
         if (!fitHint) return;
-        if (fatFit(total.f) === "over") {
-          fitHint.textContent = "Over the " + FAT_MAX + "g fat cap (" + fmtGrams(total.f) + "g). That is the selected pre-shift, the 6:30 meal, and the late snack.";
+        var level = fatFit(total.f);
+        if (level === "over") {
+          fitHint.textContent = "Over 85g fat (" + fmtGrams(total.f) + "g). Target is 55–75g. This is the selected pre-shift, the 6:30 meal, and the late snack.";
+        } else if (level === "near") {
+          fitHint.textContent = "Near the fat cap (" + fmtGrams(total.f) + "g, between 75 and 85). Red only above 85g.";
         } else {
-          fitHint.textContent = "Fat " + fmtGrams(total.f) + "/" + FAT_MAX + "g. The total is pre-shift + 6:30 + the late snack.";
+          fitHint.textContent = "Fat " + fmtGrams(total.f) + "g. Target 55–75g. Yellow near 75–85g. Red only above 85g.";
         }
+        if (tourReadout) tourReadout.textContent = tourReadoutText();
+      }
+
+      function bandPhrase(kcal, band) {
+        if (kcal < band.min) return "under " + fmt(band.min) + "–" + fmt(band.max);
+        if (kcal > band.max) return "over " + fmt(band.min) + "–" + fmt(band.max);
+        return "inside " + fmt(band.min) + "–" + fmt(band.max);
+      }
+
+      function tourReadoutText() {
+        var picked = dayParts();
+        var before = picked.pre ? picked.pre.kcal : 0;
+        var after = before + (picked.brk ? picked.brk.kcal : 0);
+        var tour = { min: 2000, max: 2300 };
+        var multi = { min: 2150, max: 2350 };
+        var afterText = picked.brk
+          ? fmt(after) + " kcal"
+          : "pick a 6:30 meal";
+        var text = "Before 6:30: " + fmt(before) + " kcal. After 6:30: " + afterText + ". " +
+          "7:30 PM Tour Day (~5,000 steps): " + (picked.brk ? bandPhrase(after, tour) : "waiting on the break") + ". " +
+          "Multi-Building Tour Day (~10,000 steps): " + (picked.brk ? bandPhrase(after, multi) : "waiting on the break") + ".";
+        if (picked.brk && after === 1695) {
+          text += " This pre-shift plus 6:30 meal is about 1,695 kcal.";
+        }
+        return text;
       }
 
       function ringProgress(value, goal) {
@@ -2038,11 +2093,11 @@
       function makeMeter(spec) {
         var row = document.createElement("div");
         row.className = "meter";
-        var caption = spec.value > spec.goal
+        var caption = spec.caption || (spec.value > spec.goal
           ? "Over the " + spec.goal + "g daily target"
           : (spec.value === spec.goal
             ? "At the " + spec.goal + "g daily target"
-            : "Daily target · " + spec.goal + "g");
+            : "Daily target · " + spec.goal + "g"));
         row.setAttribute("aria-label", spec.aria + ". " + caption);
 
         var top = document.createElement("div");
@@ -2050,7 +2105,7 @@
         var name = document.createElement("span");
         name.textContent = spec.label;
         var amount = document.createElement("span");
-        amount.textContent = fmtGrams(spec.value) + " / " + fmtGrams(spec.goal) + "g";
+        amount.textContent = spec.amount || (fmtGrams(spec.value) + " / " + fmtGrams(spec.goal) + "g");
         top.appendChild(name);
         top.appendChild(amount);
 
@@ -2085,15 +2140,15 @@
         macroTotal.innerHTML =
           '<span class="macro p">P ' + fmtGrams(total.p) + 'g</span>' +
           '<span class="macro c">C ' + fmtGrams(total.c) + 'g</span>' +
-          '<span class="macro f">F ' + fmtGrams(total.f) + '/' + FAT_MAX + 'g</span>';
+          '<span class="macro f">F ' + fmtGrams(total.f) + 'g</span>';
 
-        var over = fatFit(total.f) === "over";
-        statusBadge.hidden = !over;
-        statusBadge.className = over ? "status over" : "status empty";
-        statusBadge.textContent = over ? "Over fat" : "";
+        var level = fatFit(total.f);
+        statusBadge.hidden = level === "ok";
+        statusBadge.className = level === "over" ? "status over" : (level === "near" ? "status near" : "status empty");
+        statusBadge.textContent = level === "over" ? "Over fat" : (level === "near" ? "Near fat" : "");
 
         breakdown.textContent = labels.join(" + ") + " = " + fmt(total.kcal) +
-          " · fat " + fmtGrams(total.f) + "/" + FAT_MAX + "g";
+          " · fat " + fmtGrams(total.f) + "g · target 55–75";
         updateFitHints();
       }
 
@@ -2104,8 +2159,32 @@
           btn.classList.toggle("active", on);
           btn.setAttribute("aria-checked", on ? "true" : "false");
         });
+        var band = modeBand(mode);
+        MODES[mode].min = band.min;
+        MODES[mode].max = band.max;
         modeNoteText.textContent = MODES[mode].note;
         updateTotals();
+        if (document.getElementById("viewToday") && document.getElementById("viewToday").classList.contains("active")) {
+          renderToday();
+        }
+      }
+
+      function applyCalorieTarget(which) {
+        activeCalorieTarget = which === "higher" ? "higher" : "default";
+        calorieButtons.forEach(function (btn) {
+          var on = btn.getAttribute("data-kcal-band") === activeCalorieTarget;
+          btn.classList.toggle("active", on);
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        var band = viewedDefaultBand();
+        ["control", "dayoff"].forEach(function (id) {
+          var label = document.querySelector('[data-mode="' + id + '"] .kcal');
+          if (label) label.textContent = fmt(band.min) + " – " + fmt(band.max) + " kcal";
+          MODES[id].min = band.min;
+          MODES[id].max = band.max;
+        });
+        if (activeMode === "control" || activeMode === "dayoff") setMode(activeMode);
+        else updateTotals();
       }
 
       function readZones(el) {
@@ -2179,6 +2258,12 @@
       placeButtons.forEach(function (btn) {
         btn.addEventListener("click", function () {
           applyPlace(btn.getAttribute("data-place"));
+        });
+      });
+
+      calorieButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          applyCalorieTarget(btn.getAttribute("data-kcal-band"));
         });
       });
 
@@ -2320,26 +2405,48 @@
 
         var meters = document.createElement("div");
         meters.className = "meter-list";
+        var proteinLow = totals.protein > 0 && totals.protein < PROTEIN_MIN;
+        var proteinHigh = totals.protein > PROTEIN_MAX;
+        var proteinCaption = proteinLow
+          ? "Under the " + PROTEIN_MIN + "g floor"
+          : (proteinHigh
+            ? "Over the " + PROTEIN_MAX + "g target"
+            : "Target " + PROTEIN_MIN + "–" + PROTEIN_MAX + "g");
         meters.appendChild(makeMeter({
           label: "Protein",
           value: totals.protein,
           goal: PROTEIN_MAX,
-          color: totals.protein > PROTEIN_MAX ? "var(--over)" : "var(--accent)",
-          aria: "Protein " + totals.protein + " of " + PROTEIN_MAX + " grams"
+          amount: fmtGrams(totals.protein) + "g · " + PROTEIN_MIN + "–" + PROTEIN_MAX + "g",
+          caption: proteinCaption,
+          color: (proteinLow || proteinHigh) ? "var(--warn)" : "var(--accent)",
+          aria: "Protein " + totals.protein + " grams. Target " + PROTEIN_MIN + " to " + PROTEIN_MAX
         }));
+        var carbCaption = totals.carbs > CARB_MAX
+          ? "Over about " + CARB_MAX + "g"
+          : "About " + CARB_MIN + "–" + CARB_MAX + "g";
         meters.appendChild(makeMeter({
           label: "Carbs",
           value: totals.carbs,
           goal: CARB_MAX,
-          color: totals.carbs > CARB_MAX ? "var(--over)" : "var(--warn)",
-          aria: "Carbs " + totals.carbs + " of " + CARB_MAX + " grams"
+          amount: fmtGrams(totals.carbs) + "g · " + CARB_MIN + "–" + CARB_MAX + "g",
+          caption: carbCaption,
+          color: totals.carbs > CARB_MAX ? "var(--warn)" : "var(--accent)",
+          aria: "Carbs " + totals.carbs + " grams. About " + CARB_MIN + " to " + CARB_MAX
         }));
+        var fatLevel = fatFit(totals.fat);
+        var fatCaption = fatLevel === "over"
+          ? "Over 85g"
+          : (fatLevel === "near"
+            ? "Near 75–85g. Red only above 85g"
+            : "Target " + FAT_TARGET_LOW + "–" + FAT_TARGET_HIGH + "g");
         meters.appendChild(makeMeter({
           label: "Fat",
           value: totals.fat,
           goal: FAT_MAX,
-          color: totals.fat > FAT_MAX ? "var(--over)" : "var(--ring-fat)",
-          aria: "Fat " + totals.fat + " of " + FAT_MAX + " grams"
+          amount: fmtGrams(totals.fat) + "g · target " + FAT_TARGET_LOW + "–" + FAT_TARGET_HIGH + "g",
+          caption: fatCaption,
+          color: fatLevel === "over" ? "var(--over)" : (fatLevel === "near" ? "var(--warn)" : "var(--ring-fat)"),
+          aria: "Fat " + totals.fat + " grams. Target " + FAT_TARGET_LOW + " to " + FAT_TARGET_HIGH + ". Red only above 85"
         }));
         card.appendChild(meters);
 
