@@ -1189,7 +1189,7 @@
       </div>
       <p class="hint" id="fitHint">Fat uses the selected pre-shift, the 6:30 meal, and the late snack. A warning shows only above 85g.</p>
 
-      <div class="meal-block" data-restaurant="wawa" data-slot="preshift">
+      <div class="meal-block" data-restaurant="wawa" data-slot="preshift" data-zones='["home","work"]'>
         <h3><span class="dot"></span> Pre-Shift Wawa (~2:00 PM)</h3>
 
         <label class="combo selected" data-slot="preshift" data-kcal="405" data-p="73" data-c="11.5" data-f="7.5">
@@ -1229,26 +1229,39 @@
         </label>
       </div>
 
-      <div class="filters slim" role="tablist" aria-label="Meal list">
+      <div class="filters slim" role="tablist" aria-label="Location">
         <button type="button" class="place active" data-place="all" aria-pressed="true">All</button>
         <button type="button" class="place" data-place="home" aria-pressed="false">At Home</button>
         <button type="button" class="place" data-place="work" aria-pressed="false">At Work</button>
       </div>
       <div class="filters" role="tablist" aria-label="Restaurant">
-        <button type="button" class="filter active" data-filter="all" aria-pressed="true">All</button>
-        <button type="button" class="filter" data-filter="wawa" aria-pressed="false">Wawa</button>
-        <button type="button" class="filter" data-filter="tacobell" aria-pressed="false">Taco Bell</button>
-        <button type="button" class="filter" data-filter="cfa" aria-pressed="false">Chick-fil-A</button>
-        <button type="button" class="filter" data-filter="wingstop" aria-pressed="false">Wingstop</button>
-        <button type="button" class="filter" data-filter="bk" aria-pressed="false">Burger King</button>
-        <button type="button" class="filter" data-filter="wendys" aria-pressed="false">Wendy's</button>
-        <button type="button" class="filter" data-filter="mcdonalds" aria-pressed="false">McDonald's</button>
-        <button type="button" class="filter" data-filter="popeyes" aria-pressed="false">Popeyes</button>
-        <button type="button" class="filter" data-filter="fiveguys" aria-pressed="false">Five Guys</button>
-        <button type="button" class="filter" data-filter="subway" aria-pressed="false">Subway</button>
+        <button type="button" class="filter active" data-filter="all" data-zones="[]" aria-pressed="true">All</button>
+        <button type="button" class="filter" data-filter="wawa" data-zones='["home","work"]' aria-pressed="false">Wawa</button>
+        <button type="button" class="filter" data-filter="tacobell" data-zones='["work"]' aria-pressed="false">Taco Bell</button>
+        <button type="button" class="filter" data-filter="cfa" data-zones='["home","work"]' aria-pressed="false">Chick-fil-A</button>
+        <button type="button" class="filter" data-filter="wendys" data-zones='["work"]' aria-pressed="false">Wendy's</button>
+        <button type="button" class="filter" data-filter="mcdonalds" data-zones='["work"]' aria-pressed="false">McDonald's</button>
+        <button type="button" class="filter" data-filter="bk" data-zones='["work"]' aria-pressed="false">Burger King</button>
+        <button type="button" class="filter" data-filter="popeyes" data-zones='["work"]' aria-pressed="false">Popeyes</button>
+        <button type="button" class="filter" data-filter="fiveguys" data-zones='["work"]' aria-pressed="false">Five Guys</button>
+        <button type="button" class="filter" data-filter="subway" data-zones='["work"]' aria-pressed="false">Subway</button>
+        <button type="button" class="filter" data-filter="shakeshack" data-zones='["work"]' aria-pressed="false">Shake Shack</button>
+        <button type="button" class="filter" data-filter="habit" data-zones='["work"]' aria-pressed="false">Habit Burger</button>
+        <button type="button" class="filter" data-filter="wingstop" data-zones="[]" aria-pressed="false">Wingstop</button>
+        <button type="button" class="filter" data-filter="ellimon" data-zones='["home"]' aria-pressed="false">El Limon</button>
+        <button type="button" class="filter" data-filter="tacomar" data-zones='["home"]' aria-pressed="false">Taco Mar</button>
+        <button type="button" class="filter" data-filter="buenavista" data-zones='["home"]' aria-pressed="false">Buena Vista</button>
+        <button type="button" class="filter" data-filter="elcharro" data-zones='["home"]' aria-pressed="false">El Charro Negro</button>
+        <button type="button" class="filter" data-filter="bomba" data-zones='["home"]' aria-pressed="false">Bomba</button>
+        <button type="button" class="filter" data-filter="anthonys" data-zones='["home"]' aria-pressed="false">Anthony's Pizza</button>
+        <button type="button" class="filter" data-filter="jockey" data-zones='["home"]' aria-pressed="false">The Jockey Tavern</button>
+        <button type="button" class="filter" data-filter="brickbrew" data-zones='["home"]' aria-pressed="false">Brick &amp; Brew</button>
+        <button type="button" class="filter" data-filter="joeychops" data-zones='["home"]' aria-pressed="false">Joey Chops</button>
+        <button type="button" class="filter" data-filter="lostcow" data-zones='["home"]' aria-pressed="false">The Lost Cow</button>
+        <button type="button" class="filter" data-filter="jimmysbbq" data-zones='["home"]' aria-pressed="false">Jimmy's BBQ</button>
       </div>
 
-      <div class="meal-block" data-restaurant="tacobell" data-slot="break">
+      <div class="meal-block" data-restaurant="tacobell" data-slot="break" data-zones='["work"]'>
         <h3><span class="dot"></span> 6:30 PM · Taco Bell</h3>
         <label class="combo" data-slot="break" data-kcal="860" data-p="33" data-c="114" data-f="30">
           <input type="radio" name="break" value="tb-classic-luxe" />
@@ -1308,7 +1321,7 @@
         </label>
       </div>
 
-      <div class="meal-block" data-restaurant="cfa" data-slot="break">
+      <div class="meal-block" data-restaurant="cfa" data-slot="break" data-zones='["home","work"]'>
         <h3><span class="dot"></span> 6:30 PM · Chick-fil-A</h3>
         <label class="combo" data-slot="break" data-kcal="960" data-p="43" data-c="89" data-f="47">
           <input type="radio" name="break" value="cfa-strips-meal" />
@@ -1336,7 +1349,7 @@
         </label>
       </div>
 
-      <div class="meal-block" data-restaurant="wingstop" data-slot="break">
+      <div class="meal-block" data-restaurant="wingstop" data-slot="break" data-zones='[]'>
         <h3><span class="dot"></span> 6:30 PM · Wingstop</h3>
         <label class="combo" data-slot="break" data-kcal="1140" data-p="64" data-c="52" data-f="74">
           <input type="radio" name="break" value="ws-6classic-fries" />
@@ -1364,7 +1377,7 @@
         </label>
       </div>
 
-      <div class="meal-block" data-restaurant="bk" data-slot="break">
+      <div class="meal-block" data-restaurant="bk" data-slot="break" data-zones='["work"]'>
         <h3><span class="dot"></span> 6:30 PM · Burger King</h3>
         <label class="combo" data-slot="break" data-kcal="510" data-p="16" data-c="53" data-f="26">
           <input type="radio" name="break" value="bk-chicken-fries" />
@@ -1392,7 +1405,7 @@
         </label>
       </div>
 
-      <div class="meal-block" data-restaurant="wendys" data-slot="break">
+      <div class="meal-block" data-restaurant="wendys" data-slot="break" data-zones='["work"]'>
         <h3><span class="dot"></span> 6:30 PM · Wendy's</h3>
         <label class="combo" data-slot="break" data-kcal="730" data-p="28" data-c="63" data-f="41">
           <input type="radio" name="break" value="wen-spicy-nuggets" />
@@ -1420,7 +1433,7 @@
         </label>
       </div>
 
-      <div class="meal-block" data-restaurant="mcdonalds" data-slot="break">
+      <div class="meal-block" data-restaurant="mcdonalds" data-slot="break" data-zones='["work"]'>
         <h3><span class="dot"></span> 6:30 PM · McDonald's</h3>
         <label class="combo" data-slot="break" data-kcal="640" data-p="25" data-c="54" data-f="36">
           <input type="radio" name="break" value="mcd-nuggets" />
@@ -1448,7 +1461,7 @@
         </label>
       </div>
 
-      <div class="meal-block" data-restaurant="popeyes" data-slot="break">
+      <div class="meal-block" data-restaurant="popeyes" data-slot="break" data-zones='["work"]'>
         <h3><span class="dot"></span> 6:30 PM · Popeyes</h3>
         <label class="combo" data-slot="break" data-kcal="690" data-p="35" data-c="56" data-f="35">
           <input type="radio" name="break" value="pop-tenders" />
@@ -1468,7 +1481,7 @@
         </label>
       </div>
 
-      <div class="meal-block" data-restaurant="fiveguys" data-slot="break">
+      <div class="meal-block" data-restaurant="fiveguys" data-slot="break" data-zones='["work"]'>
         <h3><span class="dot"></span> 6:30 PM · Five Guys</h3>
         <label class="combo" data-slot="break" data-kcal="1140" data-p="39" data-c="111" data-f="62">
           <input type="radio" name="break" value="fg-little" />
@@ -1488,7 +1501,7 @@
         </label>
       </div>
 
-      <div class="meal-block" data-restaurant="subway" data-slot="break">
+      <div class="meal-block" data-restaurant="subway" data-slot="break" data-zones='["work"]'>
         <h3><span class="dot"></span> 6:30 PM · Subway</h3>
         <label class="combo" data-slot="break" data-kcal="470" data-p="32" data-c="45" data-f="17">
           <input type="radio" name="break" value="sub-rotisserie" />
@@ -1504,6 +1517,226 @@
             <p class="name">6" Spicy Italian</p>
             <p class="desc">White bread, provolone. No oil or vinegar. No veggies. Zero-sugar drink.</p>
             <p class="line">550 kcal | 24g protein | 45g carbs | 30g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="shakeshack" data-slot="break" data-zones='["work"]'>
+        <h3><span class="dot"></span> 6:30 PM · Shake Shack</h3>
+        <label class="combo" data-slot="break" data-kcal="790" data-p="34" data-c="73" data-f="41">
+          <input type="radio" name="break" value="ss-single-fries" />
+          <div class="body">
+            <p class="name">Single ShackBurger + Small Fries</p>
+            <p class="desc">Plain: Beef, Cheese, Bun Only. No Lettuce, Tomato, or ShackSauce. Diet Coke.</p>
+            <p class="line">790 kcal | 34g protein | 73g carbs | 41g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="840" data-p="58" data-c="52" data-f="46">
+          <input type="radio" name="break" value="ss-two-singles" />
+          <div class="body">
+            <p class="name">2 Single ShackBurgers</p>
+            <p class="desc">Plain: Beef, Cheese, Bun Only. No Fries. Diet Coke.</p>
+            <p class="line">840 kcal | 58g protein | 52g carbs | 46g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="habit" data-slot="break" data-zones='["work"]'>
+        <h3><span class="dot"></span> 6:30 PM · Habit Burger</h3>
+        <label class="combo" data-slot="break" data-kcal="810" data-p="29" data-c="88" data-f="38">
+          <input type="radio" name="break" value="hb-char-fries" />
+          <div class="body">
+            <p class="name">Charburger with Cheese + Small Fries</p>
+            <p class="desc">Plain: Beef, Cheese, Bun Only. No Veggies or Mayo. Diet Coke.</p>
+            <p class="line">810 kcal | 29g protein | 88g carbs | 38g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="630" data-p="44" data-c="42" data-f="35">
+          <input type="radio" name="break" value="hb-double" />
+          <div class="body">
+            <p class="name">Double Char with Cheese</p>
+            <p class="desc">Plain: Beef, Cheese, Bun Only. No Fries. Diet Coke.</p>
+            <p class="line">630 kcal | 44g protein | 42g carbs | 35g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="ellimon" data-slot="break" data-zones='["home"]'>
+        <h3><span class="dot"></span> 6:30 PM · El Limon</h3>
+        <label class="combo" data-slot="break" data-kcal="530" data-p="27" data-c="43" data-f="27">
+          <input type="radio" name="break" value="el-quesadilla" />
+          <div class="body">
+            <p class="name">Chicken Quesadilla</p>
+            <p class="desc">Chicken and cheese only. No sour cream, lettuce, or tomato. Zero-sugar drink.</p>
+            <p class="line">530 kcal | 27g protein | 43g carbs | 27g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="600" data-p="54" data-c="45" data-f="21">
+          <input type="radio" name="break" value="el-tacos" />
+          <div class="body">
+            <p class="name">3 Grilled Chicken Tacos</p>
+            <p class="desc">Chicken and cheese only. No veggies, beans, or sauce. Zero-sugar drink.</p>
+            <p class="line">600 kcal | 54g protein | 45g carbs | 21g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="tacomar" data-slot="break" data-zones='["home"]'>
+        <h3><span class="dot"></span> 6:30 PM · Taco Mar</h3>
+        <label class="combo" data-slot="break" data-kcal="680" data-p="42" data-c="74" data-f="22">
+          <input type="radio" name="break" value="tm-burrito" />
+          <div class="body">
+            <p class="name">Plain Grilled Chicken or Steak Burrito</p>
+            <p class="desc">Meat, cheese, rice only. No beans, veggies, corn, or sauce. Zero-sugar drink.</p>
+            <p class="line">680 kcal | 42g protein | 74g carbs | 22g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="570" data-p="36" data-c="48" data-f="24">
+          <input type="radio" name="break" value="tm-tacos" />
+          <div class="body">
+            <p class="name">3 Plain Meat and Cheese Tacos</p>
+            <p class="desc">No veggies, beans, or sauce. Zero-sugar drink.</p>
+            <p class="line">570 kcal | 36g protein | 48g carbs | 24g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="buenavista" data-slot="break" data-zones='["home"]'>
+        <h3><span class="dot"></span> 6:30 PM · Buena Vista</h3>
+        <label class="combo" data-slot="break" data-kcal="540" data-p="34" data-c="42" data-f="25">
+          <input type="radio" name="break" value="bv-quesadilla" />
+          <div class="body">
+            <p class="name">Grilled Chicken Quesadilla</p>
+            <p class="desc">Chicken and cheese only. No sour cream or veggies. Zero-sugar drink.</p>
+            <p class="line">540 kcal | 34g protein | 42g carbs | 25g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="560" data-p="38" data-c="45" data-f="23">
+          <input type="radio" name="break" value="bv-tacos" />
+          <div class="body">
+            <p class="name">3 Plain Grilled Chicken or Beef Tacos</p>
+            <p class="desc">Meat and cheese only. No veggies or beans. Zero-sugar drink.</p>
+            <p class="line">560 kcal | 38g protein | 45g carbs | 23g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="elcharro" data-slot="break" data-zones='["home"]'>
+        <h3><span class="dot"></span> 6:30 PM · El Charro Negro</h3>
+        <label class="combo" data-slot="break" data-kcal="530" data-p="32" data-c="42" data-f="24">
+          <input type="radio" name="break" value="ecn-quesadilla" />
+          <div class="body">
+            <p class="name">Plain Chicken Quesadilla</p>
+            <p class="desc">Chicken and cheese only. No sour cream or veggies. Zero-sugar drink.</p>
+            <p class="line">530 kcal | 32g protein | 42g carbs | 24g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="550" data-p="36" data-c="45" data-f="23">
+          <input type="radio" name="break" value="ecn-tacos" />
+          <div class="body">
+            <p class="name">3 Plain Meat and Cheese Tacos</p>
+            <p class="desc">No veggies, beans, or sauce. Zero-sugar drink.</p>
+            <p class="line">550 kcal | 36g protein | 45g carbs | 23g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="bomba" data-slot="break" data-zones='["home"]'>
+        <h3><span class="dot"></span> 6:30 PM · Bomba</h3>
+        <label class="combo" data-slot="break" data-kcal="580" data-p="38" data-c="46" data-f="25">
+          <input type="radio" name="break" value="bomba-tacos" />
+          <div class="body">
+            <p class="name">3 Plain Meat and Cheese Tacos</p>
+            <p class="desc">Meat and cheese only. No veggies, corn, beans, or sauce. Zero-sugar drink.</p>
+            <p class="line">580 kcal | 38g protein | 46g carbs | 25g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="anthonys" data-slot="break" data-zones='["home"]'>
+        <h3><span class="dot"></span> 6:30 PM · Anthony's Pizza</h3>
+        <label class="combo" data-slot="break" data-kcal="570" data-p="24" data-c="68" data-f="22">
+          <input type="radio" name="break" value="ap-cheese" />
+          <div class="body">
+            <p class="name">2 Slices Plain Cheese Pizza</p>
+            <p class="desc">Plain cheese. Diet Coke.</p>
+            <p class="line">570 kcal | 24g protein | 68g carbs | 22g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="740" data-p="36" data-c="64" data-f="36">
+          <input type="radio" name="break" value="ap-tenders" />
+          <div class="body">
+            <p class="name">Plain Chicken Tenders + Side Fries</p>
+            <p class="desc">No dipping sauce. Diet Coke.</p>
+            <p class="line">740 kcal | 36g protein | 64g carbs | 36g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="jockey" data-slot="break" data-zones='["home"]'>
+        <h3><span class="dot"></span> 6:30 PM · The Jockey Tavern</h3>
+        <label class="combo" data-slot="break" data-kcal="890" data-p="42" data-c="76" data-f="45">
+          <input type="radio" name="break" value="jt-burger" />
+          <div class="body">
+            <p class="name">Plain Cheeseburger + Fries</p>
+            <p class="desc">Meat, cheese, bun only. No veggies or sauce. Diet Coke.</p>
+            <p class="line">890 kcal | 42g protein | 76g carbs | 45g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="brickbrew" data-slot="break" data-zones='["home"]'>
+        <h3><span class="dot"></span> 6:30 PM · Brick &amp; Brew</h3>
+        <label class="combo" data-slot="break" data-kcal="910" data-p="44" data-c="78" data-f="46">
+          <input type="radio" name="break" value="bb-burger" />
+          <div class="body">
+            <p class="name">Plain Cheeseburger + Fries</p>
+            <p class="desc">Meat, cheese, bun only. No veggies or sauce. Diet Coke.</p>
+            <p class="line">910 kcal | 44g protein | 78g carbs | 46g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="joeychops" data-slot="break" data-zones='["home"]'>
+        <h3><span class="dot"></span> 6:30 PM · Joey Chops</h3>
+        <label class="combo" data-slot="break" data-kcal="760" data-p="52" data-c="58" data-f="34">
+          <input type="radio" name="break" value="jc-plate" />
+          <div class="body">
+            <p class="name">Plain Grilled Chicken Breast or Steak + Fries</p>
+            <p class="desc">Plain fries or potatoes. No veggies or sauce. Diet Coke.</p>
+            <p class="line">760 kcal | 52g protein | 58g carbs | 34g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="lostcow" data-slot="break" data-zones='["home"]'>
+        <h3><span class="dot"></span> 6:30 PM · The Lost Cow</h3>
+        <label class="combo" data-slot="break" data-kcal="620" data-p="38" data-c="40" data-f="33">
+          <input type="radio" name="break" value="lc-burger" />
+          <div class="body">
+            <p class="name">Plain Cheeseburger</p>
+            <p class="desc">Meat, cheese, bun only. No veggies or sauce. Diet Coke.</p>
+            <p class="line">620 kcal | 38g protein | 40g carbs | 33g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="940" data-p="42" data-c="84" data-f="47">
+          <input type="radio" name="break" value="lc-burger-fries" />
+          <div class="body">
+            <p class="name">Plain Cheeseburger + Fries</p>
+            <p class="desc">No veggies or sauce. Diet Coke.</p>
+            <p class="line">940 kcal | 42g protein | 84g carbs | 47g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="jimmysbbq" data-slot="break" data-zones='["home"]'>
+        <h3><span class="dot"></span> 6:30 PM · Jimmy's BBQ</h3>
+        <label class="combo" data-slot="break" data-kcal="640" data-p="56" data-c="12" data-f="40">
+          <input type="radio" name="break" value="jb-plate" />
+          <div class="body">
+            <p class="name">Plain Smoked Chicken or Brisket Plate</p>
+            <p class="desc">No sauce, no veggies, no corn. Zero-sugar drink.</p>
+            <p class="line">640 kcal | 56g protein | 12g carbs | 40g fat</p>
           </div>
         </label>
       </div>
@@ -1643,12 +1876,6 @@
 
       /** Daily fat ceiling for pre-shift + 6:30 meal + late snack. */
       var FAT_MAX = 85;
-
-      var PLACE_BRANDS = {
-        all: ["wawa", "tacobell", "cfa", "wingstop", "bk", "wendys", "mcdonalds", "popeyes", "fiveguys", "subway"],
-        home: ["wawa", "cfa", "mcdonalds", "wendys", "fiveguys"],
-        work: ["wawa", "tacobell", "wendys", "mcdonalds", "bk", "popeyes", "fiveguys", "subway"]
-      };
 
       /**
        * Daily protein meter. Default Wawa is 73g. Not a hard fail.
@@ -1881,36 +2108,52 @@
         updateTotals();
       }
 
+      function readZones(el) {
+        if (!el) return [];
+        var raw = el.getAttribute("data-zones");
+        if (!raw) return [];
+        try {
+          var parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function inPlace(zones) {
+        if (activePlace === "all") return true;
+        return zones.indexOf(activePlace) !== -1;
+      }
+
       function applyFilter(filter) {
         activeFilter = filter;
-        var allowed = PLACE_BRANDS[activePlace] || PLACE_BRANDS.all;
         filterButtons.forEach(function (btn) {
           var id = btn.getAttribute("data-filter");
           var on = id === filter;
           btn.classList.toggle("active", on);
           btn.setAttribute("aria-pressed", on ? "true" : "false");
-          btn.classList.toggle("is-hidden", id !== "all" && allowed.indexOf(id) === -1);
+          btn.classList.toggle("is-hidden", id !== "all" && !inPlace(readZones(btn)));
         });
 
         mealBlocks.forEach(function (block) {
           var restaurant = block.getAttribute("data-restaurant");
           var slot = block.getAttribute("data-slot");
           var show = slot === "preshift" || slot === "snack" ||
-            (allowed.indexOf(restaurant) !== -1 && (filter === "all" || restaurant === filter));
+            (inPlace(readZones(block)) && (filter === "all" || restaurant === filter));
           block.classList.toggle("hidden", !show);
         });
       }
 
       function applyPlace(place) {
-        activePlace = PLACE_BRANDS[place] ? place : "all";
+        activePlace = place === "home" || place === "work" ? place : "all";
         placeButtons.forEach(function (btn) {
           var on = btn.getAttribute("data-place") === activePlace;
           btn.classList.toggle("active", on);
           btn.setAttribute("aria-pressed", on ? "true" : "false");
         });
-        var allowed = PLACE_BRANDS[activePlace];
-        if (activeFilter !== "all" && allowed.indexOf(activeFilter) === -1) {
-          activeFilter = "all";
+        if (activeFilter !== "all") {
+          var selected = document.querySelector('.filter[data-filter="' + activeFilter + '"]');
+          if (!selected || !inPlace(readZones(selected))) activeFilter = "all";
         }
         applyFilter(activeFilter);
       }
