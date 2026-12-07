@@ -307,9 +307,12 @@
       -webkit-overflow-scrolling: touch;
     }
 
+    .filters.slim { margin-bottom: 8px; }
+
     .filters::-webkit-scrollbar { display: none; }
 
-    .filter {
+    .filter,
+    .place {
       appearance: none;
       white-space: nowrap;
       border: 1px solid var(--border);
@@ -323,11 +326,20 @@
       cursor: pointer;
     }
 
-    .filter.active {
+    .filters.slim .place {
+      min-height: 36px;
+      padding: 6px 14px;
+      font-size: 0.8125rem;
+    }
+
+    .filter.active,
+    .place.active {
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
     }
+
+    .filter.is-hidden { display: none; }
 
     .meal-block { display: grid; gap: 16px; margin-bottom: 28px; }
     .meal-block.hidden { display: none; }
@@ -355,7 +367,7 @@
       box-shadow: var(--shadow);
       padding: 14px 16px;
       display: grid;
-      grid-template-columns: auto 1fr auto;
+      grid-template-columns: auto 1fr;
       gap: 10px 12px;
       align-items: start;
       cursor: pointer;
@@ -396,6 +408,14 @@
       margin: 0;
       color: var(--text-muted);
       font-size: 0.875rem;
+      overflow-wrap: break-word;
+    }
+
+    .combo .line {
+      margin: 8px 0 0;
+      font-size: 0.875rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
       overflow-wrap: break-word;
     }
 
@@ -491,28 +511,17 @@
 
     .ext-link:active { opacity: 0.8; }
 
-    body.view-guide {
-      padding-bottom: calc(210px + var(--tabbar) + var(--safe-bottom));
-    }
-
     body:not(.view-guide) .dock { display: none; }
 
     .view { display: none; }
     .view.active { display: block; }
 
     .dock {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: calc(var(--tabbar) + var(--safe-bottom));
-      z-index: 40;
+      position: static;
       max-width: 100%;
-      padding:
-        10px
-        max(20px, var(--safe-right))
-        12px
-        max(20px, var(--safe-left));
-      background: linear-gradient(to top, var(--bg) 62%, transparent);
+      margin: 0 0 18px;
+      padding: 0;
+      background: none;
     }
 
     .dock-inner {
@@ -1104,7 +1113,7 @@
       <div class="shift-window">
         <strong>Shift Window</strong>
         <div class="time">2:30 PM – 10:30 PM</div>
-        <div class="meta">Pre-shift Wawa ~2:00 PM · Break meal 6:30 PM · No full dinner at 11:00 PM</div>
+        <div class="meta">Pre-shift Wawa ~2:00 PM · Break meal 6:30 PM · Optional snack after 10:30 PM</div>
       </div>
 
     <section aria-labelledby="mode-heading">
@@ -1159,701 +1168,377 @@
     <section aria-labelledby="meals-heading">
       <div class="section-title">
         <h2 id="meals-heading">Combo Estimator</h2>
-        <span>Pick 1 Wawa + 1 break meal</span>
+        <span>Pre-shift + 6:30 + snack</span>
       </div>
 
-      <p class="hint" id="fitHint">Tap a combo. Green = mode kcal + ≤85g fat. Day fat is the selected pre-shift plus the 6:30 meal. Default Wawa is 7.5g. Macros are estimates (P / C / F).</p>
+      <div class="dock" role="status" aria-live="polite">
+        <div class="dock-inner">
+          <div>
+            <div class="label">Daily total · pre-shift + 6:30 + snack</div>
+            <div class="total" id="dailyTotal">— kcal</div>
+          </div>
+          <div class="status empty" id="statusBadge" hidden>Over fat</div>
+          <div class="macro-total" id="macroTotal" hidden></div>
+          <div class="breakdown" id="breakdown">Pre-shift + 6:30 meal + late snack</div>
+        </div>
+      </div>
+      <p class="hint" id="fitHint">Fat uses the selected pre-shift, the 6:30 meal, and the late snack. A warning shows only above 85g.</p>
 
-      <!-- PRE-SHIFT WAWA -->
       <div class="meal-block" data-restaurant="wawa" data-slot="preshift">
         <h3><span class="dot"></span> Pre-Shift Wawa (~2:00 PM)</h3>
-        <p class="hint">Default is selected on load: 42g Fairlife Core Power Elite plus 4 plain roasted chicken strips. Light is the shake plus 2 light string cheeses or hard-boiled eggs. Ham Shorti is mayo only, regular or light.</p>
 
         <label class="combo selected" data-slot="preshift" data-kcal="405" data-p="73" data-c="11.5" data-f="7.5">
           <input type="radio" name="preshift" value="default" checked />
           <div class="body">
             <p class="name">Default Wawa</p>
-            <p class="desc">42g Fairlife Core Power Elite (230 kcal, 42g P, 9g C, 3.5g F) + 4 plain Wawa Roasted Chicken Strips (175 kcal, 31g P, 2.5g C, 4g F)</p>
-            <div class="macros">
-              <span class="macro p">P 73g</span>
-              <span class="macro c">C 11.5g</span>
-              <span class="macro f">F 7.5g</span>
-            </div>
-            <div class="tags"><span class="tag">Default</span><span class="fit-tag"></span></div>
+            <p class="desc">42g Fairlife Core Power Elite (230/42/9/3.5) + 4 plain roasted strips (175/31/2.5/4)</p>
+            <p class="line">405 kcal | 73g protein | 11.5g carbs | 7.5g fat</p>
           </div>
-          <div class="side"><div class="kcal">~405</div></div>
         </label>
 
         <label class="combo" data-slot="preshift" data-kcal="390" data-p="56" data-c="11" data-f="13.5">
           <input type="radio" name="preshift" value="light" />
           <div class="body">
             <p class="name">Light Wawa</p>
-            <p class="desc">42g Fairlife + 2 light string cheeses or hard-boiled eggs</p>
-            <div class="macros">
-              <span class="macro p">P 56g</span>
-              <span class="macro c">C 11g</span>
-              <span class="macro f">F 13.5g</span>
-            </div>
-            <div class="tags"><span class="tag">Predictable</span><span class="fit-tag"></span></div>
+            <p class="desc">Shake + 2 light string cheeses or hard-boiled eggs</p>
+            <p class="line">390 kcal | 56g protein | 11g carbs | 13.5g fat</p>
           </div>
-          <div class="side"><div class="kcal">~390</div></div>
         </label>
 
         <label class="combo" data-slot="preshift" data-kcal="830" data-p="73" data-c="63" data-f="31.5">
           <input type="radio" name="preshift" value="ham-regular" />
           <div class="body">
             <p class="name">Ham Shorti Wawa — Regular Mayo</p>
-            <p class="desc">Shake + Ham &amp; American Shorti, regular mayo only (600 kcal, 31g P, 54g C, 28g F)</p>
-            <div class="macros">
-              <span class="macro p">P 73g</span>
-              <span class="macro c">C 63g</span>
-              <span class="macro f">F 31.5g</span>
-            </div>
-            <div class="tags"><span class="tag">No veggies</span><span class="fit-tag"></span></div>
+            <p class="desc">Shake + Ham &amp; American Shorti, regular mayo only (600/31/54/28)</p>
+            <p class="line">830 kcal | 73g protein | 63g carbs | 31.5g fat</p>
           </div>
-          <div class="side"><div class="kcal">~830</div></div>
         </label>
 
         <label class="combo" data-slot="preshift" data-kcal="740" data-p="73" data-c="63" data-f="21.5">
           <input type="radio" name="preshift" value="ham-light" />
           <div class="body">
             <p class="name">Ham Shorti Wawa — Light Mayo</p>
-            <p class="desc">Shake + Ham &amp; American Shorti, light mayo only (510 kcal, 31g P, 54g C, 18g F)</p>
-            <div class="macros">
-              <span class="macro p">P 73g</span>
-              <span class="macro c">C 63g</span>
-              <span class="macro f">F 21.5g</span>
-            </div>
-            <div class="tags"><span class="tag">No veggies</span><span class="fit-tag"></span></div>
+            <p class="desc">Shake + Ham &amp; American Shorti, light mayo only (510/31/54/18)</p>
+            <p class="line">740 kcal | 73g protein | 63g carbs | 21.5g fat</p>
           </div>
-          <div class="side"><div class="kcal">~740</div></div>
         </label>
-
-        <a class="ext-link" href="https://www.wawa.com/menu/nutrition" target="_blank" rel="noopener">Official Wawa nutrition →</a>
       </div>
 
-      <p class="hint">Break restaurant. One at a time. Pre-shift Wawa stays up top.</p>
-      <div class="filters" role="tablist" aria-label="Break restaurant">
-        <button type="button" class="filter active" data-filter="wawa" aria-pressed="true">Wawa</button>
+      <div class="filters slim" role="tablist" aria-label="Meal list">
+        <button type="button" class="place active" data-place="all" aria-pressed="true">All</button>
+        <button type="button" class="place" data-place="home" aria-pressed="false">At Home</button>
+        <button type="button" class="place" data-place="work" aria-pressed="false">At Work</button>
+      </div>
+      <div class="filters" role="tablist" aria-label="Restaurant">
+        <button type="button" class="filter active" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" class="filter" data-filter="wawa" aria-pressed="false">Wawa</button>
         <button type="button" class="filter" data-filter="tacobell" aria-pressed="false">Taco Bell</button>
-        <button type="button" class="filter" data-filter="wingstop" aria-pressed="false">Wingstop</button>
         <button type="button" class="filter" data-filter="cfa" aria-pressed="false">Chick-fil-A</button>
+        <button type="button" class="filter" data-filter="wingstop" aria-pressed="false">Wingstop</button>
         <button type="button" class="filter" data-filter="bk" aria-pressed="false">Burger King</button>
         <button type="button" class="filter" data-filter="wendys" aria-pressed="false">Wendy's</button>
+        <button type="button" class="filter" data-filter="mcdonalds" aria-pressed="false">McDonald's</button>
+        <button type="button" class="filter" data-filter="popeyes" aria-pressed="false">Popeyes</button>
+        <button type="button" class="filter" data-filter="fiveguys" aria-pressed="false">Five Guys</button>
+        <button type="button" class="filter" data-filter="subway" aria-pressed="false">Subway</button>
       </div>
 
-      <!-- 6:30 BREAK -->
-      <div class="meal-block" data-restaurant="wawa" data-slot="break">
-        <h3><span class="dot"></span> 6:30 PM · Wawa Break</h3>
-        <p class="hint">No veggies or side sauces. Day fat adds the selected pre-shift. With Default Wawa (7.5g) these stay inside the 85g cap. Ham Shorti with regular mayo can push the no-bun double and the buffalo mac over.</p>
-        <label class="combo" data-slot="break" data-kcal="650" data-p="35" data-c="55" data-f="22" data-brand="wawa">
-          <input type="radio" name="break" value="wawa-shorti" />
-          <div class="body">
-            <p class="name">Turkey/Chicken Shorti + Pretzels</p>
-            <p class="desc">No veggies · ARFID-friendly crunch + protein</p>
-            <div class="macros">
-              <span class="macro p">P 35g</span>
-              <span class="macro c">C 55g</span>
-              <span class="macro f">F 22g</span>
-            </div>
-            <div class="tags"><span class="tag">No veggies</span><span class="fit-tag"></span></div>
-          </div>
-          <div class="side"><div class="kcal">~650</div></div>
-        </label>
-
-        <label class="combo" data-slot="break" data-kcal="660" data-p="28" data-c="64" data-f="30" data-brand="wawa">
-          <input type="radio" name="break" value="wawa-strips-fries" />
-          <div class="body">
-            <p class="name">5 Chicken Strips + Fries</p>
-            <p class="desc">Estimate: published strips plus fries · no sauce</p>
-            <div class="macros">
-              <span class="macro p">P 28g</span>
-              <span class="macro c">C 64g</span>
-              <span class="macro f">F 30g</span>
-            </div>
-            <div class="tags"><span class="tag">No dips</span><span class="fit-tag"></span></div>
-          </div>
-          <div class="side"><div class="kcal">~660</div></div>
-        </label>
-
-        <label class="combo" data-slot="break" data-kcal="600" data-p="30" data-c="42" data-f="33" data-brand="wawa">
-          <input type="radio" name="break" value="wawa-quesadilla" />
-          <div class="body">
-            <p class="name">Cheese Quesadilla</p>
-            <p class="desc">Published Wawa item · no veggies</p>
-            <div class="macros">
-              <span class="macro p">P 30g</span>
-              <span class="macro c">C 42g</span>
-              <span class="macro f">F 33g</span>
-            </div>
-            <div class="tags"><span class="tag">No veggies</span><span class="fit-tag"></span></div>
-          </div>
-          <div class="side"><div class="kcal">~600</div></div>
-        </label>
-
-        <label class="combo" data-slot="break" data-kcal="720" data-p="40" data-c="0" data-f="62" data-brand="wawa">
-          <input type="radio" name="break" value="wawa-nobun-double" />
-          <div class="body">
-            <p class="name">No-Bun Burger, Double</p>
-            <p class="desc">Published Wawa item · 0g carbs, no bun or veggies</p>
-            <div class="macros">
-              <span class="macro p">P 40g</span>
-              <span class="macro c">C 0g</span>
-              <span class="macro f">F 62g</span>
-            </div>
-            <div class="tags"><span class="tag">No veggies</span><span class="tag">Near cap</span><span class="fit-tag"></span></div>
-          </div>
-          <div class="side"><div class="kcal">~720</div></div>
-        </label>
-
-        <label class="combo" data-slot="break" data-kcal="1110" data-p="49" data-c="69" data-f="72" data-brand="wawa">
-          <input type="radio" name="break" value="wawa-buffalo-nobun" />
-          <div class="body">
-            <p class="name">Buffalo Mac &amp; Cheese, Large + No-Bun Burger</p>
-            <p class="desc">Estimate: published items added together</p>
-            <div class="macros">
-              <span class="macro p">P 49g</span>
-              <span class="macro c">C 69g</span>
-              <span class="macro f">F 72g</span>
-            </div>
-            <div class="tags"><span class="tag spicy">Buffalo</span><span class="tag">Near cap</span><span class="fit-tag"></span></div>
-          </div>
-          <div class="side"><div class="kcal">~1,110</div></div>
-        </label>
-        <a class="ext-link" href="https://www.wawa.com/menu/nutrition" target="_blank" rel="noopener">Wawa nutrition calculator →</a>
-      </div>
-
-      <div class="meal-block hidden" data-restaurant="tacobell" data-slot="break">
+      <div class="meal-block" data-restaurant="tacobell" data-slot="break">
         <h3><span class="dot"></span> 6:30 PM · Taco Bell</h3>
-        <p class="hint">No veggies, beans, fruit, or creamy/dipping sauces. Fire Sauce is 0 kcal and 0g fat. Day fat adds the selected pre-shift. The cap is 85g.</p>
-
-        <label class="combo" data-slot="break" data-kcal="860" data-p="33" data-c="114" data-f="30" data-brand="tacobell">
+        <label class="combo" data-slot="break" data-kcal="860" data-p="33" data-c="114" data-f="30">
           <input type="radio" name="break" value="tb-classic-luxe" />
           <div class="body">
-            <p class="name">Classic Luxe Box (Customized)</p>
-            <p class="desc">Beefy 5-Layer Burrito (no beans or sour cream) + Crunchy Taco (no lettuce) + Cinnamon Twists + medium zero-sugar drink + Fire Sauce</p>
-            <div class="macros">
-              <span class="macro p">P 33g</span>
-              <span class="macro c">C 114g</span>
-              <span class="macro f">F 30g</span>
-            </div>
-            <div class="tags"><span class="tag spicy">Fire Sauce</span><span class="tag">No veggies</span><span class="fit-tag"></span></div>
+            <p class="name">Classic Luxe Box</p>
+            <p class="desc">Beefy 5-Layer Burrito, no beans or sour cream. Crunchy Taco, no lettuce. Cinnamon Twists. Medium zero-sugar. Fire Sauce.</p>
+            <p class="line">860 kcal | 33g protein | 114g carbs | 30g fat</p>
           </div>
-          <div class="side"><div class="kcal">~860</div></div>
         </label>
-
-        <label class="combo" data-slot="break" data-kcal="960" data-p="40" data-c="125" data-f="36" data-brand="tacobell">
+        <label class="combo" data-slot="break" data-kcal="960" data-p="40" data-c="125" data-f="36">
           <input type="radio" name="break" value="tb-supreme-luxe" />
           <div class="body">
-            <p class="name">Supreme Luxe Box (Customized)</p>
-            <p class="desc">Beef Chalupa Supreme + Nacho Cheese Doritos Locos Taco + Beefy 5-Layer Burrito (no beans, sour cream, lettuce, or tomatoes) + Cinnamon Twists + Zero-Sugar Baja Blast. Swap Cinnamon Twists for Chips &amp; Nacho Cheese only on Default or Light Wawa days (+110 kcal, +10g fat, 46g break fat). That stays inside 85g with Default Wawa.</p>
-            <div class="macros">
-              <span class="macro p">P 40g</span>
-              <span class="macro c">C 125g</span>
-              <span class="macro f">F 36g</span>
-            </div>
-            <div class="tags"><span class="tag">No veggies</span><span class="fit-tag"></span></div>
+            <p class="name">Supreme Luxe Box</p>
+            <p class="desc">Beef Chalupa Supreme + Nacho Cheese Doritos Locos Taco + Beefy 5-Layer Burrito, no beans, sour cream, lettuce, or tomatoes. Cinnamon Twists. Zero-Sugar Baja Blast.</p>
+            <p class="line">960 kcal | 40g protein | 125g carbs | 36g fat</p>
           </div>
-          <div class="side"><div class="kcal">~960</div></div>
         </label>
-
-        <label class="combo" data-slot="break" data-kcal="640" data-p="25" data-c="72" data-f="28" data-brand="tacobell">
+        <label class="combo" data-slot="break" data-kcal="640" data-p="25" data-c="72" data-f="28">
           <input type="radio" name="break" value="tb-luxe-cravings" />
           <div class="body">
             <p class="name">Build Your Own Luxe Cravings Box</p>
-            <p class="desc">Chicken Chalupa Supreme (no lettuce, tomato, or sour cream) + Nacho Cheese Doritos Locos Taco (no lettuce) + Cinnamon Twists + medium zero-sugar + Fire Sauce</p>
-            <div class="macros">
-              <span class="macro p">P 25g</span>
-              <span class="macro c">C 72g</span>
-              <span class="macro f">F 28g</span>
-            </div>
-            <div class="tags"><span class="tag spicy">Fire Sauce</span><span class="tag">No veggies</span><span class="fit-tag"></span></div>
+            <p class="desc">Chicken Chalupa Supreme, no lettuce, tomato, or sour cream. Nacho Cheese Doritos Locos Taco, no lettuce. Cinnamon Twists. Medium zero-sugar. Fire Sauce.</p>
+            <p class="line">640 kcal | 25g protein | 72g carbs | 28g fat</p>
           </div>
-          <div class="side"><div class="kcal">~640</div></div>
         </label>
-
-        <label class="combo" data-slot="break" data-kcal="500" data-p="24" data-c="52" data-f="21" data-brand="tacobell">
+        <label class="combo" data-slot="break" data-kcal="500" data-p="24" data-c="52" data-f="21">
           <input type="radio" name="break" value="tb-flatbread" />
           <div class="body">
             <p class="name">3-Cheese Chicken Flatbread Melt + Chicken Soft Taco</p>
-            <p class="desc">Chicken soft taco with no lettuce + Fire Sauce</p>
-            <div class="macros">
-              <span class="macro p">P 24g</span>
-              <span class="macro c">C 52g</span>
-              <span class="macro f">F 21g</span>
-            </div>
-            <div class="tags"><span class="tag spicy">Fire Sauce</span><span class="tag">No lettuce</span><span class="fit-tag"></span></div>
+            <p class="desc">Chicken soft taco, no lettuce. Fire Sauce.</p>
+            <p class="line">500 kcal | 24g protein | 52g carbs | 21g fat</p>
           </div>
-          <div class="side"><div class="kcal">~500</div></div>
         </label>
-
-        <label class="combo" data-slot="break" data-kcal="470" data-p="27" data-c="38" data-f="23" data-brand="tacobell">
+        <label class="combo" data-slot="break" data-kcal="470" data-p="27" data-c="38" data-f="23">
           <input type="radio" name="break" value="tb-chicken-quesadilla" />
           <div class="body">
             <p class="name">Chicken Quesadilla</p>
-            <p class="desc">No creamy jalapeño, no veggies + Fire Sauce</p>
-            <div class="macros">
-              <span class="macro p">P 27g</span>
-              <span class="macro c">C 38g</span>
-              <span class="macro f">F 23g</span>
-            </div>
-            <div class="tags"><span class="tag spicy">Fire Sauce</span><span class="tag">No veggies</span><span class="fit-tag"></span></div>
+            <p class="desc">No creamy jalapeño, no veggies. Fire Sauce.</p>
+            <p class="line">470 kcal | 27g protein | 38g carbs | 23g fat</p>
           </div>
-          <div class="side"><div class="kcal">~470</div></div>
         </label>
-
-        <label class="combo" data-slot="break" data-kcal="470" data-p="24" data-c="44" data-f="22" data-brand="tacobell">
+        <label class="combo" data-slot="break" data-kcal="470" data-p="24" data-c="44" data-f="22">
           <input type="radio" name="break" value="tb-chalupa-doritos" />
           <div class="body">
             <p class="name">Chicken Chalupa + Doritos Locos</p>
-            <p class="desc">Grilled Chicken Chalupa Supreme (no lettuce, tomato, or sour cream) + Nacho Cheese Doritos Locos Taco (no lettuce) + Fire Sauce</p>
-            <div class="macros">
-              <span class="macro p">P 24g</span>
-              <span class="macro c">C 44g</span>
-              <span class="macro f">F 22g</span>
-            </div>
-            <div class="tags"><span class="tag spicy">Fire Sauce</span><span class="tag">No veggies</span><span class="fit-tag"></span></div>
+            <p class="desc">Grilled Chicken Chalupa Supreme, no lettuce, tomato, or sour cream. Nacho Cheese Doritos Locos Taco, no lettuce. Fire Sauce.</p>
+            <p class="line">470 kcal | 24g protein | 44g carbs | 22g fat</p>
           </div>
-          <div class="side"><div class="kcal">~470</div></div>
         </label>
-
-        <label class="combo" data-slot="break" data-kcal="510" data-p="32" data-c="49" data-f="20" data-brand="tacobell">
+        <label class="combo" data-slot="break" data-kcal="510" data-p="32" data-c="49" data-f="20">
           <input type="radio" name="break" value="tb-soft" />
           <div class="body">
             <p class="name">2 Grilled Chicken Soft Tacos + Cheesy Rollup</p>
-            <p class="desc">No lettuce + Fire Sauce</p>
-            <div class="macros">
-              <span class="macro p">P 32g</span>
-              <span class="macro c">C 49g</span>
-              <span class="macro f">F 20g</span>
-            </div>
-            <div class="tags"><span class="tag spicy">Fire Sauce</span><span class="tag">No lettuce</span><span class="fit-tag"></span></div>
+            <p class="desc">No lettuce. Fire Sauce.</p>
+            <p class="line">510 kcal | 32g protein | 49g carbs | 20g fat</p>
           </div>
-          <div class="side"><div class="kcal">~510</div></div>
         </label>
-
-        <a class="ext-link" href="https://www.tacobell.com/nutrition/info" target="_blank" rel="noopener">Taco Bell full nutrition →</a>
       </div>
 
-      <div class="meal-block hidden" data-restaurant="wingstop" data-slot="break">
+      <div class="meal-block" data-restaurant="cfa" data-slot="break">
+        <h3><span class="dot"></span> 6:30 PM · Chick-fil-A</h3>
+        <label class="combo" data-slot="break" data-kcal="960" data-p="43" data-c="89" data-f="47">
+          <input type="radio" name="break" value="cfa-strips-meal" />
+          <div class="body">
+            <p class="name">4-ct Chick-n-Strips Meal + Spicy Sauce</p>
+            <p class="desc">4-ct strips meal + 1 spicy sauce. Large caffeine-free Diet Coke.</p>
+            <p class="line">960 kcal | 43g protein | 89g carbs | 47g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="470" data-p="50" data-c="30" data-f="17">
+          <input type="radio" name="break" value="cfa-grilled-mac" />
+          <div class="body">
+            <p class="name">12-ct Grilled Nuggets + Small Mac</p>
+            <p class="desc">Large caffeine-free Diet Coke.</p>
+            <p class="line">470 kcal | 50g protein | 30g carbs | 17g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="810" data-p="33" data-c="90" data-f="30">
+          <input type="radio" name="break" value="cfa-grilled-fries" />
+          <div class="body">
+            <p class="name">Grilled Sandwich + Medium Waffle Fries</p>
+            <p class="desc">No lettuce or tomato. Large caffeine-free Diet Coke.</p>
+            <p class="line">810 kcal | 33g protein | 90g carbs | 30g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="wingstop" data-slot="break">
         <h3><span class="dot"></span> 6:30 PM · Wingstop</h3>
-        <p class="hint">Dry rubs only — Hot Honey #1, Louisiana #2. No dipping sauces. Day fat adds the selected pre-shift. With Default Wawa (7.5g), 6pc classic plus small fries stays inside 85g. Ham Shorti with regular mayo can push a high-fat build over.</p>
-
-        <label class="combo" data-slot="break" data-kcal="850" data-p="35" data-c="80" data-f="44" data-brand="wingstop">
-          <input type="radio" name="break" value="ws-sandwich-fries" />
-          <div class="body">
-            <p class="name">Chicken Sandwich + Small Fries</p>
-            <p class="desc">No pickles/veggies</p>
-            <div class="macros">
-              <span class="macro p">P 35g</span>
-              <span class="macro c">C 80g</span>
-              <span class="macro f">F 44g</span>
-            </div>
-            <div class="tags"><span class="tag">No pickles</span><span class="fit-tag"></span></div>
-          </div>
-          <div class="side"><div class="kcal">~850</div></div>
-        </label>
-
-        <label class="combo" data-slot="break" data-kcal="1060" data-p="56" data-c="75" data-f="52" data-brand="wingstop">
-          <input type="radio" name="break" value="ws-8boneless-fries" />
-          <div class="body">
-            <p class="name">8pc Boneless Wings + Small Fries</p>
-            <p class="desc">Dry rub only</p>
-            <div class="macros">
-              <span class="macro p">P 56g</span>
-              <span class="macro c">C 75g</span>
-              <span class="macro f">F 52g</span>
-            </div>
-            <div class="tags"><span class="tag spicy">Dry Rub</span><span class="tag">Seated</span><span class="fit-tag"></span></div>
-          </div>
-          <div class="side"><div class="kcal">~1,060</div></div>
-        </label>
-
-        <label class="combo" data-slot="break" data-kcal="720" data-p="64" data-c="4" data-f="56" data-brand="wingstop">
-          <input type="radio" name="break" value="ws-8classic-nofries" />
-          <div class="body">
-            <p class="name">8pc Classic Wings (no fries)</p>
-            <p class="desc">Hot Honey or Louisiana</p>
-            <div class="macros">
-              <span class="macro p">P 64g</span>
-              <span class="macro c">C 4g</span>
-              <span class="macro f">F 56g</span>
-            </div>
-            <div class="tags"><span class="tag spicy">Hot Honey #1</span><span class="tag spicy">Louisiana #2</span><span class="fit-tag"></span></div>
-          </div>
-          <div class="side"><div class="kcal">~720</div></div>
-        </label>
-
-        <label class="combo" data-slot="break" data-kcal="880" data-p="48" data-c="48" data-f="58" data-brand="wingstop">
+        <label class="combo" data-slot="break" data-kcal="1140" data-p="64" data-c="52" data-f="74">
           <input type="radio" name="break" value="ws-6classic-fries" />
           <div class="body">
-            <p class="name">6pc Classic Wings + Small Fries</p>
-            <p class="desc">Same rubs</p>
-            <div class="macros">
-              <span class="macro p">P 48g</span>
-              <span class="macro c">C 48g</span>
-              <span class="macro f">F 58g</span>
-            </div>
-            <div class="tags"><span class="tag spicy">Hot Honey #1</span><span class="tag spicy">Louisiana #2</span><span class="fit-tag"></span></div>
+            <p class="name">6 Classic Wings + Small Fries</p>
+            <p class="desc">Hot Honey or Louisiana rub only. No ranch or blue cheese.</p>
+            <p class="line">1,140 kcal | 64g protein | 52g carbs | 74g fat</p>
           </div>
-          <div class="side"><div class="kcal">~880</div></div>
         </label>
-
-        <label class="combo" data-slot="break" data-kcal="900" data-p="80" data-c="5" data-f="70" data-brand="wingstop">
-          <input type="radio" name="break" value="ws-10classic-nofries" />
+        <label class="combo" data-slot="break" data-kcal="920" data-p="80" data-c="4" data-f="60">
+          <input type="radio" name="break" value="ws-8classic" />
           <div class="body">
-            <p class="name">10pc Classic Wings (no fries)</p>
-            <p class="desc">Estimate scaled from the 8pc classic</p>
-            <div class="macros">
-              <span class="macro p">P 80g</span>
-              <span class="macro c">C 5g</span>
-              <span class="macro f">F 70g</span>
-            </div>
-            <div class="tags"><span class="tag spicy">Hot Honey #1</span><span class="tag">Near cap</span><span class="fit-tag"></span></div>
+            <p class="name">8 Classic Wings</p>
+            <p class="desc">Hot Honey or Louisiana rub only. No ranch or blue cheese. No fries.</p>
+            <p class="line">920 kcal | 80g protein | 4g carbs | 60g fat</p>
           </div>
-          <div class="side"><div class="kcal">~900</div></div>
         </label>
-
-        <label class="combo" data-slot="break" data-kcal="1060" data-p="64" data-c="49" data-f="72" data-brand="wingstop">
-          <input type="radio" name="break" value="ws-8classic-fries" />
+        <label class="combo" data-slot="break" data-kcal="1020" data-p="28" data-c="88" data-f="60">
+          <input type="radio" name="break" value="ws-6boneless-fries" />
           <div class="body">
-            <p class="name">8pc Classic Wings + Small Fries</p>
-            <p class="desc">Estimate: 8pc classic plus the small fries from the 6pc combo</p>
-            <div class="macros">
-              <span class="macro p">P 64g</span>
-              <span class="macro c">C 49g</span>
-              <span class="macro f">F 72g</span>
-            </div>
-            <div class="tags"><span class="tag spicy">Hot Honey #1</span><span class="tag spicy">Louisiana #2</span><span class="tag">Near cap</span><span class="fit-tag"></span></div>
+            <p class="name">6 Boneless Wings + Small Fries</p>
+            <p class="desc">Louisiana rub only. No ranch or blue cheese.</p>
+            <p class="line">1,020 kcal | 28g protein | 88g carbs | 60g fat</p>
           </div>
-          <div class="side"><div class="kcal">~1,060</div></div>
         </label>
-
-        <a class="ext-link" href="https://www.wingstop.com/nutrition" target="_blank" rel="noopener">Wingstop nutrition calculator →</a>
       </div>
 
-      <div class="meal-block hidden" data-restaurant="cfa" data-slot="break">
-        <h3><span class="dot"></span> 6:30 PM · Chick-fil-A</h3>
-        <p class="hint">No dipping sauces or veggies. Day fat adds the selected pre-shift. With Default Wawa (7.5g) these stay inside the 85g cap.</p>
-
-        <label class="combo" data-slot="break" data-kcal="470" data-p="45" data-c="30" data-f="18" data-brand="cfa">
-          <input type="radio" name="break" value="cfa-nugs" />
-          <div class="body">
-            <p class="name">12ct Grilled Nuggets + Small Mac &amp; Cheese</p>
-            <p class="desc">Predictable grilled texture · no dipping sauce</p>
-            <div class="macros">
-              <span class="macro p">P 45g</span>
-              <span class="macro c">C 30g</span>
-              <span class="macro f">F 18g</span>
-            </div>
-            <div class="tags"><span class="tag">Light</span><span class="fit-tag"></span></div>
-          </div>
-          <div class="side"><div class="kcal">~470</div></div>
-        </label>
-
-        <label class="combo" data-slot="break" data-kcal="810" data-p="38" data-c="75" data-f="30" data-brand="cfa">
-          <input type="radio" name="break" value="cfa-grilled" />
-          <div class="body">
-            <p class="name">Grilled Chicken Sandwich + Med Waffle Fries</p>
-            <p class="desc">No lettuce/tomato</p>
-            <div class="macros">
-              <span class="macro p">P 38g</span>
-              <span class="macro c">C 75g</span>
-              <span class="macro f">F 30g</span>
-            </div>
-            <div class="tags"><span class="tag">No veggies</span><span class="fit-tag"></span></div>
-          </div>
-          <div class="side"><div class="kcal">~810</div></div>
-        </label>
-
-        <label class="combo" data-slot="break" data-kcal="830" data-p="35" data-c="70" data-f="40" data-brand="cfa">
-          <input type="radio" name="break" value="cfa-strips" />
-          <div class="body">
-            <p class="name">4ct Chick-n-Strips + Med Waffle Fries</p>
-            <p class="desc">No dipping sauces</p>
-            <div class="macros">
-              <span class="macro p">P 35g</span>
-              <span class="macro c">C 70g</span>
-              <span class="macro f">F 40g</span>
-            </div>
-            <div class="tags"><span class="tag">No dips</span><span class="fit-tag"></span></div>
-          </div>
-          <div class="side"><div class="kcal">~830</div></div>
-        </label>
-
-        <label class="combo" data-slot="break" data-kcal="510" data-p="98" data-c="4" data-f="11" data-brand="cfa">
-          <input type="radio" name="break" value="cfa-30-grilled" />
-          <div class="body">
-            <p class="name">30 ct Grilled Nuggets</p>
-            <p class="desc">Published Chick-fil-A item · no sauce</p>
-            <div class="macros">
-              <span class="macro p">P 98g</span>
-              <span class="macro c">C 4g</span>
-              <span class="macro f">F 11g</span>
-            </div>
-            <div class="tags"><span class="tag">No dips</span><span class="fit-tag"></span></div>
-          </div>
-          <div class="side"><div class="kcal">~510</div></div>
-        </label>
-
-        <label class="combo" data-slot="break" data-kcal="1290" data-p="108" data-c="71" data-f="63" data-brand="cfa">
-          <input type="radio" name="break" value="cfa-10strips-mac" />
-          <div class="body">
-            <p class="name">10 ct Chick-n-Strips + Small Mac &amp; Cheese</p>
-            <p class="desc">Estimate: published items added together · no sauce</p>
-            <div class="macros">
-              <span class="macro p">P 108g</span>
-              <span class="macro c">C 71g</span>
-              <span class="macro f">F 63g</span>
-            </div>
-            <div class="tags"><span class="tag">No dips</span><span class="tag">Near cap</span><span class="fit-tag"></span></div>
-          </div>
-          <div class="side"><div class="kcal">~1,290</div></div>
-        </label>
-
-        <label class="combo" data-slot="break" data-kcal="1250" data-p="65" data-c="89" data-f="70" data-brand="cfa">
-          <input type="radio" name="break" value="cfa-nugs-mac-fries" />
-          <div class="body">
-            <p class="name">12 ct Nuggets + Medium Mac &amp; Cheese + Medium Waffle Fries</p>
-            <p class="desc">Estimate: published items added together · no sauce</p>
-            <div class="macros">
-              <span class="macro p">P 65g</span>
-              <span class="macro c">C 89g</span>
-              <span class="macro f">F 70g</span>
-            </div>
-            <div class="tags"><span class="tag">No dips</span><span class="tag">Near cap</span><span class="fit-tag"></span></div>
-          </div>
-          <div class="side"><div class="kcal">~1,250</div></div>
-        </label>
-
-        <a class="ext-link" href="https://www.chick-fil-a.com/nutrition-allergens" target="_blank" rel="noopener">Chick-fil-A nutrition calculator →</a>
-      </div>
-
-      <div class="meal-block hidden" data-restaurant="bk" data-slot="break">
+      <div class="meal-block" data-restaurant="bk" data-slot="break">
         <h3><span class="dot"></span> 6:30 PM · Burger King</h3>
-        <p class="hint">No dipping sauces. Day fat adds the selected pre-shift. With Default Wawa (7.5g), 20-count nuggets stay inside the 85g cap.</p>
-
-        <label class="combo" data-slot="break" data-kcal="510" data-p="18" data-c="50" data-f="24" data-brand="bk">
-          <input type="radio" name="break" value="bk-fries" />
+        <label class="combo" data-slot="break" data-kcal="510" data-p="16" data-c="53" data-f="26">
+          <input type="radio" name="break" value="bk-chicken-fries" />
           <div class="body">
-            <p class="name">9pc Chicken Fries + Small Fries</p>
-            <p class="desc">No dipping sauces</p>
-            <div class="macros">
-              <span class="macro p">P 18g</span>
-              <span class="macro c">C 50g</span>
-              <span class="macro f">F 24g</span>
-            </div>
-            <div class="tags"><span class="tag">No dips</span><span class="fit-tag"></span></div>
+            <p class="name">9-pc Chicken Fries + Small Fries</p>
+            <p class="desc">No dips. Diet Coke.</p>
+            <p class="line">510 kcal | 16g protein | 53g carbs | 26g fat</p>
           </div>
-          <div class="side"><div class="kcal">~510</div></div>
         </label>
-
-        <label class="combo" data-slot="break" data-kcal="670" data-p="28" data-c="55" data-f="32" data-brand="bk">
-          <input type="radio" name="break" value="bk-royal" />
+        <label class="combo" data-slot="break" data-kcal="470" data-p="18" data-c="62" data-f="17">
+          <input type="radio" name="break" value="bk-whopper-jr" />
           <div class="body">
-            <p class="name">Royal Crispy Chicken + Small Fries</p>
-            <p class="desc">No mayo/lettuce</p>
-            <div class="macros">
-              <span class="macro p">P 28g</span>
-              <span class="macro c">C 55g</span>
-              <span class="macro f">F 32g</span>
-            </div>
-            <div class="tags"><span class="tag">No mayo</span><span class="tag">No lettuce</span><span class="fit-tag"></span></div>
+            <p class="name">Whopper Jr. + Small Fries</p>
+            <p class="desc">No mayo, lettuce, tomato, or pickles. Diet Coke.</p>
+            <p class="line">470 kcal | 18g protein | 62g carbs | 17g fat</p>
           </div>
-          <div class="side"><div class="kcal">~670</div></div>
         </label>
-
-        <label class="combo" data-slot="break" data-kcal="640" data-p="28" data-c="48" data-f="32" data-brand="bk">
+        <label class="combo" data-slot="break" data-kcal="640" data-p="26" data-c="63" data-f="31">
           <input type="radio" name="break" value="bk-double" />
           <div class="body">
             <p class="name">Double Cheeseburger + Small Fries</p>
-            <p class="desc">No pickles</p>
-            <div class="macros">
-              <span class="macro p">P 28g</span>
-              <span class="macro c">C 48g</span>
-              <span class="macro f">F 32g</span>
-            </div>
-            <div class="tags"><span class="tag">No pickles</span><span class="fit-tag"></span></div>
+            <p class="desc">No pickles. Diet Coke.</p>
+            <p class="line">640 kcal | 26g protein | 63g carbs | 31g fat</p>
           </div>
-          <div class="side"><div class="kcal">~640</div></div>
         </label>
-
-        <label class="combo" data-slot="break" data-kcal="470" data-p="18" data-c="45" data-f="22" data-brand="bk">
-          <input type="radio" name="break" value="bk-jr" />
-          <div class="body">
-            <p class="name">Whopper Jr. + Small Fries</p>
-            <p class="desc">No mayo/lettuce/tomato</p>
-            <div class="macros">
-              <span class="macro p">P 18g</span>
-              <span class="macro c">C 45g</span>
-              <span class="macro f">F 22g</span>
-            </div>
-            <div class="tags"><span class="tag">No veggies</span><span class="tag">Light</span><span class="fit-tag"></span></div>
-          </div>
-          <div class="side"><div class="kcal">~470</div></div>
-        </label>
-
-        <label class="combo" data-slot="break" data-kcal="820" data-p="30" data-c="71" data-f="45" data-brand="bk">
-          <input type="radio" name="break" value="bk-10nug-small" />
-          <div class="body">
-            <p class="name">10 Pc. Chicken Nuggets + Small French Fries</p>
-            <p class="desc">Estimate: published items added together · no sauce</p>
-            <div class="macros">
-              <span class="macro p">P 30g</span>
-              <span class="macro c">C 71g</span>
-              <span class="macro f">F 45g</span>
-            </div>
-            <div class="tags"><span class="tag">No dips</span><span class="fit-tag"></span></div>
-          </div>
-          <div class="side"><div class="kcal">~820</div></div>
-        </label>
-
-        <label class="combo" data-slot="break" data-kcal="1030" data-p="53" data-c="62" data-f="64" data-brand="bk">
-          <input type="radio" name="break" value="bk-20nug" />
-          <div class="body">
-            <p class="name">20 Pc. Chicken Nuggets</p>
-            <p class="desc">Published Burger King item · no sauce</p>
-            <div class="macros">
-              <span class="macro p">P 53g</span>
-              <span class="macro c">C 62g</span>
-              <span class="macro f">F 64g</span>
-            </div>
-            <div class="tags"><span class="tag">No dips</span><span class="tag">Near cap</span><span class="fit-tag"></span></div>
-          </div>
-          <div class="side"><div class="kcal">~1,030</div></div>
-        </label>
-
-        <label class="combo" data-slot="break" data-kcal="1300" data-p="52" data-c="116" data-f="70" data-brand="bk">
-          <input type="radio" name="break" value="bk-nug-cfries-large" />
-          <div class="body">
-            <p class="name">10 Pc. Nuggets + 12 Pc. Chicken Fries + Large Fries</p>
-            <p class="desc">Estimate: published items added together · no sauce</p>
-            <div class="macros">
-              <span class="macro p">P 52g</span>
-              <span class="macro c">C 116g</span>
-              <span class="macro f">F 70g</span>
-            </div>
-            <div class="tags"><span class="tag">No dips</span><span class="tag">Near cap</span><span class="fit-tag"></span></div>
-          </div>
-          <div class="side"><div class="kcal">~1,300</div></div>
-        </label>
-
-        <a class="ext-link" href="https://www.bk.com/nutrition-explorer" target="_blank" rel="noopener">Burger King nutrition calculator →</a>
       </div>
 
-      <div class="meal-block hidden" data-restaurant="wendys" data-slot="break">
+      <div class="meal-block" data-restaurant="wendys" data-slot="break">
         <h3><span class="dot"></span> 6:30 PM · Wendy's</h3>
-        <p class="hint">No dipping sauces. Day fat adds the selected pre-shift. With Default Wawa (7.5g) these stay inside the 85g cap.</p>
-
-        <label class="combo" data-slot="break" data-kcal="730" data-p="28" data-c="55" data-f="40" data-brand="wendys">
-          <input type="radio" name="break" value="wen-nugs" />
+        <label class="combo" data-slot="break" data-kcal="730" data-p="28" data-c="63" data-f="41">
+          <input type="radio" name="break" value="wen-spicy-nuggets" />
           <div class="body">
-            <p class="name">10pc Spicy Nuggets + Small Fries</p>
-            <p class="desc">No dipping sauces</p>
-            <div class="macros">
-              <span class="macro p">P 28g</span>
-              <span class="macro c">C 55g</span>
-              <span class="macro f">F 40g</span>
-            </div>
-            <div class="tags"><span class="tag spicy">Spicy</span><span class="tag">No dips</span><span class="fit-tag"></span></div>
+            <p class="name">10-pc Spicy Nuggets + Small Fries</p>
+            <p class="desc">No dips. Diet Coke.</p>
+            <p class="line">730 kcal | 28g protein | 63g carbs | 41g fat</p>
           </div>
-          <div class="side"><div class="kcal">~730</div></div>
         </label>
-
-        <label class="combo" data-slot="break" data-kcal="750" data-p="30" data-c="60" data-f="35" data-brand="wendys">
-          <input type="radio" name="break" value="wen-spicy" />
+        <label class="combo" data-slot="break" data-kcal="660" data-p="31" data-c="85" data-f="21">
+          <input type="radio" name="break" value="wen-spicy-sandwich" />
           <div class="body">
             <p class="name">Spicy Chicken Sandwich + Small Fries</p>
-            <p class="desc">No lettuce/tomato</p>
-            <div class="macros">
-              <span class="macro p">P 30g</span>
-              <span class="macro c">C 60g</span>
-              <span class="macro f">F 35g</span>
-            </div>
-            <div class="tags"><span class="tag spicy">Spicy</span><span class="tag">No veggies</span><span class="fit-tag"></span></div>
+            <p class="desc">No mayo, lettuce, or tomato. Diet Coke.</p>
+            <p class="line">660 kcal | 31g protein | 85g carbs | 21g fat</p>
           </div>
-          <div class="side"><div class="kcal">~750</div></div>
         </label>
-
-        <label class="combo" data-slot="break" data-kcal="580" data-p="22" data-c="48" data-f="28" data-brand="wendys">
-          <input type="radio" name="break" value="wen-jbc" />
+        <label class="combo" data-slot="break" data-kcal="510" data-p="22" data-c="62" data-f="19">
+          <input type="radio" name="break" value="wen-jr-bacon" />
           <div class="body">
             <p class="name">Jr. Bacon Cheeseburger + Small Fries</p>
-            <p class="desc">No lettuce/tomato</p>
-            <div class="macros">
-              <span class="macro p">P 22g</span>
-              <span class="macro c">C 48g</span>
-              <span class="macro f">F 28g</span>
-            </div>
-            <div class="tags"><span class="tag">No veggies</span><span class="fit-tag"></span></div>
+            <p class="desc">No mayo, lettuce, or tomato. Diet Coke.</p>
+            <p class="line">510 kcal | 22g protein | 62g carbs | 19g fat</p>
           </div>
-          <div class="side"><div class="kcal">~580</div></div>
         </label>
+      </div>
 
-        <label class="combo" data-slot="break" data-kcal="680" data-p="30" data-c="50" data-f="35" data-brand="wendys">
-          <input type="radio" name="break" value="wen-tenders" />
+      <div class="meal-block" data-restaurant="mcdonalds" data-slot="break">
+        <h3><span class="dot"></span> 6:30 PM · McDonald's</h3>
+        <label class="combo" data-slot="break" data-kcal="640" data-p="25" data-c="54" data-f="36">
+          <input type="radio" name="break" value="mcd-nuggets" />
           <div class="body">
-            <p class="name">3pc Tenders + Small Fries</p>
-            <p class="desc">No dipping sauces</p>
-            <div class="macros">
-              <span class="macro p">P 30g</span>
-              <span class="macro c">C 50g</span>
-              <span class="macro f">F 35g</span>
-            </div>
-            <div class="tags"><span class="tag">No dips</span><span class="fit-tag"></span></div>
+            <p class="name">10-pc Nuggets + Small Fries</p>
+            <p class="desc">No dips. Diet Coke.</p>
+            <p class="line">640 kcal | 25g protein | 54g carbs | 36g fat</p>
           </div>
-          <div class="side"><div class="kcal">~680</div></div>
         </label>
-
-        <label class="combo" data-slot="break" data-kcal="560" data-p="44" data-c="29" data-f="30" data-brand="wendys">
-          <input type="radio" name="break" value="wen-4tenders" />
+        <label class="combo" data-slot="break" data-kcal="780" data-p="44" data-c="66" data-f="38">
+          <input type="radio" name="break" value="mcd-mcdoubles" />
           <div class="body">
-            <p class="name">4 PC. Tenders</p>
-            <p class="desc">Published Wendy's item · no sauce</p>
-            <div class="macros">
-              <span class="macro p">P 44g</span>
-              <span class="macro c">C 29g</span>
-              <span class="macro f">F 30g</span>
-            </div>
-            <div class="tags"><span class="tag">No dips</span><span class="fit-tag"></span></div>
+            <p class="name">2 McDoubles</p>
+            <p class="desc">No pickles, no onions, no fries. Diet Coke.</p>
+            <p class="line">780 kcal | 44g protein | 66g carbs | 38g fat</p>
           </div>
-          <div class="side"><div class="kcal">~560</div></div>
         </label>
-
-        <label class="combo" data-slot="break" data-kcal="1030" data-p="70" data-c="51" data-f="61" data-brand="wendys">
-          <input type="radio" name="break" value="wen-spicy-4tenders" />
+        <label class="combo" data-slot="break" data-kcal="700" data-p="29" data-c="76" data-f="31">
+          <input type="radio" name="break" value="mcd-mccrispy" />
           <div class="body">
-            <p class="name">10 PC. Spicy Nuggets + 4 PC. Tenders</p>
-            <p class="desc">Estimate: published items added together · no sauce</p>
-            <div class="macros">
-              <span class="macro p">P 70g</span>
-              <span class="macro c">C 51g</span>
-              <span class="macro f">F 61g</span>
-            </div>
-            <div class="tags"><span class="tag spicy">Spicy</span><span class="tag">No dips</span><span class="tag">Near cap</span><span class="fit-tag"></span></div>
+            <p class="name">McCrispy + Small Fries</p>
+            <p class="desc">No pickles. Diet Coke.</p>
+            <p class="line">700 kcal | 29g protein | 76g carbs | 31g fat</p>
           </div>
-          <div class="side"><div class="kcal">~1,030</div></div>
         </label>
+      </div>
 
-        <label class="combo" data-slot="break" data-kcal="1150" data-p="63" data-c="79" data-f="65" data-brand="wendys">
-          <input type="radio" name="break" value="wen-spicy-3tenders-fries" />
+      <div class="meal-block" data-restaurant="popeyes" data-slot="break">
+        <h3><span class="dot"></span> 6:30 PM · Popeyes</h3>
+        <label class="combo" data-slot="break" data-kcal="690" data-p="35" data-c="56" data-f="35">
+          <input type="radio" name="break" value="pop-tenders" />
           <div class="body">
-            <p class="name">10 PC. Spicy Nuggets + 3 PC. Tenders + Jr. Fries</p>
-            <p class="desc">Estimate: published items added together · no sauce</p>
-            <div class="macros">
-              <span class="macro p">P 63g</span>
-              <span class="macro c">C 79g</span>
-              <span class="macro f">F 65g</span>
-            </div>
-            <div class="tags"><span class="tag spicy">Spicy</span><span class="tag">No dips</span><span class="tag">Near cap</span><span class="fit-tag"></span></div>
+            <p class="name">3-pc Spicy Tenders + Small Cajun Fries</p>
+            <p class="desc">No dips. Zero-sugar drink.</p>
+            <p class="line">690 kcal | 35g protein | 56g carbs | 35g fat</p>
           </div>
-          <div class="side"><div class="kcal">~1,150</div></div>
         </label>
+        <label class="combo" data-slot="break" data-kcal="800" data-p="31" data-c="85" data-f="36">
+          <input type="radio" name="break" value="pop-sandwich" />
+          <div class="body">
+            <p class="name">Spicy Sandwich + Small Cajun Fries</p>
+            <p class="desc">No pickles, no spicy mayo. Zero-sugar drink.</p>
+            <p class="line">800 kcal | 31g protein | 85g carbs | 36g fat</p>
+          </div>
+        </label>
+      </div>
 
-        <a class="ext-link" href="https://order.wendys.com/us/en/national/menu" target="_blank" rel="noopener">Wendy's nutrition calculator →</a>
+      <div class="meal-block" data-restaurant="fiveguys" data-slot="break">
+        <h3><span class="dot"></span> 6:30 PM · Five Guys</h3>
+        <label class="combo" data-slot="break" data-kcal="1140" data-p="39" data-c="111" data-f="62">
+          <input type="radio" name="break" value="fg-little" />
+          <div class="body">
+            <p class="name">Little Bacon Cheeseburger + Little Fries</p>
+            <p class="desc">Plain. Diet Coke.</p>
+            <p class="line">1,140 kcal | 39g protein | 111g carbs | 62g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="920" data-p="51" data-c="40" data-f="62">
+          <input type="radio" name="break" value="fg-bacon" />
+          <div class="body">
+            <p class="name">Bacon Cheeseburger</p>
+            <p class="desc">Plain. No fries. Diet Coke.</p>
+            <p class="line">920 kcal | 51g protein | 40g carbs | 62g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="subway" data-slot="break">
+        <h3><span class="dot"></span> 6:30 PM · Subway</h3>
+        <label class="combo" data-slot="break" data-kcal="470" data-p="32" data-c="45" data-f="17">
+          <input type="radio" name="break" value="sub-rotisserie" />
+          <div class="body">
+            <p class="name">6" Rotisserie Chicken</p>
+            <p class="desc">White bread, cheese, light mayo. No veggies. Zero-sugar drink.</p>
+            <p class="line">470 kcal | 32g protein | 45g carbs | 17g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="550" data-p="24" data-c="45" data-f="30">
+          <input type="radio" name="break" value="sub-spicy-italian" />
+          <div class="body">
+            <p class="name">6" Spicy Italian</p>
+            <p class="desc">White bread, provolone. No oil or vinegar. No veggies. Zero-sugar drink.</p>
+            <p class="line">550 kcal | 24g protein | 45g carbs | 30g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="snack" data-slot="snack">
+        <h3><span class="dot"></span> After 10:30 PM · Optional snack</h3>
+        <label class="combo selected" data-slot="snack" data-kcal="0" data-p="0" data-c="0" data-f="0">
+          <input type="radio" name="snack" value="none" checked />
+          <div class="body">
+            <p class="name">None</p>
+            <p class="desc">No snack after 10:30.</p>
+            <p class="line">0 kcal | 0g protein | 0g carbs | 0g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="snack" data-kcal="230" data-p="42" data-c="9" data-f="3.5">
+          <input type="radio" name="snack" value="fairlife" />
+          <div class="body">
+            <p class="name">2nd 42g Fairlife</p>
+            <p class="desc">42g Fairlife Core Power Elite.</p>
+            <p class="line">230 kcal | 42g protein | 9g carbs | 3.5g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="snack" data-kcal="175" data-p="31" data-c="2.5" data-f="4">
+          <input type="radio" name="snack" value="strips" />
+          <div class="body">
+            <p class="name">4 Roasted Strips</p>
+            <p class="desc">4 plain roasted chicken strips.</p>
+            <p class="line">175 kcal | 31g protein | 2.5g carbs | 4g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="snack" data-kcal="220" data-p="14" data-c="24" data-f="7">
+          <input type="radio" name="snack" value="cheese-pretzels" />
+          <div class="body">
+            <p class="name">2 Light String Cheeses + Pretzels</p>
+            <p class="desc">2 light string cheeses + pretzels.</p>
+            <p class="line">220 kcal | 14g protein | 24g carbs | 7g fat</p>
+          </div>
+        </label>
       </div>
     </section>
-    </div>
 
     <div id="viewToday" class="view">
       <section aria-labelledby="today-heading" id="todaySection">
@@ -1921,18 +1606,6 @@
     </button>
   </nav>
 
-  <div class="dock" role="status" aria-live="polite">
-    <div class="dock-inner">
-      <div>
-        <div class="label">Daily total · Wawa + 6:30 meal</div>
-        <div class="total" id="dailyTotal">— kcal</div>
-      </div>
-      <div class="status empty" id="statusBadge">Select meals</div>
-      <div class="macro-total" id="macroTotal" hidden></div>
-      <div class="breakdown" id="breakdown">Mode target loads below · pick a pre-shift + break combo</div>
-    </div>
-  </div>
-
   <script>
     (function () {
       var MODES = {
@@ -1940,7 +1613,7 @@
           min: 1800,
           max: 2050,
           label: "Control Center Day",
-          note: "Seated day — 85g fat cap. Day fat is the selected pre-shift plus the 6:30 meal. Default Wawa is 7.5g, so a higher-fat break stays inside 85g. Ham Shorti with regular mayo can push that same break over."
+          note: "Seated day — 85g fat cap. Day fat is the selected pre-shift, the 6:30 meal, and the late snack. A warning shows only above 85g."
         },
         tour: {
           min: 2000,
@@ -1956,8 +1629,14 @@
         }
       };
 
-      /** Daily fat ceiling for the selected pre-shift plus the break. */
+      /** Daily fat ceiling for pre-shift + 6:30 meal + late snack. */
       var FAT_MAX = 85;
+
+      var PLACE_BRANDS = {
+        all: ["wawa", "tacobell", "cfa", "wingstop", "bk", "wendys", "mcdonalds", "popeyes", "fiveguys", "subway"],
+        home: ["wawa", "cfa", "mcdonalds", "wendys", "fiveguys"],
+        work: ["wawa", "tacobell", "wendys", "mcdonalds", "bk", "popeyes", "fiveguys", "subway"]
+      };
 
       /**
        * Daily protein meter. Default Wawa is 73g. Not a hard fail.
@@ -1973,10 +1652,12 @@
       var STEP_REFERENCE = 10000;
 
       var activeMode = "control";
-      var activeFilter = "wawa";
+      var activeFilter = "all";
+      var activePlace = "all";
 
       var modeButtons = document.querySelectorAll(".mode");
       var filterButtons = document.querySelectorAll(".filter");
+      var placeButtons = document.querySelectorAll(".place");
       var mealBlocks = document.querySelectorAll(".meal-block");
       var combos = document.querySelectorAll(".combo");
       var modeNoteText = document.getElementById("modeNoteText");
@@ -2027,62 +1708,37 @@
         return calorieFit(totalKcal, mode);
       }
 
-      function updateFitHints() {
-        var mode = MODES[activeMode];
-        var preEl = selectedCombo("preshift");
-        var brkEl = selectedCombo("break");
-        var pre = readMacros(preEl);
-        var brk = readMacros(brkEl);
+      function dayParts() {
+        return {
+          pre: readMacros(selectedCombo("preshift")),
+          brk: readMacros(selectedCombo("break")),
+          snack: readMacros(selectedCombo("snack"))
+        };
+      }
 
+      function sumParts(parts) {
+        var total = { kcal: 0, p: 0, c: 0, f: 0 };
+        ["pre", "brk", "snack"].forEach(function (key) {
+          var part = parts[key];
+          if (!part) return;
+          total.kcal += part.kcal;
+          total.p += part.p;
+          total.c += part.c;
+          total.f += part.f;
+        });
+        return total;
+      }
+
+      function updateFitHints() {
         combos.forEach(function (combo) {
           combo.classList.remove("fit-ok", "fit-under", "fit-over");
-          var tag = combo.querySelector(".fit-tag");
-          if (tag) {
-            tag.className = "fit-tag";
-            tag.textContent = "";
-          }
-
-          var slot = combo.getAttribute("data-slot");
-          var macros = readMacros(combo);
-          var counterpart = slot === "preshift" ? brk : pre;
-
-          if (!counterpart || !macros) return;
-
-          var totalK = macros.kcal + counterpart.kcal;
-          var totalF = macros.f + counterpart.f;
-          var fit = pairFit(totalK, totalF, mode);
-          combo.classList.add("fit-" + fit);
-          if (tag) {
-            tag.className = "tag fit-tag fit-" + fit;
-            if (fatFit(totalF) === "over") tag.textContent = "Over fat";
-            else if (fit === "ok") tag.textContent = "Fits mode";
-            else if (fit === "under") tag.textContent = "Under kcal";
-            else tag.textContent = "Over kcal";
-          }
         });
-
-        if (pre && brk) {
-          var dayK = pre.kcal + brk.kcal;
-          var dayF = pre.f + brk.f;
-          if (fatFit(dayF) === "over") {
-            fitHint.textContent = "Over the " + FAT_MAX + "g fat cap (" + fmtGrams(dayF) + "g). That is the selected pre-shift plus this 6:30 meal. A lighter pre-shift keeps a higher-fat break inside the cap.";
-          } else if (calorieFit(dayK, mode) === "ok") {
-            fitHint.textContent = "In range for " + mode.label + " · " + fmt(mode.min) + "–" + fmt(mode.max) + " kcal · fat " + fmtGrams(dayF) + "/" + FAT_MAX + "g.";
-          } else if (calorieFit(dayK, mode) === "under") {
-            fitHint.textContent = "Fat is inside the cap (" + fmtGrams(dayF) + "/" + FAT_MAX + "g) but under the calorie range.";
-          } else {
-            fitHint.textContent = "Over kcal target — swap lighter while keeping fat ≤ " + FAT_MAX + "g.";
-          }
-        } else if (pre || brk) {
-          var picked = pre || brk;
-          var fatRoom = FAT_MAX - picked.f;
-          var needMin = mode.min - picked.kcal;
-          var needMax = mode.max - picked.kcal;
-          fitHint.textContent = "Partner needs ≤" + fmtGrams(Math.max(0, fatRoom)) + "g fat" +
-            (needMin > 0 ? " and ~" + fmt(Math.max(0, needMin)) + "–" + fmt(Math.max(0, needMax)) + " kcal" : "") +
-            " for " + mode.label + ". Green = fits.";
+        var total = sumParts(dayParts());
+        if (!fitHint) return;
+        if (fatFit(total.f) === "over") {
+          fitHint.textContent = "Over the " + FAT_MAX + "g fat cap (" + fmtGrams(total.f) + "g). That is the selected pre-shift, the 6:30 meal, and the late snack.";
         } else {
-          fitHint.textContent = "Tap a combo. Green = fits mode kcal + ≤" + FAT_MAX + "g fat. Day fat uses the selected pre-shift.";
+          fitHint.textContent = "Fat " + fmtGrams(total.f) + "/" + FAT_MAX + "g. The total is pre-shift + 6:30 + the late snack.";
         }
       }
 
@@ -2178,71 +1834,27 @@
       }
 
       function updateTotals() {
-        var preEl = selectedCombo("preshift");
-        var brkEl = selectedCombo("break");
-        var pre = readMacros(preEl);
-        var brk = readMacros(brkEl);
-        var mode = MODES[activeMode];
-        var parts = [];
+        var picked = dayParts();
+        var total = sumParts(picked);
+        var labels = [];
+        if (picked.pre) labels.push("Pre-shift " + fmt(picked.pre.kcal));
+        labels.push("6:30 " + fmt(picked.brk ? picked.brk.kcal : 0));
+        labels.push("Snack " + fmt(picked.snack ? picked.snack.kcal : 0));
 
-        if (pre) parts.push("Wawa " + fmt(pre.kcal));
-        if (brk) parts.push("Break " + fmt(brk.kcal));
-
-        if (!pre && !brk) {
-          dailyTotal.textContent = "— kcal";
-          statusBadge.className = "status empty";
-          statusBadge.textContent = "Select meals";
-          macroTotal.hidden = true;
-          macroTotal.innerHTML = "";
-          breakdown.textContent =
-            mode.label + " target " + fmt(mode.min) + "–" + fmt(mode.max) +
-            " kcal · pick a pre-shift + break combo";
-          updateFitHints();
-          return;
-        }
-
-        var totalK = (pre ? pre.kcal : 0) + (brk ? brk.kcal : 0);
-        var totalP = (pre ? pre.p : 0) + (brk ? brk.p : 0);
-        var totalC = (pre ? pre.c : 0) + (brk ? brk.c : 0);
-        var totalF = (pre ? pre.f : 0) + (brk ? brk.f : 0);
-
-        dailyTotal.textContent = fmt(totalK) + " kcal";
-
+        dailyTotal.textContent = fmt(total.kcal) + " kcal";
         macroTotal.hidden = false;
         macroTotal.innerHTML =
-          '<span class="macro p">P ' + totalP + 'g</span>' +
-          '<span class="macro c">C ' + totalC + 'g</span>' +
-          '<span class="macro f">F ' + fmtGrams(totalF) + '/' + FAT_MAX + 'g</span>';
+          '<span class="macro p">P ' + fmtGrams(total.p) + 'g</span>' +
+          '<span class="macro c">C ' + fmtGrams(total.c) + 'g</span>' +
+          '<span class="macro f">F ' + fmtGrams(total.f) + '/' + FAT_MAX + 'g</span>';
 
-        var status;
-        var cls;
-        if (!pre || !brk) {
-          status = "Add pair";
-          cls = "status empty";
-        } else if (fatFit(totalF) === "over") {
-          status = "Over fat";
-          cls = "status over";
-        } else if (totalK < mode.min) {
-          status = "Under kcal";
-          cls = "status under";
-        } else if (totalK > mode.max) {
-          status = "Over kcal";
-          cls = "status over";
-        } else {
-          status = "In range";
-          cls = "status ok";
-        }
+        var over = fatFit(total.f) === "over";
+        statusBadge.hidden = !over;
+        statusBadge.className = over ? "status over" : "status empty";
+        statusBadge.textContent = over ? "Over fat" : "";
 
-        statusBadge.className = cls;
-        statusBadge.textContent = status;
-
-        var detail = parts.join(" + ") + " = " + fmt(totalK) +
-          " · fat " + fmtGrams(totalF) + "/" + FAT_MAX + "g · " + mode.label + " " +
-          fmt(mode.min) + "–" + fmt(mode.max);
-        if (!pre || !brk) {
-          detail += " · add the other meal for a full day read";
-        }
-        breakdown.textContent = detail;
+        breakdown.textContent = labels.join(" + ") + " = " + fmt(total.kcal) +
+          " · fat " + fmtGrams(total.f) + "/" + FAT_MAX + "g";
         updateFitHints();
       }
 
@@ -2259,18 +1871,36 @@
 
       function applyFilter(filter) {
         activeFilter = filter;
+        var allowed = PLACE_BRANDS[activePlace] || PLACE_BRANDS.all;
         filterButtons.forEach(function (btn) {
-          var on = btn.getAttribute("data-filter") === filter;
+          var id = btn.getAttribute("data-filter");
+          var on = id === filter;
           btn.classList.toggle("active", on);
           btn.setAttribute("aria-pressed", on ? "true" : "false");
+          btn.classList.toggle("is-hidden", id !== "all" && allowed.indexOf(id) === -1);
         });
 
         mealBlocks.forEach(function (block) {
           var restaurant = block.getAttribute("data-restaurant");
           var slot = block.getAttribute("data-slot");
-          var show = slot === "preshift" || restaurant === filter;
+          var show = slot === "preshift" || slot === "snack" ||
+            (allowed.indexOf(restaurant) !== -1 && (filter === "all" || restaurant === filter));
           block.classList.toggle("hidden", !show);
         });
+      }
+
+      function applyPlace(place) {
+        activePlace = PLACE_BRANDS[place] ? place : "all";
+        placeButtons.forEach(function (btn) {
+          var on = btn.getAttribute("data-place") === activePlace;
+          btn.classList.toggle("active", on);
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        var allowed = PLACE_BRANDS[activePlace];
+        if (activeFilter !== "all" && allowed.indexOf(activeFilter) === -1) {
+          activeFilter = "all";
+        }
+        applyFilter(activeFilter);
       }
 
       modeButtons.forEach(function (btn) {
@@ -2288,6 +1918,12 @@
       filterButtons.forEach(function (btn) {
         btn.addEventListener("click", function () {
           applyFilter(btn.getAttribute("data-filter"));
+        });
+      });
+
+      placeButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          applyPlace(btn.getAttribute("data-place"));
         });
       });
 
@@ -2392,6 +2028,7 @@
       function slotLabel(slot) {
         if (slot === "preshift") return "Pre-shift";
         if (slot === "break") return "Break";
+        if (slot === "snack") return "Snack";
         return slot || "";
       }
 
@@ -3655,9 +3292,13 @@
         if (defaultInput) defaultInput.checked = true;
         defaultPre.classList.add("selected");
       }
+      var defaultSnack = document.querySelector('input[name="snack"][value="none"]');
+      if (defaultSnack) {
+        defaultSnack.checked = true;
+        defaultSnack.closest(".combo").classList.add("selected");
+      }
+      applyPlace("all");
       setMode("control");
-      applyFilter("wawa");
-      updateTotals();
       window.ShiftFuelRenderActivity = renderActivity;
       try {
         mountDayPicker();
