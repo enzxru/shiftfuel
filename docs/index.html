@@ -426,7 +426,7 @@
       border-color: rgba(239, 68, 68, 0.4);
     }
 
-    .combo input {
+    .combo input[type="radio"] {
       margin-top: 3px;
       accent-color: var(--accent);
       width: 18px;
@@ -1880,6 +1880,7 @@
         <div class="today-card" id="activityBox">
           <p class="activity-steps">Samsung Health</p>
           <p class="hint">Steps and the rest of Health Connect show here in the ShiftFuel app. The meal guide still works.</p>
+          <button type="button" class="log-btn" id="activityConnect">Connect</button>
         </div>
       </section>
     </div>
@@ -2831,6 +2832,32 @@
         renderToday();
       }
 
+      function wholeLogged(value) {
+        var rounded = Math.round(Number(value) || 0);
+        if (!isFinite(rounded) || rounded < 0) return 0;
+        return rounded;
+      }
+
+      function mealPayload(name, kcal, protein, carbs, fat, slot) {
+        var storedName = String(name || "").replace(/\s+/g, " ").trim();
+        var storedSlot = slot === "break" ? "break" : "preshift";
+        if (slot === "snack") {
+          storedSlot = "break";
+          if (storedName.indexOf("Snack · ") !== 0) storedName = "Snack · " + storedName;
+        }
+        if (!storedName) storedName = "Meal";
+        if (storedName.length > 120) storedName = storedName.slice(0, 120).trim();
+        return {
+          name: storedName,
+          kcal: wholeLogged(kcal),
+          protein: wholeLogged(protein),
+          carbs: wholeLogged(carbs),
+          fat: wholeLogged(fat),
+          slot: storedSlot,
+          date: selectedLogDate()
+        };
+      }
+
       function logCombo(combo, button) {
         if (!hasMealBridge()) {
           button.textContent = "Needs app update";
@@ -2841,15 +2868,7 @@
         var scale = comboScale(combo);
         var name = nameEl ? nameEl.textContent.replace(/\s+/g, " ").trim() : "";
         if (scale !== 1) name = (name + " × " + formatScale(scale)).slice(0, 120).trim();
-        var payload = {
-          name: name,
-          kcal: scale === 1 ? macros.kcal : Math.round(macros.kcal),
-          protein: scale === 1 ? macros.p : Math.round(macros.p),
-          carbs: scale === 1 ? macros.c : Math.round(macros.c),
-          fat: scale === 1 ? macros.f : Math.round(macros.f),
-          slot: combo.getAttribute("data-slot"),
-          date: selectedLogDate()
-        };
+        var payload = mealPayload(name, macros.kcal, macros.p, macros.c, macros.f, combo.getAttribute("data-slot"));
         var result;
         try {
           result = JSON.parse(window.ShiftFuel.addLog(JSON.stringify(payload)));
@@ -3187,17 +3206,8 @@
           return;
         }
         var shown = scaledMacros(food, scale || 1);
-        var payload = {
-          name: shown.name,
-          kcal: shown.kcal,
-          protein: shown.protein,
-          carbs: shown.carbs,
-          fat: shown.fat,
-          slot: slot,
-          date: selectedLogDate(),
-          foodId: typeof food.id === "number" ? food.id : undefined
-        };
-        if (payload.foodId == null) delete payload.foodId;
+        var payload = mealPayload(shown.name, shown.kcal, shown.protein, shown.carbs, shown.fat, slot);
+        if (typeof food.id === "number") payload.foodId = food.id;
         var result;
         try {
           result = JSON.parse(window.ShiftFuel.addLog(JSON.stringify(payload)));
@@ -3729,15 +3739,9 @@
           var shown = scaledMacros(base, scale);
           var result;
           try {
-            result = JSON.parse(window.ShiftFuel.addLog(JSON.stringify({
-              name: shown.name,
-              kcal: shown.kcal,
-              protein: shown.protein,
-              carbs: shown.carbs,
-              fat: shown.fat,
-              slot: slot,
-              date: selectedLogDate()
-            })));
+            result = JSON.parse(window.ShiftFuel.addLog(JSON.stringify(
+              mealPayload(shown.name, shown.kcal, shown.protein, shown.carbs, shown.fat, slot)
+            )));
           } catch (err) {
             button.textContent = "Try again";
             return;
@@ -3990,15 +3994,9 @@
         }
         var result;
         try {
-          result = JSON.parse(window.ShiftFuel.addLog(JSON.stringify({
-            name: scaled.name,
-            kcal: scaled.kcal,
-            protein: scaled.protein,
-            carbs: scaled.carbs,
-            fat: scaled.fat,
-            slot: slot,
-            date: selectedLogDate()
-          })));
+          result = JSON.parse(window.ShiftFuel.addLog(JSON.stringify(
+            mealPayload(scaled.name, scaled.kcal, scaled.protein, scaled.carbs, scaled.fat, slot)
+          )));
         } catch (err) {
           button.textContent = "Try again";
           return;
@@ -4129,7 +4127,7 @@
         try {
           paintActivity();
         } catch (err) {
-          showActivityMessage("Health data could not be read. The meal guide still works.", false);
+          showActivityMessage("Health data could not be read. The meal guide still works.", true);
         }
       }
 
@@ -4137,14 +4135,14 @@
         var box = document.getElementById("activityBox");
         if (!box) return;
         if (!window.ShiftFuel || typeof window.ShiftFuel.getActivity !== "function") {
-          showActivityMessage("Health data needs the ShiftFuel app. The meal guide still works.", false);
+          showActivityMessage("Health data needs the ShiftFuel app. The meal guide still works.", true);
           return;
         }
         var activity;
         try {
           activity = JSON.parse(window.ShiftFuel.getActivity(selectedLogDate()));
         } catch (err) {
-          showActivityMessage("Health data could not be read. The meal guide still works.", false);
+          showActivityMessage("Health data could not be read. The meal guide still works.", true);
           return;
         }
         if (!activity || activity.available !== true) {
@@ -4241,17 +4239,18 @@
           when.textContent = "Read at " + activity.readAt + ". ShiftFuel checks again while it is open. Watch data can lag until Samsung Health syncs.";
           box.appendChild(when);
         }
+        if (!missing.length) addConnectButton(box, "Connect");
       }
 
       function paintActivityUnavailable(reason) {
         if (reason === "permission_needed") {
           showActivityMessage("ShiftFuel can read Samsung Health through Health Connect while this app is open. It does not write meals back. Samsung Health also has to share each type: Settings → Health Connect.", true);
         } else if (reason === "update_required") {
-          showActivityMessage("Health Connect needs an update before this can show. The meal guide still works.", false);
+          showActivityMessage("Health Connect needs an update before this can show. The meal guide still works.", true);
         } else if (reason === "not_connected") {
-          showActivityMessage("Health Connect isn't available to this app yet. The meal guide still works.", false);
+          showActivityMessage("Health Connect isn't available to this app yet. The meal guide still works.", true);
         } else {
-          showActivityMessage("Health data needs the latest ShiftFuel app. The meal guide still works.", false);
+          showActivityMessage("Health data needs the latest ShiftFuel app. The meal guide still works.", true);
         }
       }
 
@@ -4313,6 +4312,16 @@
       }
       applyPlace("all");
       setMode("control");
+      var activityConnect = document.getElementById("activityConnect");
+      if (activityConnect) {
+        activityConnect.addEventListener("click", function () {
+          if (!window.ShiftFuel || typeof window.ShiftFuel.requestActivityAccess !== "function") {
+            activityConnect.textContent = "Needs app update";
+            return;
+          }
+          window.ShiftFuel.requestActivityAccess();
+        });
+      }
       window.ShiftFuelRenderActivity = renderActivity;
       try {
         mountDayPicker();
