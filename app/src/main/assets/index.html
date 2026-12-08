@@ -313,7 +313,8 @@
 
     .filter,
     .place,
-    .kcal-band {
+    .kcal-band,
+    .meal-sort {
       appearance: none;
       white-space: nowrap;
       border: 1px solid var(--border);
@@ -328,7 +329,8 @@
     }
 
     .filters.slim .place,
-    .filters.slim .kcal-band {
+    .filters.slim .kcal-band,
+    .filters.slim .meal-sort {
       min-height: 36px;
       padding: 6px 14px;
       font-size: 0.8125rem;
@@ -336,13 +338,46 @@
 
     .filter.active,
     .place.active,
-    .kcal-band.active {
+    .kcal-band.active,
+    .meal-sort.active {
       background: var(--accent);
       border-color: var(--accent);
       color: #fff;
     }
 
     .filter.is-hidden { display: none; }
+
+    .serves {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .serve,
+    .serve-custom {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 999px;
+      min-height: 32px;
+      padding: 4px 8px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .serve.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .serve-custom {
+      width: 4.5rem;
+      background: var(--bg-card);
+      color: var(--text);
+    }
 
     .meal-block { display: grid; gap: 16px; margin-bottom: 28px; }
     .meal-block.hidden { display: none; }
@@ -1128,7 +1163,7 @@
       <div class="modes" role="radiogroup" aria-label="Shift activity mode">
         <button type="button" class="mode active" data-mode="control" role="radio" aria-checked="true">
           <div class="label">1. Control Center Day (Seated)</div>
-          <div class="kcal">1,750 – 2,050 kcal</div>
+          <div class="kcal">2,000 kcal</div>
           <div class="note">Light portions. Avoid heavy grease while seated.</div>
         </button>
         <button type="button" class="mode" data-mode="tour" role="radio" aria-checked="false">
@@ -1143,7 +1178,7 @@
         </button>
         <button type="button" class="mode" data-mode="dayoff" role="radio" aria-checked="false">
           <div class="label">4. Days Off at Home</div>
-          <div class="kcal">1,750 – 2,050 kcal</div>
+          <div class="kcal">2,000 kcal</div>
           <div class="note">Same meals as Control Center. Sitting or walking both fit.</div>
         </button>
       </div>
@@ -1152,7 +1187,8 @@
       </div>
       <p class="hint">Calorie target</p>
       <div class="filters slim" role="group" aria-label="Calorie target">
-        <button type="button" class="kcal-band active" data-kcal-band="default" aria-pressed="true">1,750–2,050</button>
+        <button type="button" class="kcal-band active" data-kcal-band="goal" aria-pressed="true">2,000</button>
+        <button type="button" class="kcal-band" data-kcal-band="range" aria-pressed="false">1,750–2,050</button>
         <button type="button" class="kcal-band" data-kcal-band="higher" aria-pressed="false">2,000–2,300</button>
       </div>
     </section>
@@ -1196,8 +1232,9 @@
           <div class="breakdown" id="breakdown">Pre-shift + 6:30 meal + late snack</div>
         </div>
       </div>
-      <p class="hint" id="fitHint">Fat target is 55–75g. Yellow near 75–85g. Red only above 85g.</p>
+      <p class="hint" id="fitHint">Fat target is 70g (55–75). Yellow from 75g through 85g. Red only above 85g.</p>
       <p class="hint" id="tourReadout">Before 6:30 and after the break meal load with the selected meals.</p>
+      <p class="hint" id="budgetLine">Budget loads with the selected meals.</p>
 
       <div class="meal-block" data-restaurant="wawa" data-slot="preshift" data-zones='["home","work"]'>
         <h3><span class="dot"></span> Pre-Shift Wawa (~2:00 PM)</h3>
@@ -1243,6 +1280,11 @@
         <button type="button" class="place active" data-place="all" aria-pressed="true">All</button>
         <button type="button" class="place" data-place="home" aria-pressed="false">At Home</button>
         <button type="button" class="place" data-place="work" aria-pressed="false">At Work</button>
+      </div>
+      <div class="filters slim" role="group" aria-label="Sort meals">
+        <button type="button" class="meal-sort active" data-sort="meal" aria-pressed="true">Meal / Quick-Add</button>
+        <button type="button" class="meal-sort" data-sort="protein" aria-pressed="false">Protein</button>
+        <button type="button" class="meal-sort" data-sort="calories" aria-pressed="false">Calories</button>
       </div>
       <div class="filters" role="tablist" aria-label="Restaurant">
         <button type="button" class="filter active" data-filter="all" data-zones="[]" aria-pressed="true">All</button>
@@ -1866,10 +1908,10 @@
     (function () {
       var MODES = {
         control: {
-          min: 1750,
-          max: 2050,
+          min: 2000,
+          max: 2000,
           label: "Control Center Day",
-          note: "Seated day. Default calories 1,750–2,050. Fat target 55–75g. Yellow from just over 75g through 85g. Red only above 85g."
+          note: "Seated day. Daily goal 2,000 kcal. Protein 130g (110–140). Carbs 212g (165–220). Fat 70g (55–75). Yellow from 75g through 85g. Red only above 85g."
         },
         tour: {
           min: 2000,
@@ -1888,23 +1930,30 @@
           max: 2050,
           label: "Days Off at Home",
           stepsAreReading: true,
-          note: "Days off at home. Same meals and 1,750–2,050 calorie band as Control Center. Fat target 55–75g. Red only above 85g. Steps are a Health Connect reading, not a goal."
+          note: "Days off at home. Same meals and 2,000 kcal goal as Control Center. Protein 130g, carbs 212g, fat 70g. Yellow from 75g through 85g. Red only above 85g. Steps are a Health Connect reading, not a goal."
         }
       };
 
+      /** Daily goals. The calorie toggle can view another band without changing these. */
+      var KCAL_GOAL = 2000;
+      var PROTEIN_GOAL = 130;
+      var CARB_GOAL = 212;
+      var FAT_GOAL = 70;
       /** Red fat warning starts above this. 85.0 stays yellow. */
       var FAT_MAX = 85;
-      /** Fat target band. Yellow starts just above the high end. */
+      /** Fat range. Yellow includes 75.0 through 85.0. */
       var FAT_TARGET_LOW = 55;
       var FAT_TARGET_HIGH = 75;
-      /** Protein floor and target for the line meter. */
+      /** Protein floor and top of the range around the 130g target. */
       var PROTEIN_MIN = 110;
       var PROTEIN_MAX = 140;
-      /** Carbohydrate meter for the calories left after protein and fat. */
+      /** Carbohydrate range around the 212g target. */
       var CARB_MIN = 165;
       var CARB_MAX = 220;
 
-      var activeCalorieTarget = "default";
+      var activeCalorieTarget = "goal";
+      var activeSort = "meal";
+      var PAGE_FOODS_KEY = "shiftfuel-custom-foods";
 
       /** Visual fill for the steps ring. Same 10,000-step patrol reference already in the guide. */
       var STEP_REFERENCE = 10000;
@@ -1925,7 +1974,17 @@
       var macroTotal = document.getElementById("macroTotal");
       var fitHint = document.getElementById("fitHint");
       var tourReadout = document.getElementById("tourReadout");
+      var budgetLine = document.getElementById("budgetLine");
       var calorieButtons = document.querySelectorAll("[data-kcal-band]");
+      var sortButtons = document.querySelectorAll("[data-sort]");
+      var breakOrder = [];
+      mealBlocks.forEach(function (block) {
+        if (block.getAttribute("data-slot") !== "break") return;
+        breakOrder.push({
+          block: block,
+          cards: Array.prototype.slice.call(block.querySelectorAll(".combo"))
+        });
+      });
 
       function fmt(n) {
         return n.toLocaleString("en-US");
@@ -1942,14 +2001,41 @@
         return checked ? checked.closest(".combo") : null;
       }
 
+      function comboScale(el) {
+        var scale = Number(el && el.getAttribute("data-scale"));
+        if (!isFinite(scale) || scale <= 0) return 1;
+        return scale;
+      }
+
+      function formatScale(scale) {
+        var rounded = Math.round(scale * 100) / 100;
+        return String(rounded);
+      }
+
       function readMacros(el) {
         if (!el) return null;
-        return {
+        var base = {
           kcal: Number(el.getAttribute("data-kcal")) || 0,
           p: Number(el.getAttribute("data-p")) || 0,
           c: Number(el.getAttribute("data-c")) || 0,
           f: Number(el.getAttribute("data-f")) || 0
         };
+        var scale = comboScale(el);
+        if (scale === 1) return base;
+        function scaled(value) {
+          var rounded = Math.round(value * scale);
+          if (!isFinite(rounded) || rounded < 0) return 0;
+          return rounded;
+        }
+        return { kcal: scaled(base.kcal), p: scaled(base.p), c: scaled(base.c), f: scaled(base.f) };
+      }
+
+      function paintComboLine(combo) {
+        var line = combo.querySelector(".line");
+        var macros = readMacros(combo);
+        if (!line || !macros) return;
+        line.textContent = fmt(macros.kcal) + " kcal | " + fmtGrams(macros.p) + "g protein | " +
+          fmtGrams(macros.c) + "g carbs | " + fmtGrams(macros.f) + "g fat";
       }
 
       function calorieFit(total, mode) {
@@ -1960,14 +2046,26 @@
 
       function fatFit(totalFat) {
         if (totalFat > FAT_MAX) return "over";
-        if (totalFat > FAT_TARGET_HIGH) return "near";
+        if (totalFat >= FAT_TARGET_HIGH) return "near";
         return "ok";
       }
 
       function viewedDefaultBand() {
-        return activeCalorieTarget === "higher"
-          ? { min: 2000, max: 2300 }
-          : { min: 1750, max: 2050 };
+        if (activeCalorieTarget === "higher") return { min: 2000, max: 2300 };
+        if (activeCalorieTarget === "range") return { min: 1750, max: 2050 };
+        return { min: KCAL_GOAL, max: KCAL_GOAL };
+      }
+
+      function budgetText(kcal, protein, carbs, fat) {
+        function left(value, goal, unit) {
+          var diff = Math.round((goal - Number(value || 0)) * 10) / 10;
+          if (diff < 0) return fmtGrams(-diff) + unit + " over";
+          return fmtGrams(diff) + unit + " left";
+        }
+        return "Budget · " + left(kcal, KCAL_GOAL, " kcal") +
+          " · protein " + left(protein, PROTEIN_GOAL, "g") +
+          " · carbs " + left(carbs, CARB_GOAL, "g") +
+          " · fat " + left(fat, FAT_GOAL, "g");
       }
 
       function modeBand(modeName) {
@@ -2011,11 +2109,11 @@
         if (!fitHint) return;
         var level = fatFit(total.f);
         if (level === "over") {
-          fitHint.textContent = "Over 85g fat (" + fmtGrams(total.f) + "g). Target is 55–75g. This is the selected pre-shift, the 6:30 meal, and the late snack.";
+          fitHint.textContent = "Over 85g fat (" + fmtGrams(total.f) + "g). Target is 70g (55–75). This is the selected pre-shift, the 6:30 meal, and the late snack.";
         } else if (level === "near") {
-          fitHint.textContent = "Near the fat cap (" + fmtGrams(total.f) + "g, between 75 and 85). Red only above 85g.";
+          fitHint.textContent = "Fat is in the yellow band (" + fmtGrams(total.f) + "g, from 75 through 85). Red only above 85g.";
         } else {
-          fitHint.textContent = "Fat " + fmtGrams(total.f) + "g. Target 55–75g. Yellow near 75–85g. Red only above 85g.";
+          fitHint.textContent = "Fat " + fmtGrams(total.f) + "g. Target 70g (55–75). Yellow from 75g through 85g. Red only above 85g.";
         }
         if (tourReadout) tourReadout.textContent = tourReadoutText();
       }
@@ -2156,7 +2254,8 @@
         statusBadge.textContent = level === "over" ? "Over fat" : (level === "near" ? "Near fat" : "");
 
         breakdown.textContent = labels.join(" + ") + " = " + fmt(total.kcal) +
-          " · fat " + fmtGrams(total.f) + "g · target 55–75";
+          " · fat " + fmtGrams(total.f) + "g · target " + FAT_GOAL;
+        if (budgetLine) budgetLine.textContent = budgetText(total.kcal, total.p, total.c, total.f);
         updateFitHints();
       }
 
@@ -2178,7 +2277,7 @@
       }
 
       function applyCalorieTarget(which) {
-        activeCalorieTarget = which === "higher" ? "higher" : "default";
+        activeCalorieTarget = which === "higher" || which === "range" ? which : "goal";
         calorieButtons.forEach(function (btn) {
           var on = btn.getAttribute("data-kcal-band") === activeCalorieTarget;
           btn.classList.toggle("active", on);
@@ -2187,12 +2286,59 @@
         var band = viewedDefaultBand();
         ["control", "dayoff"].forEach(function (id) {
           var label = document.querySelector('[data-mode="' + id + '"] .kcal');
-          if (label) label.textContent = fmt(band.min) + " – " + fmt(band.max) + " kcal";
+          if (label) {
+            label.textContent = band.min === band.max
+              ? fmt(band.min) + " kcal"
+              : fmt(band.min) + " – " + fmt(band.max) + " kcal";
+          }
           MODES[id].min = band.min;
           MODES[id].max = band.max;
         });
         if (activeMode === "control" || activeMode === "dayoff") setMode(activeMode);
         else updateTotals();
+      }
+
+      function blockMetric(block, attr) {
+        var best = 0;
+        block.querySelectorAll(".combo").forEach(function (combo) {
+          var value = Number(combo.getAttribute(attr)) || 0;
+          if (value > best) best = value;
+        });
+        return best;
+      }
+
+      function applySort(which) {
+        activeSort = which === "protein" || which === "calories" ? which : "meal";
+        sortButtons.forEach(function (btn) {
+          var on = btn.getAttribute("data-sort") === activeSort;
+          btn.classList.toggle("active", on);
+          btn.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        var attr = activeSort === "protein" ? "data-p" : "data-kcal";
+        var snack = document.querySelector('.meal-block[data-slot="snack"]');
+        if (!snack) return;
+        breakOrder.forEach(function (item) {
+          var cards = item.cards.slice();
+          if (activeSort !== "meal") {
+            cards.sort(function (a, b) {
+              var diff = (Number(b.getAttribute(attr)) || 0) - (Number(a.getAttribute(attr)) || 0);
+              if (diff) return diff;
+              return item.cards.indexOf(a) - item.cards.indexOf(b);
+            });
+          }
+          cards.forEach(function (card) {
+            item.block.appendChild(card);
+          });
+        });
+        var blocks = breakOrder.map(function (item) { return item.block; });
+        if (activeSort !== "meal") {
+          blocks.sort(function (a, b) {
+            return blockMetric(b, attr) - blockMetric(a, attr);
+          });
+        }
+        blocks.forEach(function (block) {
+          snack.parentNode.insertBefore(block, snack);
+        });
       }
 
       function readZones(el) {
@@ -2272,6 +2418,12 @@
       calorieButtons.forEach(function (btn) {
         btn.addEventListener("click", function () {
           applyCalorieTarget(btn.getAttribute("data-kcal-band"));
+        });
+      });
+
+      sortButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          applySort(btn.getAttribute("data-sort"));
         });
       });
 
@@ -2400,16 +2552,24 @@
         var mode = MODES[activeMode];
         var summary = document.createElement("div");
         summary.className = "today-summary";
+        var pointGoal = mode.min === mode.max;
         summary.appendChild(makeRing({
           value: totals.kcal,
           goal: mode.max,
           center: fmt(totals.kcal),
           label: "Calories",
-          caption: "Daily target · " + fmt(mode.min) + "–" + fmt(mode.max),
-          color: totals.kcal > mode.max ? "var(--over)" : (totals.kcal > 0 && totals.kcal < mode.min ? "var(--warn)" : "var(--ring-kcal)"),
-          aria: "Logged " + fmt(totals.kcal) + " calories toward the daily target " + fmt(mode.min) + " to " + fmt(mode.max)
+          caption: pointGoal
+            ? "Daily goal · " + fmt(mode.max)
+            : "Daily target · " + fmt(mode.min) + "–" + fmt(mode.max),
+          color: totals.kcal > mode.max ? "var(--over)" : (!pointGoal && totals.kcal > 0 && totals.kcal < mode.min ? "var(--warn)" : "var(--ring-kcal)"),
+          aria: "Logged " + fmt(totals.kcal) + " calories toward " + (pointGoal ? fmt(mode.max) : fmt(mode.min) + " to " + fmt(mode.max))
         }));
         card.appendChild(summary);
+        var budget = document.createElement("p");
+        budget.className = "hint";
+        budget.textContent = budgetText(totals.kcal, totals.protein, totals.carbs, totals.fat) +
+          " · goals " + fmt(KCAL_GOAL) + " kcal, " + PROTEIN_GOAL + "g protein, " + CARB_GOAL + "g carbs, " + FAT_GOAL + "g fat";
+        card.appendChild(budget);
 
         var meters = document.createElement("div");
         meters.className = "meter-list";
@@ -2418,43 +2578,43 @@
         var proteinCaption = proteinLow
           ? "Under the " + PROTEIN_MIN + "g floor"
           : (proteinHigh
-            ? "Over the " + PROTEIN_MAX + "g target"
-            : "Target " + PROTEIN_MIN + "–" + PROTEIN_MAX + "g");
+            ? "Over the " + PROTEIN_MAX + "g range"
+            : "Target " + PROTEIN_GOAL + "g · " + PROTEIN_MIN + "–" + PROTEIN_MAX + "g");
         meters.appendChild(makeMeter({
           label: "Protein",
           value: totals.protein,
-          goal: PROTEIN_MAX,
-          amount: fmtGrams(totals.protein) + "g · " + PROTEIN_MIN + "–" + PROTEIN_MAX + "g",
+          goal: PROTEIN_GOAL,
+          amount: fmtGrams(totals.protein) + "g · target " + PROTEIN_GOAL + "g",
           caption: proteinCaption,
           color: (proteinLow || proteinHigh) ? "var(--warn)" : "var(--accent)",
-          aria: "Protein " + totals.protein + " grams. Target " + PROTEIN_MIN + " to " + PROTEIN_MAX
+          aria: "Protein " + totals.protein + " grams. Target " + PROTEIN_GOAL + ". Range " + PROTEIN_MIN + " to " + PROTEIN_MAX
         }));
         var carbCaption = totals.carbs > CARB_MAX
           ? "Over about " + CARB_MAX + "g"
-          : "About " + CARB_MIN + "–" + CARB_MAX + "g";
+          : "Target " + CARB_GOAL + "g · about " + CARB_MIN + "–" + CARB_MAX + "g";
         meters.appendChild(makeMeter({
           label: "Carbs",
           value: totals.carbs,
-          goal: CARB_MAX,
-          amount: fmtGrams(totals.carbs) + "g · " + CARB_MIN + "–" + CARB_MAX + "g",
+          goal: CARB_GOAL,
+          amount: fmtGrams(totals.carbs) + "g · target " + CARB_GOAL + "g",
           caption: carbCaption,
           color: totals.carbs > CARB_MAX ? "var(--warn)" : "var(--accent)",
-          aria: "Carbs " + totals.carbs + " grams. About " + CARB_MIN + " to " + CARB_MAX
+          aria: "Carbs " + totals.carbs + " grams. Target " + CARB_GOAL + ". About " + CARB_MIN + " to " + CARB_MAX
         }));
         var fatLevel = fatFit(totals.fat);
         var fatCaption = fatLevel === "over"
           ? "Over 85g"
           : (fatLevel === "near"
             ? "Near 75–85g. Red only above 85g"
-            : "Target " + FAT_TARGET_LOW + "–" + FAT_TARGET_HIGH + "g");
+            : "Target " + FAT_GOAL + "g · " + FAT_TARGET_LOW + "–" + FAT_TARGET_HIGH + "g");
         meters.appendChild(makeMeter({
           label: "Fat",
           value: totals.fat,
-          goal: FAT_MAX,
-          amount: fmtGrams(totals.fat) + "g · target " + FAT_TARGET_LOW + "–" + FAT_TARGET_HIGH + "g",
+          goal: FAT_GOAL,
+          amount: fmtGrams(totals.fat) + "g · target " + FAT_GOAL + "g",
           caption: fatCaption,
           color: fatLevel === "over" ? "var(--over)" : (fatLevel === "near" ? "var(--warn)" : "var(--ring-fat)"),
-          aria: "Fat " + totals.fat + " grams. Target " + FAT_TARGET_LOW + " to " + FAT_TARGET_HIGH + ". Red only above 85"
+          aria: "Fat " + totals.fat + " grams. Target " + FAT_GOAL + ". Yellow from 75 through 85. Red only above 85"
         }));
         card.appendChild(meters);
 
@@ -2678,12 +2838,15 @@
         }
         var nameEl = combo.querySelector(".name");
         var macros = readMacros(combo);
+        var scale = comboScale(combo);
+        var name = nameEl ? nameEl.textContent.replace(/\s+/g, " ").trim() : "";
+        if (scale !== 1) name = (name + " × " + formatScale(scale)).slice(0, 120).trim();
         var payload = {
-          name: nameEl ? nameEl.textContent.replace(/\s+/g, " ").trim() : "",
-          kcal: macros.kcal,
-          protein: macros.p,
-          carbs: macros.c,
-          fat: macros.f,
+          name: name,
+          kcal: scale === 1 ? macros.kcal : Math.round(macros.kcal),
+          protein: scale === 1 ? macros.p : Math.round(macros.p),
+          carbs: scale === 1 ? macros.c : Math.round(macros.c),
+          fat: scale === 1 ? macros.f : Math.round(macros.f),
           slot: combo.getAttribute("data-slot"),
           date: selectedLogDate()
         };
@@ -2800,9 +2963,37 @@
         return food;
       }
 
+      function readPageFoods() {
+        try {
+          var parsed = JSON.parse(localStorage.getItem(PAGE_FOODS_KEY) || "[]");
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function writePageFoods(foods) {
+        localStorage.setItem(PAGE_FOODS_KEY, JSON.stringify(foods));
+      }
+
       function refreshFoodList() {
         var list = document.getElementById("foodList");
-        if (!list || !hasFoodBridge()) return;
+        if (!list) return;
+        if (!hasFoodBridge()) {
+          var stored = readPageFoods();
+          list.textContent = "";
+          if (!stored.length) {
+            var emptyPage = document.createElement("p");
+            emptyPage.className = "hint";
+            emptyPage.textContent = "No saved foods yet. Foods saved here stay in this browser.";
+            list.appendChild(emptyPage);
+            return;
+          }
+          stored.forEach(function (food) {
+            list.appendChild(foodCard(food));
+          });
+          return;
+        }
         var result;
         try {
           result = JSON.parse(window.ShiftFuel.listFoods());
@@ -2860,13 +3051,26 @@
           macros.appendChild(span);
         });
 
+        var scale = 1;
         var actions = document.createElement("div");
         actions.className = "food-actions";
+        var serving = makeServingBar(function (next) {
+          scale = next;
+          var shown = scaledMacros(food, scale);
+          kcal.textContent = "~" + fmt(shown.kcal);
+          macros.textContent = "";
+          [["p", "P " + fmtGrams(shown.protein) + "g"], ["c", "C " + fmtGrams(shown.carbs) + "g"], ["f", "F " + fmtGrams(shown.fat) + "g"]].forEach(function (pair) {
+            var span = document.createElement("span");
+            span.className = "macro " + pair[0];
+            span.textContent = pair[1];
+            macros.appendChild(span);
+          });
+        });
         actions.appendChild(foodAction(logTargetLabel("Log pre-shift"), "log-btn", function (button) {
-          logSavedFood(food, "preshift", button, "Log pre-shift");
+          logSavedFood(food, "preshift", button, "Log pre-shift", scale);
         }));
         actions.appendChild(foodAction(logTargetLabel("Log break"), "log-btn", function (button) {
-          logSavedFood(food, "break", button, "Log break");
+          logSavedFood(food, "break", button, "Log break", scale);
         }));
         actions.appendChild(foodAction("Edit", "remove-btn", function () {
           setFoodFormMode(food);
@@ -2887,8 +3091,83 @@
 
         card.appendChild(head);
         card.appendChild(macros);
+        card.appendChild(serving);
         card.appendChild(actions);
         return card;
+      }
+
+      function scaledMacros(food, scale) {
+        var factor = !isFinite(scale) || scale <= 0 ? 1 : Math.round(scale * 100) / 100;
+        if (factor === 1) {
+          return {
+            name: food.name,
+            kcal: food.kcal,
+            protein: food.protein,
+            carbs: food.carbs,
+            fat: food.fat
+          };
+        }
+        function whole(value) {
+          var rounded = Math.round(Number(value || 0) * factor);
+          return isFinite(rounded) && rounded > 0 ? rounded : 0;
+        }
+        var name = String(food.name || "Food") + " × " + formatScale(factor);
+        return {
+          name: name.length > 120 ? name.slice(0, 120).trim() : name,
+          kcal: whole(food.kcal),
+          protein: whole(food.protein),
+          carbs: whole(food.carbs),
+          fat: whole(food.fat)
+        };
+      }
+
+      function makeServingBar(onChange) {
+        var wrap = document.createElement("div");
+        wrap.className = "serves";
+        var buttons = [];
+        [0.5, 0.7, 1, 1.5, 2].forEach(function (preset) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "serve" + (preset === 1 ? " active" : "");
+          btn.setAttribute("data-serve", String(preset));
+          btn.textContent = formatScale(preset) + "×";
+          btn.addEventListener("click", function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            selectServing(preset, false);
+          });
+          buttons.push(btn);
+          wrap.appendChild(btn);
+        });
+        var custom = document.createElement("input");
+        custom.className = "serve-custom";
+        custom.type = "text";
+        custom.setAttribute("inputmode", "decimal");
+        custom.placeholder = "×";
+        custom.setAttribute("aria-label", "Custom serving");
+        custom.autocomplete = "off";
+        custom.addEventListener("click", function (event) { event.stopPropagation(); });
+        custom.addEventListener("keydown", function (event) { event.stopPropagation(); });
+        custom.addEventListener("change", function () {
+          var text = custom.value.trim();
+          if (!text) {
+            selectServing(1, false);
+            return;
+          }
+          if (!/^\d+(\.\d{1,2})?$/.test(text)) return;
+          selectServing(Number(text), true);
+        });
+        wrap.appendChild(custom);
+        function selectServing(scale, fromCustom) {
+          if (!isFinite(scale) || scale <= 0 || scale > 8) return;
+          scale = Math.round(scale * 100) / 100;
+          buttons.forEach(function (btn) {
+            btn.classList.toggle("active", Number(btn.getAttribute("data-serve")) === scale);
+          });
+          if (!fromCustom) custom.value = "";
+          onChange(scale);
+        }
+        return wrap;
       }
 
       function foodAction(label, className, onClick) {
@@ -2902,21 +3181,23 @@
         return button;
       }
 
-      function logSavedFood(food, slot, button, restoreLabel) {
-        if (!hasFoodBridge()) {
+      function logSavedFood(food, slot, button, restoreLabel, scale) {
+        if (!hasMealBridge()) {
           button.textContent = "Needs app update";
           return;
         }
+        var shown = scaledMacros(food, scale || 1);
         var payload = {
-          name: food.name,
-          kcal: food.kcal,
-          protein: food.protein,
-          carbs: food.carbs,
-          fat: food.fat,
+          name: shown.name,
+          kcal: shown.kcal,
+          protein: shown.protein,
+          carbs: shown.carbs,
+          fat: shown.fat,
           slot: slot,
           date: selectedLogDate(),
-          foodId: food.id
+          foodId: typeof food.id === "number" ? food.id : undefined
         };
+        if (payload.foodId == null) delete payload.foodId;
         var result;
         try {
           result = JSON.parse(window.ShiftFuel.addLog(JSON.stringify(payload)));
@@ -2936,6 +3217,19 @@
       }
 
       function deleteSavedFood(food, button) {
+        if (!hasFoodBridge()) {
+          try {
+            writePageFoods(readPageFoods().filter(function (item) {
+              return String(item.id) !== String(food.id);
+            }));
+          } catch (err) {
+            button.textContent = "Try again";
+            return;
+          }
+          if (String(editingFoodId) === String(food.id)) setFoodFormMode(null);
+          refreshFoodList();
+          return;
+        }
         var result;
         try {
           result = JSON.parse(window.ShiftFuel.deleteFood(String(food.id)));
@@ -2955,9 +3249,41 @@
 
       function saveCustomFood(food, button, fromForm) {
         if (!hasFoodBridge()) {
-          if (button) button.textContent = "Needs app update";
-          showFoodError("Custom foods need the latest ShiftFuel app.");
-          return false;
+          try {
+            var foods = readPageFoods();
+            var savedId = food.id != null ? food.id : "p" + Date.now();
+            var stored = {
+              id: savedId,
+              name: food.name,
+              kcal: food.kcal,
+              protein: food.protein,
+              carbs: food.carbs,
+              fat: food.fat
+            };
+            var replaced = false;
+            foods = foods.map(function (item) {
+              if (String(item.id) !== String(savedId)) return item;
+              replaced = true;
+              return stored;
+            });
+            if (!replaced) foods.push(stored);
+            foods.sort(function (a, b) {
+              return String(a.name || "").localeCompare(String(b.name || ""));
+            });
+            writePageFoods(foods);
+          } catch (err) {
+            if (button && !fromForm) button.textContent = "Try again";
+            showFoodError("Could not save that food in this browser.");
+            if (!fromForm) setCatalogStatus("Could not save that food in this browser.");
+            return false;
+          }
+          if (!document.getElementById("foodForm")) buildFoodForm();
+          if (fromForm) setFoodFormMode(null);
+          showFoodSaved(food.name);
+          refreshFoodList();
+          if (button && !fromForm) button.textContent = "Saved";
+          if (!fromForm) setCatalogStatus("Saved " + food.name + " in this browser.");
+          return true;
         }
         var result;
         try {
@@ -2992,10 +3318,6 @@
         if (foodSaveLock) return;
         foodSaveLock = true;
         try {
-          if (!hasFoodBridge()) {
-            showFoodError("Custom foods need the latest ShiftFuel app.");
-            return;
-          }
           var food = readFoodForm();
           if (!food) {
             showFoodError("Use a name and whole numbers. Kcal up to 20,000. Protein, carbs, and fat up to 2,000g.");
@@ -3041,7 +3363,7 @@
 
         var hint = document.createElement("p");
         hint.className = "hint";
-        hint.textContent = "Logged meals keep the macros from the moment you log them.";
+        hint.textContent = "In the app, saved foods stay on this phone with the meal log. In the browser, they stay in this page. Logging uses the serving you pick.";
         form.appendChild(hint);
 
         var error = document.createElement("p");
@@ -3110,17 +3432,18 @@
         status.textContent = message || "";
       }
 
+      var searchSerial = 0;
+
       function renderCatalog() {
         var card = document.getElementById("catalogCard");
         if (!card || card.getAttribute("data-ready") === "1") return;
-        if (!hasCatalogBridge()) return;
         card.textContent = "";
         card.setAttribute("data-ready", "1");
 
         var search = document.createElement("input");
         search.className = "catalog-field";
         search.type = "search";
-        search.placeholder = "Search foods";
+        search.placeholder = "Search guide, saved foods, Open Food Facts, USDA";
         search.setAttribute("aria-label", "Search foods");
         search.autocomplete = "off";
         search.enterKeyHint = "search";
@@ -3149,7 +3472,7 @@
         var status = document.createElement("p");
         status.id = "catalogStatus";
         status.className = "hint";
-        status.textContent = "Generic foods are on this phone. A barcode lookup asks Open Food Facts for that package, then saves it here. Plate photos are not uploaded.";
+        status.textContent = "Search checks the meal guide and foods saved on this phone. Open Food Facts and USDA load when the network works. A failed lookup leaves those out.";
         card.appendChild(status);
 
         var scanBox = document.createElement("div");
@@ -3178,33 +3501,332 @@
         return button;
       }
 
+      function resultHeading(text) {
+        var title = document.createElement("p");
+        title.className = "hint";
+        title.textContent = text;
+        return title;
+      }
+
+      function guideMatches(query) {
+        var needle = query.toLowerCase();
+        var found = [];
+        document.querySelectorAll(".combo").forEach(function (combo) {
+          if (found.length >= 8) return;
+          var nameEl = combo.querySelector(".name");
+          var descEl = combo.querySelector(".desc");
+          var block = combo.closest(".meal-block");
+          var heading = block ? block.querySelector("h3") : null;
+          var blob = [
+            nameEl ? nameEl.textContent : "",
+            descEl ? descEl.textContent : "",
+            heading ? heading.textContent : ""
+          ].join(" ").toLowerCase();
+          if (blob.indexOf(needle) === -1) return;
+          found.push(combo);
+        });
+        return found;
+      }
+
+      function pageFoodMatches(query) {
+        var needle = query.toLowerCase();
+        return readPageFoods().filter(function (food) {
+          return String(food.name || "").toLowerCase().indexOf(needle) !== -1;
+        }).slice(0, 8);
+      }
+
+      function bridgeFoodMatches(query) {
+        if (!hasCatalogBridge()) return [];
+        try {
+          var parsed = JSON.parse(window.ShiftFuel.searchFoods(query));
+          if (!parsed || parsed.ok !== true) return [];
+          return parsed.foods || [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function finiteMacro(value) {
+        var number = Number(value);
+        if (!isFinite(number) || number < 0 || number > 20000) return null;
+        return number;
+      }
+
+      function offFood(product) {
+        if (!product) return null;
+        var name = String(product.product_name || "").replace(/\s+/g, " ").trim();
+        if (!name) return null;
+        if (name.length > 140) name = name.slice(0, 140).trim();
+        var nutriments = product.nutriments || {};
+        function num(key) {
+          if (nutriments[key] == null || nutriments[key] === "") return null;
+          return finiteMacro(nutriments[key]);
+        }
+        var brand = String(product.brands || "").split(",")[0].trim();
+        if (brand.length > 40) brand = brand.slice(0, 40).trim();
+        var kcal100 = num("energy-kcal_100g");
+        var protein100 = num("proteins_100g");
+        var carbs100 = num("carbohydrates_100g");
+        var fat100 = num("fat_100g");
+        if (kcal100 != null && protein100 != null && carbs100 != null && fat100 != null) {
+          return {
+            name: name,
+            brand: brand,
+            source: "off",
+            kcal100: kcal100,
+            protein100: protein100,
+            carbs100: carbs100,
+            fat100: fat100,
+            grams: 100,
+            serving: "100 g"
+          };
+        }
+        var kcalServing = num("energy-kcal_serving");
+        var proteinServing = num("proteins_serving");
+        var carbsServing = num("carbohydrates_serving");
+        var fatServing = num("fat_serving");
+        if (kcalServing == null || proteinServing == null || carbsServing == null || fatServing == null) return null;
+        var serving = String(product.serving_size || "1 serving").trim();
+        if (serving.length > 48) serving = serving.slice(0, 48).trim();
+        return {
+          name: name,
+          brand: brand,
+          source: "off",
+          kcalServing: kcalServing,
+          proteinServing: proteinServing,
+          carbsServing: carbsServing,
+          fatServing: fatServing,
+          serving: serving || "1 serving"
+        };
+      }
+
+      function usdaFood(food) {
+        if (!food) return null;
+        var name = String(food.description || "").replace(/\s+/g, " ").trim();
+        if (!name) return null;
+        if (name.length > 140) name = name.slice(0, 140).trim();
+        var picked = { kcal: null, protein: null, carbs: null, fat: null };
+        (food.foodNutrients || []).forEach(function (nutrient) {
+          var id = Number(nutrient.nutrientId);
+          var key = id === 1008 ? "kcal" : id === 1003 ? "protein" : id === 1005 ? "carbs" : id === 1004 ? "fat" : "";
+          if (!key || picked[key] != null) return;
+          var basis = nutrient.derivationCode || "";
+          if (basis !== "" && basis !== "LCGA") return;
+          if (key === "kcal" && nutrient.unitName && String(nutrient.unitName).toUpperCase() !== "KCAL") return;
+          var value = finiteMacro(nutrient.value);
+          if (value == null) return;
+          picked[key] = value;
+        });
+        if (picked.kcal == null || picked.protein == null || picked.carbs == null || picked.fat == null) return null;
+        var brand = String(food.brandOwner || food.brandName || "").trim();
+        if (brand.length > 40) brand = brand.slice(0, 40).trim();
+        return {
+          name: name,
+          brand: brand,
+          source: "usda",
+          kcal100: picked.kcal,
+          protein100: picked.protein,
+          carbs100: picked.carbs,
+          fat100: picked.fat,
+          grams: 100,
+          serving: "100 g · USDA"
+        };
+      }
+
+      function fetchJson(url) {
+        var controller = typeof AbortController === "function" ? new AbortController() : null;
+        var timer = controller ? window.setTimeout(function () { controller.abort(); }, 8000) : null;
+        return fetch(url, {
+          headers: { "Accept": "application/json" },
+          signal: controller ? controller.signal : undefined
+        }).then(function (response) {
+          if (!response.ok) throw new Error("lookup failed");
+          return response.json();
+        }).then(function (body) {
+          if (timer) window.clearTimeout(timer);
+          return body;
+        }, function (err) {
+          if (timer) window.clearTimeout(timer);
+          throw err;
+        });
+      }
+
+      function lookupOpenFoodFacts(query) {
+        var url = "https://world.openfoodfacts.org/cgi/search.pl?search_terms=" +
+          encodeURIComponent(query) +
+          "&search_simple=1&action=process&json=1&page_size=8&fields=code,product_name,brands,nutriments,serving_size";
+        return fetchJson(url).then(function (body) {
+          var foods = [];
+          (body.products || []).forEach(function (product) {
+            var food = offFood(product);
+            if (food && foods.length < 8) foods.push(food);
+          });
+          return foods;
+        });
+      }
+
+      function lookupUsda(query) {
+        var url = "https://api.nal.usda.gov/fdc/v1/foods/search?api_key=DEMO_KEY&pageSize=8&query=" +
+          encodeURIComponent(query);
+        return fetchJson(url).then(function (body) {
+          var foods = [];
+          (body.foods || []).forEach(function (item) {
+            var food = usdaFood(item);
+            if (food && foods.length < 8) foods.push(food);
+          });
+          return foods;
+        });
+      }
+
+      function guideResultCard(combo) {
+        var card = document.createElement("article");
+        card.className = "food-card";
+        var nameEl = combo.querySelector(".name");
+        var descEl = combo.querySelector(".desc");
+        var block = combo.closest(".meal-block");
+        var heading = block ? block.querySelector("h3") : null;
+        var base = {
+          name: nameEl ? nameEl.textContent.replace(/\s+/g, " ").trim() : "Meal",
+          kcal: Number(combo.getAttribute("data-kcal")) || 0,
+          protein: Number(combo.getAttribute("data-p")) || 0,
+          carbs: Number(combo.getAttribute("data-c")) || 0,
+          fat: Number(combo.getAttribute("data-f")) || 0
+        };
+        var scale = 1;
+        var head = document.createElement("div");
+        head.className = "head";
+        var name = document.createElement("p");
+        name.className = "name";
+        name.textContent = base.name;
+        var kcal = document.createElement("div");
+        kcal.className = "kcal";
+        head.appendChild(name);
+        head.appendChild(kcal);
+        var rule = document.createElement("p");
+        rule.className = "hint";
+        rule.textContent = (descEl ? descEl.textContent.replace(/\s+/g, " ").trim() : "") +
+          (heading ? " · " + heading.textContent.replace(/\s+/g, " ").trim() : "");
+        var line = document.createElement("p");
+        line.className = "hint";
+        function paint() {
+          var shown = scaledMacros(base, scale);
+          kcal.textContent = fmt(shown.kcal) + " kcal";
+          line.textContent = fmt(shown.kcal) + " kcal | " + fmtGrams(shown.protein) + "g protein | " +
+            fmtGrams(shown.carbs) + "g carbs | " + fmtGrams(shown.fat) + "g fat";
+        }
+        var serving = makeServingBar(function (next) {
+          scale = next;
+          paint();
+        });
+        paint();
+        var actions = document.createElement("div");
+        actions.className = "food-actions";
+        function logGuide(slot, button, restoreLabel) {
+          if (!hasMealBridge()) {
+            button.textContent = "Needs app update";
+            return;
+          }
+          var shown = scaledMacros(base, scale);
+          var result;
+          try {
+            result = JSON.parse(window.ShiftFuel.addLog(JSON.stringify({
+              name: shown.name,
+              kcal: shown.kcal,
+              protein: shown.protein,
+              carbs: shown.carbs,
+              fat: shown.fat,
+              slot: slot,
+              date: selectedLogDate()
+            })));
+          } catch (err) {
+            button.textContent = "Try again";
+            return;
+          }
+          if (!result || result.ok !== true) {
+            button.textContent = "Try again";
+            return;
+          }
+          button.textContent = "Logged";
+          renderToday();
+          window.setTimeout(function () {
+            if (button.textContent === "Logged") button.textContent = logTargetLabel(restoreLabel);
+          }, 1200);
+        }
+        var slot = combo.getAttribute("data-slot") === "break"
+          ? "break"
+          : (combo.getAttribute("data-slot") === "snack" ? "snack" : "preshift");
+        var logLabel = slot === "break" ? "Log break" : (slot === "snack" ? "Log snack" : "Log pre-shift");
+        actions.appendChild(foodAction(logTargetLabel(logLabel), "log-btn", function (button) {
+          logGuide(slot, button, logLabel);
+        }));
+        card.appendChild(head);
+        card.appendChild(rule);
+        card.appendChild(line);
+        card.appendChild(serving);
+        card.appendChild(actions);
+        return card;
+      }
+
       function runCatalogSearch(query) {
         var results = document.getElementById("catalogResults");
-        if (!results || !hasCatalogBridge()) return;
+        if (!results) return;
         var text = String(query || "").trim();
+        var serial = ++searchSerial;
         results.textContent = "";
-        if (text.length < 2) return;
-        var parsed;
-        try {
-          parsed = JSON.parse(window.ShiftFuel.searchFoods(text));
-        } catch (err) {
-          setCatalogStatus("Could not search the catalog.");
+        if (text.length < 2) {
+          setCatalogStatus("Search checks the meal guide and foods saved on this phone. Open Food Facts and USDA load when the network works. A failed lookup leaves those out.");
           return;
         }
-        if (!parsed || parsed.ok !== true) {
-          setCatalogStatus((parsed && parsed.error) || "Could not search the catalog.");
-          return;
+        var guides = guideMatches(text);
+        var saved = pageFoodMatches(text);
+        var local = bridgeFoodMatches(text);
+        if (guides.length) {
+          results.appendChild(resultHeading("Guide"));
+          guides.forEach(function (combo) { results.appendChild(guideResultCard(combo)); });
         }
-        var foods = parsed.foods || [];
-        if (!foods.length) {
-          setCatalogStatus("Nothing matched. Try another name, or add it under My foods.");
-          return;
+        if (saved.length) {
+          results.appendChild(resultHeading("Saved in this browser"));
+          saved.forEach(function (food) { results.appendChild(foodCard(food)); });
         }
-        setCatalogStatus(parsed.remote
-          ? "Showing foods on this phone, plus packaged matches that are now saved here."
-          : "Showing foods on this phone.");
-        foods.forEach(function (food) {
-          results.appendChild(catalogCard(food));
+        if (local.length) {
+          results.appendChild(resultHeading("On this phone"));
+          local.forEach(function (food) { results.appendChild(catalogCard(food)); });
+        }
+        setCatalogStatus("Checking Open Food Facts and USDA…");
+        Promise.all([
+          lookupOpenFoodFacts(text).then(function (foods) { return { ok: true, foods: foods }; }, function () { return { ok: false, foods: [] }; }),
+          lookupUsda(text).then(function (foods) { return { ok: true, foods: foods }; }, function () { return { ok: false, foods: [] }; })
+        ]).then(function (parts) {
+          if (serial !== searchSerial) return;
+          var off = parts[0];
+          var usda = parts[1];
+          if (off.foods.length) {
+            results.appendChild(resultHeading("Open Food Facts"));
+            off.foods.forEach(function (food) { results.appendChild(catalogCard(food)); });
+          }
+          if (usda.foods.length) {
+            results.appendChild(resultHeading("USDA"));
+            usda.foods.forEach(function (food) { results.appendChild(catalogCard(food)); });
+          }
+          var anyLocal = guides.length || saved.length || local.length;
+          var anyLive = off.foods.length || usda.foods.length;
+          if (!off.ok && !usda.ok) {
+            setCatalogStatus(anyLocal
+              ? "Live lookup is unavailable. Showing the guide and foods already on this phone. No nutrition was added."
+              : "Live lookup is unavailable, and nothing in the guide matched. No nutrition was added.");
+          } else if (!off.ok) {
+            setCatalogStatus(usda.foods.length
+              ? "Open Food Facts is unavailable. Showing USDA and foods already on this phone. No nutrition was added for the failed lookup."
+              : "Open Food Facts is unavailable, and USDA had no complete match. Showing foods already on this phone. No nutrition was added.");
+          } else if (!usda.ok) {
+            setCatalogStatus(off.foods.length
+              ? "USDA is unavailable. Showing Open Food Facts and foods already on this phone. No nutrition was added for the failed lookup."
+              : "USDA is unavailable, and Open Food Facts had no complete match. Showing foods already on this phone. No nutrition was added.");
+          } else if (!anyLocal && !anyLive) {
+            setCatalogStatus("Nothing matched. Try another name, or add it under My foods.");
+          } else {
+            setCatalogStatus("Showing the guide, saved foods, and live Open Food Facts and USDA matches.");
+          }
         });
       }
 
@@ -3276,6 +3898,14 @@
           amountRow.appendChild(serving);
         }
 
+        var baseAmount = per100
+          ? (food.grams && Number(food.grams) > 0 ? Math.round(Number(food.grams)) : 100)
+          : 1;
+        var servingScale = makeServingBar(function (scale) {
+          var next = Math.round(baseAmount * scale * 100) / 100;
+          amount.value = String(next);
+          paint();
+        });
         var actions = document.createElement("div");
         actions.className = "food-actions";
         actions.appendChild(foodAction(logTargetLabel("Log pre-shift"), "log-btn", function (button) {
@@ -3309,6 +3939,7 @@
         if (food.label) card.appendChild(meta);
         card.appendChild(macros);
         card.appendChild(amountRow);
+        card.appendChild(servingScale);
         card.appendChild(actions);
         return card;
       }
@@ -3416,10 +4047,6 @@
       };
 
       function renderMenu() {
-        if (!hasFoodBridge()) {
-          showMenuMessage("Custom foods need the latest ShiftFuel app. This guide still works.");
-          return;
-        }
         if (!document.getElementById("foodForm")) buildFoodForm();
         refreshFoodList();
       }
@@ -3650,6 +4277,14 @@
       function mountLogButtons() {
         combos.forEach(function (combo) {
           if (combo.querySelector(".log-btn")) return;
+          var body = combo.querySelector(".body");
+          if (body && !combo.querySelector(".serves")) {
+            body.appendChild(makeServingBar(function (scale) {
+              combo.setAttribute("data-scale", String(scale));
+              paintComboLine(combo);
+              if (combo.classList.contains("selected")) updateTotals();
+            }));
+          }
           var button = document.createElement("button");
           button.type = "button";
           button.className = "log-btn";
@@ -3661,7 +4296,6 @@
             event.stopPropagation();
             logCombo(combo, button);
           });
-          var body = combo.querySelector(".body");
           if (body) body.appendChild(button);
         });
       }
