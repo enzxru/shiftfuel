@@ -497,6 +497,52 @@
       overflow-wrap: break-word;
     }
 
+    .luxe {
+      display: grid;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .luxe-note,
+    .luxe-add {
+      margin: 0;
+      color: var(--text-dim);
+      font-size: 0.75rem;
+      line-height: 1.35;
+    }
+
+    .luxe-add {
+      margin-top: 4px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .luxe-part {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-height: 32px;
+      font-size: 0.8125rem;
+      color: var(--text);
+    }
+
+    .luxe input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 1px 0 0;
+      accent-color: var(--accent);
+      flex: 0 0 auto;
+    }
+
+    .luxe-name { flex: 1 1 auto; overflow-wrap: break-word; }
+
+    .luxe-macros {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
     .macros {
       display: flex;
       flex-wrap: wrap;
@@ -1355,28 +1401,31 @@
 
       <div class="meal-block" data-restaurant="tacobell" data-slot="break" data-zones='["work"]'>
         <h3><span class="dot"></span> 6:30 PM · Taco Bell</h3>
-        <label class="combo" data-slot="break" data-kcal="860" data-p="33" data-c="114" data-f="30">
+        <label class="combo" data-slot="break" data-kcal="830" data-p="26" data-c="105" data-f="33">
           <input type="radio" name="break" value="tb-classic-luxe" />
           <div class="body">
             <p class="name">Classic Luxe Box</p>
             <p class="desc">Beefy 5-Layer Burrito, no beans or sour cream. Crunchy Taco, no lettuce. Cinnamon Twists. Medium zero-sugar. Fire Sauce.</p>
-            <p class="line">860 kcal | 33g protein | 114g carbs | 30g fat</p>
+            <p class="line">830 kcal | 26g protein | 105g carbs | 33g fat</p>
+            <div class="luxe"></div>
           </div>
         </label>
-        <label class="combo" data-slot="break" data-kcal="960" data-p="40" data-c="125" data-f="36">
+        <label class="combo" data-slot="break" data-kcal="1190" data-p="38" data-c="137" data-f="54">
           <input type="radio" name="break" value="tb-supreme-luxe" />
           <div class="body">
             <p class="name">Supreme Luxe Box</p>
             <p class="desc">Beef Chalupa Supreme + Nacho Cheese Doritos Locos Taco + Beefy 5-Layer Burrito, no beans, sour cream, lettuce, or tomatoes. Cinnamon Twists. Zero-Sugar Baja Blast.</p>
-            <p class="line">960 kcal | 40g protein | 125g carbs | 36g fat</p>
+            <p class="line">1,190 kcal | 38g protein | 137g carbs | 54g fat</p>
+            <div class="luxe"></div>
           </div>
         </label>
-        <label class="combo" data-slot="break" data-kcal="640" data-p="25" data-c="72" data-f="28">
+        <label class="combo" data-slot="break" data-kcal="670" data-p="24" data-c="70" data-f="33">
           <input type="radio" name="break" value="tb-luxe-cravings" />
           <div class="body">
             <p class="name">Build Your Own Luxe Cravings Box</p>
             <p class="desc">Chicken Chalupa Supreme, no lettuce, tomato, or sour cream. Nacho Cheese Doritos Locos Taco, no lettuce. Cinnamon Twists. Medium zero-sugar. Fire Sauce.</p>
-            <p class="line">640 kcal | 25g protein | 72g carbs | 28g fat</p>
+            <p class="line">670 kcal | 24g protein | 70g carbs | 33g fat</p>
+            <div class="luxe"></div>
           </div>
         </label>
         <label class="combo" data-slot="break" data-kcal="500" data-p="24" data-c="52" data-f="21">
@@ -2085,6 +2134,154 @@
           fmtGrams(macros.c) + "g carbs | " + fmtGrams(macros.f) + "g fat";
       }
 
+      /* Official finished items from the Taco Bell full nutrition table.
+         Protein, carbs, and fat are not published for no-bean or no-lettuce builds. */
+      var LUXE_BOXES = {
+        "tb-classic-luxe": {
+          pieces: [
+            { name: "Beefy 5-Layer Burrito", kcal: 490, p: 17, c: 65, f: 18 },
+            { name: "Crunchy Taco", kcal: 170, p: 7, c: 13, f: 9 },
+            { name: "Cinnamon Twists", kcal: 170, p: 2, c: 27, f: 6 },
+            { name: "Pepsi Zero Sugar 20 oz", kcal: 0, p: 0, c: 0, f: 0 },
+            { name: "Fire Sauce", kcal: 0, p: 0, c: 0, f: 0 }
+          ],
+          addons: [
+            { name: "Cheesy Roll Up", kcal: 170, p: 8, c: 18, f: 8 },
+            { name: "Extra Cinnamon Twists", kcal: 170, p: 2, c: 27, f: 6 },
+            { name: "Baja Blast Zero 20 oz", kcal: 10, p: 0, c: 0, f: 0 }
+          ]
+        },
+        "tb-supreme-luxe": {
+          pieces: [
+            { name: "Beef Chalupa Supreme", kcal: 350, p: 12, c: 32, f: 20 },
+            { name: "Doritos Locos Taco", kcal: 170, p: 7, c: 13, f: 10 },
+            { name: "Beefy 5-Layer Burrito", kcal: 490, p: 17, c: 65, f: 18 },
+            { name: "Cinnamon Twists", kcal: 170, p: 2, c: 27, f: 6 },
+            { name: "Baja Blast Zero 20 oz", kcal: 10, p: 0, c: 0, f: 0 }
+          ],
+          addons: [
+            { name: "Cheesy Roll Up", kcal: 170, p: 8, c: 18, f: 8 },
+            { name: "Extra Cinnamon Twists", kcal: 170, p: 2, c: 27, f: 6 },
+            { name: "Pepsi Zero Sugar 20 oz", kcal: 0, p: 0, c: 0, f: 0 },
+            { name: "Fire Sauce", kcal: 0, p: 0, c: 0, f: 0 }
+          ]
+        },
+        "tb-luxe-cravings": {
+          pieces: [
+            { name: "Chicken Chalupa Supreme", kcal: 330, p: 15, c: 30, f: 17 },
+            { name: "Doritos Locos Taco", kcal: 170, p: 7, c: 13, f: 10 },
+            { name: "Cinnamon Twists", kcal: 170, p: 2, c: 27, f: 6 },
+            { name: "Pepsi Zero Sugar 20 oz", kcal: 0, p: 0, c: 0, f: 0 },
+            { name: "Fire Sauce", kcal: 0, p: 0, c: 0, f: 0 }
+          ],
+          addons: [
+            { name: "Cheesy Roll Up", kcal: 170, p: 8, c: 18, f: 8 },
+            { name: "Extra Cinnamon Twists", kcal: 170, p: 2, c: 27, f: 6 },
+            { name: "Baja Blast Zero 20 oz", kcal: 10, p: 0, c: 0, f: 0 }
+          ]
+        }
+      };
+
+      function luxePieceText(piece) {
+        return piece.kcal + " kcal · " + piece.p + "g P · " + piece.c + "g C · " + piece.f + "g F";
+      }
+
+      function addLuxePiece(wrap, piece, addon) {
+        var row = document.createElement("div");
+        row.className = "luxe-part";
+        var box = document.createElement("input");
+        box.type = "checkbox";
+        if (!addon) box.checked = true;
+        if (addon) box.setAttribute("data-addon", "1");
+        box.setAttribute("data-piece", piece.name);
+        box.setAttribute("data-kcal", String(piece.kcal));
+        box.setAttribute("data-p", String(piece.p));
+        box.setAttribute("data-c", String(piece.c));
+        box.setAttribute("data-f", String(piece.f));
+        box.setAttribute("aria-label", piece.name);
+        var name = document.createElement("span");
+        name.className = "luxe-name";
+        name.textContent = piece.name;
+        var macros = document.createElement("span");
+        macros.className = "luxe-macros";
+        macros.textContent = luxePieceText(piece);
+        row.appendChild(box);
+        row.appendChild(name);
+        row.appendChild(macros);
+        wrap.appendChild(row);
+      }
+
+      function sumLuxe(combo) {
+        var boxes = combo.querySelectorAll(".luxe input[type='checkbox']");
+        if (!boxes.length) return;
+        var kcal = 0;
+        var p = 0;
+        var c = 0;
+        var f = 0;
+        Array.prototype.forEach.call(boxes, function (box) {
+          if (!box.checked) return;
+          kcal += Number(box.getAttribute("data-kcal")) || 0;
+          p += Number(box.getAttribute("data-p")) || 0;
+          c += Number(box.getAttribute("data-c")) || 0;
+          f += Number(box.getAttribute("data-f")) || 0;
+        });
+        combo.setAttribute("data-kcal", String(kcal));
+        combo.setAttribute("data-p", String(p));
+        combo.setAttribute("data-c", String(c));
+        combo.setAttribute("data-f", String(f));
+        paintComboLine(combo);
+      }
+
+      function luxeLogName(combo) {
+        var nameEl = combo.querySelector(".name");
+        var name = nameEl ? nameEl.textContent.replace(/\s+/g, " ").trim() : "";
+        var boxes = combo.querySelectorAll(".luxe input[type='checkbox']");
+        if (!boxes.length) return name;
+        var changed = false;
+        var parts = [];
+        Array.prototype.forEach.call(boxes, function (box) {
+          var addon = box.getAttribute("data-addon") === "1";
+          if (box.checked) parts.push(box.getAttribute("data-piece") || "");
+          if (addon ? box.checked : !box.checked) changed = true;
+        });
+        if (!changed) return name;
+        return (name + " · " + parts.filter(Boolean).join(", ")).replace(/\s+/g, " ").trim();
+      }
+
+      function mountLuxe() {
+        Object.keys(LUXE_BOXES).forEach(function (value) {
+          var input = document.querySelector('input[type="radio"][value="' + value + '"]');
+          if (!input) return;
+          var combo = input.closest(".combo");
+          if (!combo || combo.getAttribute("data-luxe-ready") === "1") return;
+          var spec = LUXE_BOXES[value];
+          var wrap = combo.querySelector(".luxe");
+          if (!wrap) return;
+          var note = document.createElement("p");
+          note.className = "luxe-note";
+          note.textContent = "Official standard items. Taco Bell does not publish macros for removing beans, lettuce, tomato, or sour cream.";
+          wrap.appendChild(note);
+          var included = document.createElement("p");
+          included.className = "luxe-add";
+          included.textContent = "In the box";
+          wrap.appendChild(included);
+          spec.pieces.forEach(function (piece) { addLuxePiece(wrap, piece, false); });
+          var added = document.createElement("p");
+          added.className = "luxe-add";
+          added.textContent = "Add";
+          wrap.appendChild(added);
+          spec.addons.forEach(function (piece) { addLuxePiece(wrap, piece, true); });
+          wrap.addEventListener("click", function (event) { event.stopPropagation(); });
+          wrap.addEventListener("keydown", function (event) { event.stopPropagation(); });
+          wrap.addEventListener("change", function () {
+            sumLuxe(combo);
+            selectCombo(combo);
+          });
+          combo.setAttribute("data-luxe-ready", "1");
+          sumLuxe(combo);
+        });
+      }
+
       function calorieFit(total, mode) {
         if (total < mode.min) return "under";
         if (total > mode.max) return "over";
@@ -2474,16 +2671,21 @@
         });
       });
 
+      function selectCombo(combo) {
+        var input = combo.querySelector('input[type="radio"]');
+        if (!input) return;
+        input.checked = true;
+        var slot = combo.getAttribute("data-slot");
+        document.querySelectorAll('.combo[data-slot="' + slot + '"]').forEach(function (c) {
+          c.classList.toggle("selected", c === combo);
+        });
+        updateTotals();
+      }
+
       combos.forEach(function (combo) {
-        combo.addEventListener("click", function () {
-          var input = combo.querySelector("input");
-          if (!input) return;
-          input.checked = true;
-          var slot = combo.getAttribute("data-slot");
-          document.querySelectorAll('.combo[data-slot="' + slot + '"]').forEach(function (c) {
-            c.classList.toggle("selected", c === combo);
-          });
-          updateTotals();
+        combo.addEventListener("click", function (event) {
+          if (event.target.closest && event.target.closest(".luxe")) return;
+          selectCombo(combo);
         });
       });
 
@@ -2909,10 +3111,9 @@
           button.textContent = "Needs app update";
           return;
         }
-        var nameEl = combo.querySelector(".name");
         var macros = readMacros(combo);
         var scale = comboScale(combo);
-        var name = nameEl ? nameEl.textContent.replace(/\s+/g, " ").trim() : "";
+        var name = luxeLogName(combo);
         if (scale !== 1) name = (name + " × " + formatScale(scale)).slice(0, 120).trim();
         var payload = mealPayload(name, macros.kcal, macros.p, macros.c, macros.f, combo.getAttribute("data-slot"));
         var result;
@@ -3742,7 +3943,7 @@
         var block = combo.closest(".meal-block");
         var heading = block ? block.querySelector("h3") : null;
         var base = {
-          name: nameEl ? nameEl.textContent.replace(/\s+/g, " ").trim() : "Meal",
+          name: luxeLogName(combo) || (nameEl ? nameEl.textContent.replace(/\s+/g, " ").trim() : "Meal"),
           kcal: Number(combo.getAttribute("data-kcal")) || 0,
           protein: Number(combo.getAttribute("data-p")) || 0,
           carbs: Number(combo.getAttribute("data-c")) || 0,
@@ -4320,6 +4521,7 @@
       }
 
       function mountLogButtons() {
+        mountLuxe();
         combos.forEach(function (combo) {
           if (combo.querySelector(".log-btn")) return;
           var body = combo.querySelector(".body");
