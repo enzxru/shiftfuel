@@ -18,12 +18,14 @@ final class ShiftFuelBridge {
     private static final String NOT_CONNECTED =
             "{\"available\":false,\"reason\":\"not_connected\"}";
 
+    private final Context appContext;
     private final MealLogDb db;
     private final ActivityReader activityReader;
     private final Runnable requestAccess;
     private final Consumer<String> requestScan;
 
     ShiftFuelBridge(Context context, Runnable requestAccess, Consumer<String> requestScan) {
+        appContext = context.getApplicationContext();
         db = new MealLogDb(context);
         activityReader = new ActivityReader(context);
         this.requestAccess = requestAccess;
@@ -40,12 +42,16 @@ final class ShiftFuelBridge {
 
     @JavascriptInterface
     public String addLog(String entry) {
-        return guard(() -> db.addLog(entry));
+        String result = guard(() -> db.addLog(entry));
+        publishFood(result);
+        return result;
     }
 
     @JavascriptInterface
     public String removeLog(String id) {
-        return guard(() -> db.removeLog(id));
+        String result = guard(() -> db.removeLog(id));
+        publishFood(result);
+        return result;
     }
 
     @JavascriptInterface
@@ -90,10 +96,36 @@ final class ShiftFuelBridge {
     @JavascriptInterface
     public String getActivity(String date) {
         try {
-            return activityReader.read(date);
+            String json = activityReader.read(date);
+            try {
+                ShiftIronSyncBroadcaster.noteActivity(appContext, json, MealLogDb.today(), db.getLog(MealLogDb.today()));
+            } catch (RuntimeException ex) {
+                Log.w(TAG, "ShiftIron step sync skipped", ex);
+            }
+            return json;
         } catch (Throwable ex) {
             Log.e(TAG, "Health Connect read failed", ex);
             return NOT_CONNECTED;
+        }
+    }
+
+    /** Re-sends today's stored totals and the latest known step count to ShiftIron. */
+    @JavascriptInterface
+    public void syncShiftIron() {
+        try {
+            String today = MealLogDb.today();
+            ShiftIronSyncBroadcaster.resendToday(appContext, today, db.getLog(today));
+        } catch (RuntimeException ex) {
+            Log.w(TAG, "ShiftIron sync skipped", ex);
+        }
+    }
+
+    private void publishFood(String result) {
+        try {
+            String today = MealLogDb.today();
+            ShiftIronSyncBroadcaster.afterFoodResult(appContext, result, today, db.getLog(today));
+        } catch (RuntimeException ex) {
+            Log.w(TAG, "ShiftIron food sync skipped", ex);
         }
     }
 

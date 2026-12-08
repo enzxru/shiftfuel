@@ -245,6 +245,21 @@ final class MealLogDb extends SQLiteOpenHelper {
         synchronized (lock) {
             long entryId = requireId(id, "Meal not found");
             SQLiteDatabase db = getWritableDatabase();
+            String day;
+            try (Cursor cursor = db.query(
+                    "entries",
+                    new String[]{"local_date"},
+                    "id = ?",
+                    new String[]{Long.toString(entryId)},
+                    null,
+                    null,
+                    null
+            )) {
+                if (!cursor.moveToFirst()) {
+                    throw new IllegalArgumentException("Meal not found");
+                }
+                day = cursor.getString(0);
+            }
             int removed = db.delete("entries", "id = ?", new String[]{Long.toString(entryId)});
             if (removed == 0) {
                 throw new IllegalArgumentException("Meal not found");
@@ -252,6 +267,7 @@ final class MealLogDb extends SQLiteOpenHelper {
             touchArchive(db);
             JSONObject result = ok();
             put(result, "id", entryId);
+            put(result, "date", day);
             return result.toString();
         }
     }

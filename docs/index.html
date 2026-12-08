@@ -199,6 +199,46 @@
       font-size: 0.78rem;
     }
 
+    .title-side {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title:has(.sync-iron) {
+      align-items: center;
+    }
+
+    .sync-iron {
+      appearance: none;
+      border: 0;
+      background: var(--chip-bg);
+      color: var(--accent);
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      cursor: pointer;
+    }
+
+    .sync-iron svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .sync-iron.sent {
+      background: var(--accent);
+      color: #fff;
+    }
+
     .modes { display: grid; gap: 16px; }
 
     .mode {
@@ -1843,7 +1883,12 @@
       <section aria-labelledby="today-heading" id="todaySection">
         <div class="section-title">
           <h2 id="today-heading">Today</h2>
-          <span id="todayDate"></span>
+          <span class="title-side">
+            <span id="todayDate"></span>
+            <button type="button" class="sync-iron" id="syncShiftIron" aria-label="Sync to ShiftIron" title="Sync to ShiftIron">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-13.7 5.6"/><path d="M4 12a8 8 0 0 1 13.7-5.6"/><path d="M16 4h2.5v2.5"/><path d="M8 20H5.5v-2.5"/></svg>
+            </button>
+          </span>
         </div>
         <div class="today-card" id="todayCard" aria-live="polite">
           <p class="hint">Meal logging needs the latest ShiftFuel app. This guide still works.</p>
@@ -4321,6 +4366,22 @@
             return;
           }
           window.ShiftFuel.requestActivityAccess();
+        });
+      }
+      var syncShiftIron = document.getElementById("syncShiftIron");
+      if (syncShiftIron) {
+        syncShiftIron.addEventListener("click", function () {
+          if (!window.ShiftFuel || typeof window.ShiftFuel.syncShiftIron !== "function") {
+            syncShiftIron.title = "Needs app update";
+            return;
+          }
+          window.ShiftFuel.syncShiftIron();
+          syncShiftIron.classList.add("sent");
+          syncShiftIron.title = "Sent to ShiftIron";
+          window.setTimeout(function () {
+            syncShiftIron.classList.remove("sent");
+            syncShiftIron.title = "Sync to ShiftIron";
+          }, 1200);
         });
       }
       window.ShiftFuelRenderActivity = renderActivity;
