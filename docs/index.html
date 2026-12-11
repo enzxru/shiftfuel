@@ -517,11 +517,71 @@
       font-weight: 700;
     }
 
-    .luxe-panel { display: none; }
+    .luxe-sheet {
+      border: 0;
+      padding: 0;
+      margin: 0;
+      width: min(100%, 480px);
+      max-width: 100%;
+      max-height: min(92dvh, 100%);
+      position: fixed;
+      inset: auto 0 0 0;
+      margin-inline: auto;
+      border-radius: 22px 22px 0 0;
+      background: var(--bg-card);
+      color: var(--text);
+      box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+    }
 
-    .luxe.open .luxe-panel {
+    .luxe-sheet::backdrop {
+      background: rgba(1, 1, 1, 0.55);
+    }
+
+    .luxe-sheet-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px 10px;
+      background: var(--bg-card);
+    }
+
+    .luxe-sheet-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .luxe-done {
+      appearance: none;
+      border: 0;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 999px;
+      min-height: 40px;
+      padding: 8px 16px;
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 700;
+      flex: 0 0 auto;
+    }
+
+    .luxe-sheet-body {
       display: grid;
       gap: 6px;
+      overflow: auto;
+      max-height: calc(92dvh - 64px);
+      padding: 0 16px calc(16px + var(--safe-bottom));
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .luxe-sheet-line {
+      margin: 8px 0 0;
+      font-size: 0.875rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
     }
 
     .luxe-note,
@@ -2304,10 +2364,15 @@
         return true;
       }
 
+      function luxeSheet(combo) {
+        return combo.luxeSheet || null;
+      }
+
       function sumLuxe(combo) {
-        var boxes = combo.querySelectorAll(".luxe input[type='checkbox']");
+        var sheet = luxeSheet(combo);
+        var boxes = sheet ? sheet.querySelectorAll("input[type='checkbox']") : [];
         if (!boxes.length) return;
-        Array.prototype.forEach.call(combo.querySelectorAll(".luxe-part"), function (row) {
+        Array.prototype.forEach.call(sheet.querySelectorAll(".luxe-part"), function (row) {
           var piece = row.querySelector("input[data-piece]");
           Array.prototype.forEach.call(row.querySelectorAll("input[data-extra]"), function (extra) {
             extra.disabled = !(piece && piece.checked);
@@ -2329,12 +2394,16 @@
         combo.setAttribute("data-c", String(c));
         combo.setAttribute("data-f", String(f));
         paintComboLine(combo);
+        var sheetLine = sheet.querySelector(".luxe-sheet-line");
+        var cardLine = combo.querySelector(".line");
+        if (sheetLine && cardLine) sheetLine.textContent = cardLine.textContent;
       }
 
       function luxeLogName(combo) {
         var nameEl = combo.querySelector(".name");
         var name = nameEl ? nameEl.textContent.replace(/\s+/g, " ").trim() : "";
-        var rows = combo.querySelectorAll(".luxe-part");
+        var sheet = luxeSheet(combo);
+        var rows = sheet ? sheet.querySelectorAll(".luxe-part") : [];
         if (!rows.length) return name;
         var notes = [];
         Array.prototype.forEach.call(rows, function (row) {
@@ -2369,37 +2438,73 @@
           toggle.className = "luxe-toggle";
           toggle.textContent = "Customize";
           toggle.setAttribute("aria-expanded", "false");
-          var panel = document.createElement("div");
-          panel.className = "luxe-panel";
+          var nameEl = combo.querySelector(".name");
+          var mealName = nameEl ? nameEl.textContent.replace(/\s+/g, " ").trim() : "Luxe Box";
+          var dialog = document.createElement("dialog");
+          dialog.className = "luxe-sheet";
+          dialog.setAttribute("aria-label", "Customize " + mealName);
+          var bar = document.createElement("div");
+          bar.className = "luxe-sheet-bar";
+          var title = document.createElement("p");
+          title.className = "luxe-sheet-title";
+          title.textContent = mealName;
+          var done = document.createElement("button");
+          done.type = "button";
+          done.className = "luxe-done";
+          done.textContent = "Done";
+          bar.appendChild(title);
+          bar.appendChild(done);
+          var body = document.createElement("div");
+          body.className = "luxe-sheet-body";
           var note = document.createElement("p");
           note.className = "luxe-note";
           note.textContent = "Official standard items. Extras add to that item. Taco Bell does not publish macros for removing beans, lettuce, tomato, or sour cream.";
-          panel.appendChild(note);
+          body.appendChild(note);
           var included = document.createElement("p");
           included.className = "luxe-add";
           included.textContent = "In the box";
-          panel.appendChild(included);
-          spec.pieces.forEach(function (piece) { addLuxePiece(panel, piece, false); });
+          body.appendChild(included);
+          spec.pieces.forEach(function (piece) { addLuxePiece(body, piece, false); });
           var added = document.createElement("p");
           added.className = "luxe-add";
           added.textContent = "Add";
-          panel.appendChild(added);
-          spec.addons.forEach(function (piece) { addLuxePiece(panel, piece, true); });
-          toggle.addEventListener("click", function (event) {
+          body.appendChild(added);
+          spec.addons.forEach(function (piece) { addLuxePiece(body, piece, true); });
+          var sheetLine = document.createElement("p");
+          sheetLine.className = "luxe-sheet-line";
+          body.appendChild(sheetLine);
+          dialog.appendChild(bar);
+          dialog.appendChild(body);
+          document.body.appendChild(dialog);
+          combo.luxeSheet = dialog;
+          function closeSheet() {
+            if (dialog.open) dialog.close();
+          }
+          done.addEventListener("click", function (event) {
             event.preventDefault();
             event.stopPropagation();
-            var open = wrap.classList.toggle("open");
-            toggle.setAttribute("aria-expanded", open ? "true" : "false");
-            toggle.textContent = open ? "Hide pieces" : "Customize";
+            closeSheet();
           });
-          wrap.appendChild(toggle);
-          wrap.appendChild(panel);
-          wrap.addEventListener("click", function (event) { event.stopPropagation(); });
-          wrap.addEventListener("keydown", function (event) { event.stopPropagation(); });
-          wrap.addEventListener("change", function () {
+          dialog.addEventListener("click", function (event) {
+            if (event.target === dialog) closeSheet();
+          });
+          dialog.addEventListener("close", function () {
+            toggle.setAttribute("aria-expanded", "false");
+          });
+          dialog.addEventListener("change", function () {
             sumLuxe(combo);
             selectCombo(combo);
           });
+          toggle.addEventListener("click", function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            if (typeof dialog.showModal === "function") dialog.showModal();
+            else dialog.setAttribute("open", "");
+            toggle.setAttribute("aria-expanded", "true");
+          });
+          wrap.appendChild(toggle);
+          wrap.addEventListener("click", function (event) { event.stopPropagation(); });
+          wrap.addEventListener("keydown", function (event) { event.stopPropagation(); });
           combo.setAttribute("data-luxe-ready", "1");
           sumLuxe(combo);
         });
