@@ -503,6 +503,27 @@
       margin-top: 10px;
     }
 
+    .luxe-toggle {
+      appearance: none;
+      justify-self: start;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 999px;
+      min-height: 32px;
+      padding: 4px 12px;
+      font: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+
+    .luxe-panel { display: none; }
+
+    .luxe.open .luxe-panel {
+      display: grid;
+      gap: 6px;
+    }
+
     .luxe-note,
     .luxe-add {
       margin: 0;
@@ -2343,20 +2364,36 @@
           var spec = LUXE_BOXES[value];
           var wrap = combo.querySelector(".luxe");
           if (!wrap) return;
+          var toggle = document.createElement("button");
+          toggle.type = "button";
+          toggle.className = "luxe-toggle";
+          toggle.textContent = "Customize";
+          toggle.setAttribute("aria-expanded", "false");
+          var panel = document.createElement("div");
+          panel.className = "luxe-panel";
           var note = document.createElement("p");
           note.className = "luxe-note";
           note.textContent = "Official standard items. Extras add to that item. Taco Bell does not publish macros for removing beans, lettuce, tomato, or sour cream.";
-          wrap.appendChild(note);
+          panel.appendChild(note);
           var included = document.createElement("p");
           included.className = "luxe-add";
           included.textContent = "In the box";
-          wrap.appendChild(included);
-          spec.pieces.forEach(function (piece) { addLuxePiece(wrap, piece, false); });
+          panel.appendChild(included);
+          spec.pieces.forEach(function (piece) { addLuxePiece(panel, piece, false); });
           var added = document.createElement("p");
           added.className = "luxe-add";
           added.textContent = "Add";
-          wrap.appendChild(added);
-          spec.addons.forEach(function (piece) { addLuxePiece(wrap, piece, true); });
+          panel.appendChild(added);
+          spec.addons.forEach(function (piece) { addLuxePiece(panel, piece, true); });
+          toggle.addEventListener("click", function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            var open = wrap.classList.toggle("open");
+            toggle.setAttribute("aria-expanded", open ? "true" : "false");
+            toggle.textContent = open ? "Hide pieces" : "Customize";
+          });
+          wrap.appendChild(toggle);
+          wrap.appendChild(panel);
           wrap.addEventListener("click", function (event) { event.stopPropagation(); });
           wrap.addEventListener("keydown", function (event) { event.stopPropagation(); });
           wrap.addEventListener("change", function () {
