@@ -518,9 +518,10 @@
     }
 
     .luxe-part {
-      display: flex;
-      align-items: baseline;
-      gap: 8px;
+      display: grid;
+      grid-template-columns: 18px minmax(0, 1fr) auto;
+      gap: 4px 8px;
+      align-items: center;
       min-height: 32px;
       font-size: 0.8125rem;
       color: var(--text);
@@ -529,12 +530,35 @@
     .luxe input[type="checkbox"] {
       width: 18px;
       height: 18px;
-      margin: 1px 0 0;
+      margin: 0;
       accent-color: var(--accent);
-      flex: 0 0 auto;
     }
 
-    .luxe-name { flex: 1 1 auto; overflow-wrap: break-word; }
+    .luxe-extras {
+      grid-column: 1 / -1;
+      display: grid;
+      gap: 4px;
+      margin: 0 0 2px 26px;
+    }
+
+    .luxe-extra {
+      display: grid;
+      grid-template-columns: 16px minmax(0, 1fr) auto;
+      gap: 6px;
+      align-items: center;
+      min-height: 28px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .luxe-extra input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+    }
+
+    .luxe-extra input:disabled { opacity: 0.35; }
+
+    .luxe-name { overflow-wrap: break-word; }
 
     .luxe-macros {
       color: var(--text-muted);
@@ -2135,12 +2159,23 @@
       }
 
       /* Official finished items from the Taco Bell full nutrition table.
-         Protein, carbs, and fat are not published for no-bean or no-lettuce builds. */
+         Extras use the nutrition-calculator portion for that add-on, rounded
+         to the nearest whole number. Protein, carbs, and fat are not published
+         for no-bean or no-lettuce builds. */
+      var LUXE_EXTRAS = [
+        { name: "Seasoned Rice", kcal: 53, p: 1, c: 9, f: 2 },
+        { name: "Fiesta Strips", kcal: 75, p: 1, c: 9, f: 4 },
+        { name: "Cheese", kcal: 28, p: 2, c: 0, f: 2 },
+        { name: "Potatoes", kcal: 96, p: 1, c: 12, f: 5 },
+        { name: "Chicken", kcal: 44, p: 8, c: 1, f: 1 },
+        { name: "Steak", kcal: 55, p: 8, c: 1, f: 2 }
+      ];
+
       var LUXE_BOXES = {
         "tb-classic-luxe": {
           pieces: [
-            { name: "Beefy 5-Layer Burrito", kcal: 490, p: 17, c: 65, f: 18 },
-            { name: "Crunchy Taco", kcal: 170, p: 7, c: 13, f: 9 },
+            { name: "Beefy 5-Layer Burrito", kcal: 490, p: 17, c: 65, f: 18, extras: true },
+            { name: "Crunchy Taco", kcal: 170, p: 7, c: 13, f: 9, extras: true },
             { name: "Cinnamon Twists", kcal: 170, p: 2, c: 27, f: 6 },
             { name: "Pepsi Zero Sugar 20 oz", kcal: 0, p: 0, c: 0, f: 0 },
             { name: "Fire Sauce", kcal: 0, p: 0, c: 0, f: 0 }
@@ -2153,9 +2188,9 @@
         },
         "tb-supreme-luxe": {
           pieces: [
-            { name: "Beef Chalupa Supreme", kcal: 350, p: 12, c: 32, f: 20 },
-            { name: "Doritos Locos Taco", kcal: 170, p: 7, c: 13, f: 10 },
-            { name: "Beefy 5-Layer Burrito", kcal: 490, p: 17, c: 65, f: 18 },
+            { name: "Beef Chalupa Supreme", kcal: 350, p: 12, c: 32, f: 20, extras: true },
+            { name: "Doritos Locos Taco", kcal: 170, p: 7, c: 13, f: 10, extras: true },
+            { name: "Beefy 5-Layer Burrito", kcal: 490, p: 17, c: 65, f: 18, extras: true },
             { name: "Cinnamon Twists", kcal: 170, p: 2, c: 27, f: 6 },
             { name: "Baja Blast Zero 20 oz", kcal: 10, p: 0, c: 0, f: 0 }
           ],
@@ -2168,8 +2203,8 @@
         },
         "tb-luxe-cravings": {
           pieces: [
-            { name: "Chicken Chalupa Supreme", kcal: 330, p: 15, c: 30, f: 17 },
-            { name: "Doritos Locos Taco", kcal: 170, p: 7, c: 13, f: 10 },
+            { name: "Chicken Chalupa Supreme", kcal: 330, p: 15, c: 30, f: 17, extras: true },
+            { name: "Doritos Locos Taco", kcal: 170, p: 7, c: 13, f: 10, extras: true },
             { name: "Cinnamon Twists", kcal: 170, p: 2, c: 27, f: 6 },
             { name: "Pepsi Zero Sugar 20 oz", kcal: 0, p: 0, c: 0, f: 0 },
             { name: "Fire Sauce", kcal: 0, p: 0, c: 0, f: 0 }
@@ -2208,18 +2243,61 @@
         row.appendChild(box);
         row.appendChild(name);
         row.appendChild(macros);
+        if (piece.extras) {
+          var extras = document.createElement("div");
+          extras.className = "luxe-extras";
+          LUXE_EXTRAS.forEach(function (extra) {
+            var line = document.createElement("div");
+            line.className = "luxe-extra";
+            var extraBox = document.createElement("input");
+            extraBox.type = "checkbox";
+            extraBox.setAttribute("data-extra", extra.name);
+            extraBox.setAttribute("data-kcal", String(extra.kcal));
+            extraBox.setAttribute("data-p", String(extra.p));
+            extraBox.setAttribute("data-c", String(extra.c));
+            extraBox.setAttribute("data-f", String(extra.f));
+            extraBox.setAttribute("aria-label", extra.name + " on " + piece.name);
+            var extraName = document.createElement("span");
+            extraName.className = "luxe-name";
+            extraName.textContent = extra.name;
+            var extraMacros = document.createElement("span");
+            extraMacros.className = "luxe-macros";
+            extraMacros.textContent = luxePieceText(extra);
+            line.appendChild(extraBox);
+            line.appendChild(extraName);
+            line.appendChild(extraMacros);
+            extras.appendChild(line);
+          });
+          row.appendChild(extras);
+        }
         wrap.appendChild(row);
+      }
+
+      function luxeCounts(box) {
+        if (!box.checked) return false;
+        if (box.getAttribute("data-extra")) {
+          var parent = box.closest(".luxe-part");
+          var piece = parent && parent.querySelector("input[data-piece]");
+          if (!piece || !piece.checked) return false;
+        }
+        return true;
       }
 
       function sumLuxe(combo) {
         var boxes = combo.querySelectorAll(".luxe input[type='checkbox']");
         if (!boxes.length) return;
+        Array.prototype.forEach.call(combo.querySelectorAll(".luxe-part"), function (row) {
+          var piece = row.querySelector("input[data-piece]");
+          Array.prototype.forEach.call(row.querySelectorAll("input[data-extra]"), function (extra) {
+            extra.disabled = !(piece && piece.checked);
+          });
+        });
         var kcal = 0;
         var p = 0;
         var c = 0;
         var f = 0;
         Array.prototype.forEach.call(boxes, function (box) {
-          if (!box.checked) return;
+          if (!luxeCounts(box)) return;
           kcal += Number(box.getAttribute("data-kcal")) || 0;
           p += Number(box.getAttribute("data-p")) || 0;
           c += Number(box.getAttribute("data-c")) || 0;
@@ -2235,17 +2313,25 @@
       function luxeLogName(combo) {
         var nameEl = combo.querySelector(".name");
         var name = nameEl ? nameEl.textContent.replace(/\s+/g, " ").trim() : "";
-        var boxes = combo.querySelectorAll(".luxe input[type='checkbox']");
-        if (!boxes.length) return name;
-        var changed = false;
-        var parts = [];
-        Array.prototype.forEach.call(boxes, function (box) {
-          var addon = box.getAttribute("data-addon") === "1";
-          if (box.checked) parts.push(box.getAttribute("data-piece") || "");
-          if (addon ? box.checked : !box.checked) changed = true;
+        var rows = combo.querySelectorAll(".luxe-part");
+        if (!rows.length) return name;
+        var notes = [];
+        Array.prototype.forEach.call(rows, function (row) {
+          var piece = row.querySelector("input[data-piece]");
+          if (!piece) return;
+          var pieceName = piece.getAttribute("data-piece") || "";
+          var addon = piece.getAttribute("data-addon") === "1";
+          var extras = [];
+          Array.prototype.forEach.call(row.querySelectorAll("input[data-extra]"), function (extra) {
+            if (extra.checked && piece.checked) extras.push(extra.getAttribute("data-extra") || "");
+          });
+          extras = extras.filter(Boolean);
+          if (!piece.checked && !addon) notes.push("no " + pieceName);
+          else if (addon && piece.checked) notes.push(extras.length ? pieceName + " + " + extras.join(" + ") : pieceName);
+          else if (extras.length) notes.push(pieceName + " + " + extras.join(" + "));
         });
-        if (!changed) return name;
-        return (name + " · " + parts.filter(Boolean).join(", ")).replace(/\s+/g, " ").trim();
+        if (!notes.length) return name;
+        return (name + " · " + notes.join(" · ")).replace(/\s+/g, " ").trim();
       }
 
       function mountLuxe() {
@@ -2259,7 +2345,7 @@
           if (!wrap) return;
           var note = document.createElement("p");
           note.className = "luxe-note";
-          note.textContent = "Official standard items. Taco Bell does not publish macros for removing beans, lettuce, tomato, or sour cream.";
+          note.textContent = "Official standard items. Extras add to that item. Taco Bell does not publish macros for removing beans, lettuce, tomato, or sour cream.";
           wrap.appendChild(note);
           var included = document.createElement("p");
           included.className = "luxe-add";
