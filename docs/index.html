@@ -5178,26 +5178,79 @@
         });
       }
 
+      function portionFlOz(serving) {
+        var text = String(serving || "");
+        var fl = text.match(/(\d+(?:\.\d+)?)\s*fl oz/i);
+        if (fl) return Number(fl[1]);
+        var cup = text.match(/(\d+(?:\.\d+)?)\s*cups?/i);
+        if (cup) return Number(cup[1]) * 8;
+        return null;
+      }
+
+      function drinkGramsPerFlOz(food) {
+        var oz = portionFlOz(food.serving);
+        var grams = Number(food.grams);
+        if (oz && isFinite(grams) && grams > 0) {
+          var density = grams / oz;
+          if (density >= 20 && density <= 45) return density;
+        }
+        return 29.5735;
+      }
+
+      function isPourableDrink(food) {
+        var name = ((food && food.brand) ? food.brand + " " : "") + ((food && food.name) || "");
+        name = name.replace(/\s+/g, " ").trim().toLowerCase();
+        if (!name) return false;
+        if (/\b(powder|dry|undiluted|concentrate|creamer|syrup|whipped)\b/.test(name)) return false;
+        if (/^(beverages,|alcoholic beverage|sports drink)/.test(name)) return true;
+        if (/\b(gatorade|powerade|bodyarmor|body armor|vitaminwater|coca-cola|coke|pepsi|sprite|mountain dew|dr\.? pepper|lemonade|smoothie|kombucha|energy drink|sports drink|soft drink|sparkling water|seltzer|iced tea|cold brew|latte|cappuccino|mocha|cola|soda|juice|milk|milkshake|coffee|tea|water|shake)\b/.test(name)) {
+          if (/\b(bar|cookie|chip|chips|candy|sauce|yogurt|cheese|ice cream|sandwich|burger|nugget|fries|wing|wings|taco|burrito|pizza|cake|biscuit)\b/.test(name)) return false;
+          return true;
+        }
+        return false;
+      }
+
+      function flOzText(oz) {
+        var rounded = Math.round(Number(oz) * 10) / 10;
+        if (!isFinite(rounded) || rounded <= 0) return "";
+        return (Math.round(rounded) === rounded ? String(Math.round(rounded)) : String(rounded)) + " fl oz";
+      }
+
       function catalogCard(food) {
         var card = document.createElement("article");
         card.className = "food-card";
         var per100 = food.kcal100 != null;
+        var pourable = per100 && isPourableDrink(food);
+        var gramsPerFlOz = pourable ? drinkGramsPerFlOz(food) : 0;
+        var bottleSizes = [8, 12, 16, 20, 28, 32];
+        var defaultOz = 12;
+        if (pourable) {
+          var parsedOz = portionFlOz(food.serving);
+          if (parsedOz && parsedOz >= 1 && parsedOz <= 64) defaultOz = Math.round(parsedOz * 10) / 10;
+        }
         var amount = document.createElement("input");
         amount.className = "catalog-amount";
         amount.type = "number";
         amount.inputMode = "decimal";
-        if (per100) {
+        if (pourable) {
+          amount.min = "0.5";
+          amount.max = "64";
+          amount.step = "0.5";
+          amount.value = String(defaultOz);
+          amount.setAttribute("aria-label", "Fluid ounces");
+        } else if (per100) {
           amount.min = "1";
           amount.max = "1500";
           amount.step = "1";
           amount.value = String(food.grams && Number(food.grams) > 0 ? Math.round(Number(food.grams)) : 100);
+          amount.setAttribute("aria-label", "Grams");
         } else {
           amount.min = "0.5";
           amount.max = "8";
           amount.step = "0.5";
           amount.value = "1";
+          amount.setAttribute("aria-label", "Servings");
         }
-        amount.setAttribute("aria-label", per100 ? "Grams" : "Servings");
 
         var head = document.createElement("div");
         head.className = "head";
@@ -5216,10 +5269,27 @@
         meta.className = "hint";
         if (food.label) meta.textContent = "Looks like " + food.label + ". Confirm before logging.";
 
+        var sizeButtons = [];
+        function currentPortion() {
+          if (!pourable) return "";
+          return flOzText(amount.value);
+        }
+        function currentAmount() {
+          if (!pourable) return amount.value;
+          var oz = Number(amount.value);
+          if (!isFinite(oz) || oz <= 0) return "";
+          return String(Math.round(oz * gramsPerFlOz * 10) / 10);
+        }
         function paint() {
-          var scaled = scaleCatalogFood(food, amount.value);
+          var scaled = scaleCatalogFood(food, currentAmount(), currentPortion());
           kcal.textContent = scaled ? fmt(scaled.kcal) + " kcal" : "—";
           macros.textContent = "";
+          if (sizeButtons.length) {
+            var oz = Number(amount.value);
+            sizeButtons.forEach(function (btn) {
+              btn.classList.toggle("active", Number(btn.getAttribute("data-oz")) === oz);
+            });
+          }
           if (!scaled) return;
           [["p", "P " + scaled.protein + "g"], ["c", "C " + scaled.carbs + "g"], ["f", "F " + scaled.fat + "g"]].forEach(function (pair) {
             var span = document.createElement("span");
@@ -5237,19 +5307,53 @@
         amountRow.style.color = "var(--text-muted)";
         amountRow.style.fontSize = "0.78rem";
         amountRow.style.fontWeight = "700";
-        amountRow.textContent = per100 ? "Grams" : "Servings";
+        amountRow.textContent = pourable ? "fl oz" : (per100 ? "Grams" : "Servings");
         amountRow.appendChild(amount);
-        if (food.serving) {
+        if (food.serving || pourable) {
           var serving = document.createElement("span");
           serving.className = "hint";
-          serving.textContent = food.serving + catalogSource(food);
+          var note = food.serving || "";
+          if (pourable) {
+            note = portionFlOz(food.serving)
+              ? "Scaled from " + food.serving
+              : "Fluid ounces, scaled from 100 g";
+          } else if (!per100 && isPourableDrink(food)) {
+            var listed = String(food.serving || "").match(/(\d+(?:\.\d+)?)\s*g\b/i);
+            if (listed && !/fl oz/i.test(food.serving || "")) {
+              note = food.serving + " · about " + flOzText(Number(listed[1]) / 29.5735);
+            }
+          }
+          serving.textContent = note + catalogSource(food);
           amountRow.appendChild(serving);
         }
 
-        var baseAmount = per100
-          ? (food.grams && Number(food.grams) > 0 ? Math.round(Number(food.grams)) : 100)
-          : 1;
-        var servingScale = makeServingBar(function (scale) {
+        var sizeBar = null;
+        if (pourable) {
+          sizeBar = document.createElement("div");
+          sizeBar.className = "serves";
+          bottleSizes.forEach(function (oz) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "serve";
+            btn.setAttribute("data-oz", String(oz));
+            btn.textContent = oz + " oz";
+            btn.addEventListener("click", function (event) {
+              event.preventDefault();
+              event.stopPropagation();
+              amount.value = String(oz);
+              paint();
+            });
+            sizeButtons.push(btn);
+            sizeBar.appendChild(btn);
+          });
+          paint();
+        }
+        var baseAmount = pourable
+          ? defaultOz
+          : (per100
+            ? (food.grams && Number(food.grams) > 0 ? Math.round(Number(food.grams)) : 100)
+            : 1);
+        var servingScale = pourable ? sizeBar : makeServingBar(function (scale) {
           var next = Math.round(baseAmount * scale * 100) / 100;
           amount.value = String(next);
           paint();
@@ -5257,14 +5361,14 @@
         var actions = document.createElement("div");
         actions.className = "food-actions";
         actions.appendChild(foodAction(logTargetLabel("Log pre-shift"), "log-btn", function (button) {
-          logCatalogFood(food, amount.value, "preshift", button, "Log pre-shift");
+          logCatalogFood(food, currentAmount(), "preshift", button, "Log pre-shift", currentPortion());
         }));
         actions.appendChild(foodAction(logTargetLabel("Log break"), "log-btn", function (button) {
-          logCatalogFood(food, amount.value, "break", button, "Log break");
+          logCatalogFood(food, currentAmount(), "break", button, "Log break", currentPortion());
         }));
         var saveFoodBtn = foodAction("Save food", "log-btn", function (button) {
           if (button.textContent === "Saved") return;
-          var scaled = scaleCatalogFood(food, amount.value);
+          var scaled = scaleCatalogFood(food, currentAmount(), currentPortion());
           if (!scaled) {
             button.textContent = "Check the amount";
             setCatalogStatus("Check the amount, then save.");
@@ -5298,7 +5402,7 @@
         return " · saved package";
       }
 
-      function scaleCatalogFood(food, rawAmount) {
+      function scaleCatalogFood(food, rawAmount, portionLabel) {
         var amount = Number(rawAmount);
         if (!isFinite(amount) || amount <= 0) return null;
         var per100 = food.kcal100 != null;
@@ -5322,14 +5426,14 @@
         if (scaled.kcal == null || scaled.protein == null || scaled.carbs == null || scaled.fat == null) return null;
         if (scaled.kcal > 20000 || scaled.protein > 2000 || scaled.carbs > 2000 || scaled.fat > 2000) return null;
         var label = (food.brand ? food.brand + " " : "") + (food.name || "Food");
-        var portion = per100 ? Math.round(amount) + " g" : amount + " serving";
+        var portion = portionLabel || (per100 ? Math.round(amount) + " g" : amount + " serving");
         var full = label + ", " + portion;
         scaled.name = full.length > 120 ? full.slice(0, 120).trim() : full;
         return scaled;
       }
 
-      function logCatalogFood(food, rawAmount, slot, button, restoreLabel) {
-        var scaled = scaleCatalogFood(food, rawAmount);
+      function logCatalogFood(food, rawAmount, slot, button, restoreLabel, portionLabel) {
+        var scaled = scaleCatalogFood(food, rawAmount, portionLabel);
         if (!scaled || !hasMealBridge()) {
           button.textContent = "Try again";
           return;
