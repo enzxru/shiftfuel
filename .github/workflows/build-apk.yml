@@ -4,11 +4,13 @@ on:
   push:
     branches:
       - main
+      - cursor/shift-selector-2fb9
     paths:
       - "app/src/main/java/**"
       - "app/src/main/res/**"
       - "**/AndroidManifest.xml"
       - "**/build.gradle*"
+      - ".github/workflows/build-apk.yml"
   workflow_dispatch:
 
 jobs:
