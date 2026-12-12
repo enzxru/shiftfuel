@@ -1447,6 +1447,128 @@
 
     .tab.active { color: var(--accent); }
 
+    .tab svg,
+    .filter,
+    .place,
+    .kcal-band,
+    .meal-sort,
+    .serve,
+    .mode,
+    .combo,
+    .day-btn,
+    .shift-open,
+    .sheet-btn,
+    .luxe-toggle,
+    .luxe-done,
+    .log-btn,
+    .remove-btn,
+    .sync-iron {
+      transition:
+        background 0.18s ease,
+        color 0.18s ease,
+        border-color 0.18s ease,
+        box-shadow 0.18s ease,
+        transform 0.16s ease,
+        opacity 0.16s ease;
+    }
+
+    .filter:active,
+    .place:active,
+    .kcal-band:active,
+    .meal-sort:active,
+    .serve:active,
+    .mode:active,
+    .combo:active,
+    .day-btn:active,
+    .shift-open:active,
+    .sheet-btn:active,
+    .luxe-toggle:active,
+    .luxe-done:active,
+    .log-btn:active,
+    .remove-btn:active,
+    .sync-iron:active,
+    .tab:active {
+      transform: scale(0.97);
+    }
+
+    .tab { transition: color 0.2s ease; }
+    .tab.active svg { transform: translateY(-2px); }
+
+    .luxe-sheet {
+      transform: translateY(110%);
+      transition:
+        transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+        overlay 0.32s ease allow-discrete,
+        display 0.32s ease allow-discrete;
+    }
+
+    .luxe-sheet[open] { transform: translateY(0); }
+
+    .luxe-sheet::backdrop {
+      opacity: 0;
+      transition:
+        opacity 0.28s ease,
+        overlay 0.28s ease allow-discrete,
+        display 0.28s ease allow-discrete;
+    }
+
+    .luxe-sheet[open]::backdrop { opacity: 1; }
+
+    @starting-style {
+      .luxe-sheet[open] { transform: translateY(110%); }
+      .luxe-sheet[open]::backdrop { opacity: 0; }
+    }
+
+    .view.active { animation: rise-in 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .pick,
+    .today-item,
+    .food-card {
+      animation: rise-in 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .ring-arc {
+      transition: stroke-dashoffset 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .meter-fill {
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+    }
+
+    .pulse { animation: pop-in 0.34s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .log-btn.is-logged {
+      background: var(--ok);
+      animation: logged-pop 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes rise-in {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes pop-in {
+      from { opacity: 0.2; transform: translateY(5px); }
+      to { opacity: 1; transform: none; }
+    }
+
+    @keyframes logged-pop {
+      0% { transform: scale(0.94); }
+      55% { transform: scale(1.04); }
+      100% { transform: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
     @media (max-width: 480px) {
       .tagline { font-size: 1rem; }
       .shift-window .time { font-size: 1.35rem; }
@@ -2868,7 +2990,7 @@
         labels.push("6:30 " + fmt(picked.brk ? picked.brk.kcal : 0));
         labels.push("Snack " + fmt(picked.snack ? picked.snack.kcal : 0));
 
-        dailyTotal.textContent = fmt(total.kcal) + " kcal";
+        setText(dailyTotal, fmt(total.kcal) + " kcal");
         macroTotal.hidden = false;
         macroTotal.innerHTML =
           '<span class="macro p">P ' + fmtGrams(total.p) + 'g</span>' +
@@ -2876,9 +2998,14 @@
           '<span class="macro f">F ' + fmtGrams(total.f) + 'g</span>';
 
         var level = fatFit(total.f);
+        var nextStatus = level === "over" ? "status over" : (level === "near" ? "status near" : "status empty");
+        var nextLabel = level === "over" ? "Over fat" : (level === "near" ? "Near fat" : "");
         statusBadge.hidden = level === "ok";
-        statusBadge.className = level === "over" ? "status over" : (level === "near" ? "status near" : "status empty");
-        statusBadge.textContent = level === "over" ? "Over fat" : (level === "near" ? "Near fat" : "");
+        if (statusBadge.className !== nextStatus || statusBadge.textContent !== nextLabel) {
+          statusBadge.className = nextStatus;
+          statusBadge.textContent = nextLabel;
+          if (level !== "ok") pulse(statusBadge);
+        }
 
         breakdown.textContent = labels.join(" + ") + " = " + fmt(total.kcal) +
           " · fat " + fmtGrams(total.f) + "g · target " + FAT_GOAL;
@@ -2900,21 +3027,40 @@
         document.body.style.width = "100%";
       }
 
-      function unlockPageScroll() {
+      function releasePageScroll() {
+        if (document.querySelector("dialog[open]")) return;
+        if (!document.documentElement.classList.contains("sheet-open")) return;
+        document.documentElement.classList.remove("sheet-open");
+        document.body.style.position = "";
+        document.body.style.top = "";
+        document.body.style.left = "";
+        document.body.style.right = "";
+        document.body.style.width = "";
+        var root = document.documentElement;
+        var previous = root.style.scrollBehavior;
+        root.style.scrollBehavior = "auto";
+        window.scrollTo(0, sheetScrollY);
+        root.style.scrollBehavior = previous;
+      }
+
+      function unlockPageScroll(event) {
+        var dialog = event && event.target && event.target.tagName === "DIALOG" ? event.target : null;
         window.setTimeout(function () {
           if (document.querySelector("dialog[open]")) return;
-          if (!document.documentElement.classList.contains("sheet-open")) return;
-          document.documentElement.classList.remove("sheet-open");
-          document.body.style.position = "";
-          document.body.style.top = "";
-          document.body.style.left = "";
-          document.body.style.right = "";
-          document.body.style.width = "";
-          var root = document.documentElement;
-          var previous = root.style.scrollBehavior;
-          root.style.scrollBehavior = "auto";
-          window.scrollTo(0, sheetScrollY);
-          root.style.scrollBehavior = previous;
+          if (!dialog || !dialog.classList.contains("luxe-sheet")) {
+            releasePageScroll();
+            return;
+          }
+          var finished = false;
+          function done(ev) {
+            if (finished) return;
+            if (ev && ev.propertyName && ev.propertyName !== "transform") return;
+            finished = true;
+            dialog.removeEventListener("transitionend", done);
+            releasePageScroll();
+          }
+          dialog.addEventListener("transitionend", done);
+          window.setTimeout(done, 450);
         }, 0);
       }
 
@@ -3080,6 +3226,29 @@
         return card;
       }
 
+      function pulse(el) {
+        if (!el) return;
+        el.classList.remove("pulse");
+        void el.offsetWidth;
+        el.classList.add("pulse");
+      }
+
+      function setText(el, text) {
+        if (!el || el.textContent === text) return;
+        el.textContent = text;
+        pulse(el);
+      }
+
+      function markLogged(button, restore) {
+        button.textContent = "Logged";
+        button.classList.add("is-logged");
+        window.setTimeout(function () {
+          if (button.textContent !== "Logged") return;
+          button.textContent = restore;
+          button.classList.remove("is-logged");
+        }, 1200);
+      }
+
       function paintPicks() {
         ["preshift", "break", "snack"].forEach(function (slot) {
           var card = document.querySelector('.pick[data-pick="' + slot + '"]');
@@ -3090,18 +3259,18 @@
           var line = card.querySelector(".line");
           var custom = card.querySelector("[data-customize]");
           if (!combo) {
-            if (name) name.textContent = slot === "break" ? "No 6:30 meal yet" : "None";
-            if (desc) desc.textContent = slot === "break" ? "Open the list and pick one." : "";
-            if (line) line.textContent = "";
+            setText(name, slot === "break" ? "No 6:30 meal yet" : "None");
+            setText(desc, slot === "break" ? "Open the list and pick one." : "");
+            setText(line, "");
             if (custom) custom.hidden = true;
             return;
           }
           var sourceName = combo.querySelector(".name");
           var sourceDesc = combo.querySelector(".desc");
           var sourceLine = combo.querySelector(".line");
-          if (name) name.textContent = sourceName ? sourceName.textContent : "";
-          if (desc) desc.textContent = sourceDesc ? sourceDesc.textContent : "";
-          if (line) line.textContent = sourceLine ? sourceLine.textContent : "";
+          setText(name, sourceName ? sourceName.textContent : "");
+          setText(desc, sourceDesc ? sourceDesc.textContent : "");
+          setText(line, sourceLine ? sourceLine.textContent : "");
           if (custom) custom.hidden = !combo.querySelector(".luxe .luxe-toggle");
         });
         var shift = document.getElementById("shiftOpenValue");
@@ -3779,11 +3948,8 @@
           button.textContent = "Try again";
           return;
         }
-        button.textContent = "Logged";
+        markLogged(button, logTargetLabel("Log this"));
         renderToday();
-        window.setTimeout(function () {
-          if (button.textContent === "Logged") button.textContent = logTargetLabel("Log this");
-        }, 1200);
       }
 
       var editingFoodId = null;
@@ -4117,11 +4283,8 @@
           button.textContent = "Try again";
           return;
         }
-        button.textContent = "Logged";
+        markLogged(button, logTargetLabel(restoreLabel));
         renderToday();
-        window.setTimeout(function () {
-          if (button.textContent === "Logged") button.textContent = logTargetLabel(restoreLabel);
-        }, 1200);
       }
 
       function deleteSavedFood(food, button) {
@@ -4648,11 +4811,8 @@
             button.textContent = "Try again";
             return;
           }
-          button.textContent = "Logged";
+          markLogged(button, logTargetLabel(restoreLabel));
           renderToday();
-          window.setTimeout(function () {
-            if (button.textContent === "Logged") button.textContent = logTargetLabel(restoreLabel);
-          }, 1200);
         }
         var slot = combo.getAttribute("data-slot") === "break"
           ? "break"
@@ -4900,11 +5060,8 @@
           button.textContent = "Try again";
           return;
         }
-        button.textContent = "Logged";
+        markLogged(button, logTargetLabel(restoreLabel));
         renderToday();
-        window.setTimeout(function () {
-          if (button.textContent === "Logged") button.textContent = logTargetLabel(restoreLabel);
-        }, 1200);
       }
 
       function paintScan(payload) {
