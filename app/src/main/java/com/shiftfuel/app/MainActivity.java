@@ -96,6 +96,7 @@ public class MainActivity extends AppCompatActivity {
         configureWebView();
         configureBackNavigation();
 
+        // Pull-to-refresh is off. Opening the app loads the current page.
         webView.clearCache(true);
         if (isNetworkAvailable()) {
             webView.loadUrl(LIVE_URL);
