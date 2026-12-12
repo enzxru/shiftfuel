@@ -89,14 +89,18 @@ class ActivityReader(private val context: Context) {
 
         val metrics = JSONArray()
         val quiet = JSONArray()
+        val recorded = JSONObject()
         var steps: Long? = null
 
         if (allowed(StepsRecord::class)) {
-            steps = aggregate(client, StepsRecord.COUNT_TOTAL, today, "steps") ?: 0L
+            val count = aggregate(client, StepsRecord.COUNT_TOTAL, today, "steps")
+            if (count != null) recorded.put("steps", count)
+            steps = count ?: 0L
             metrics.put(metric("Steps", integer(steps), dayWord(day, zone)))
         }
         if (allowed(DistanceRecord::class)) {
             val distance = aggregate(client, DistanceRecord.DISTANCE_TOTAL, today, "distance")
+            if (distance != null) recorded.put("distance_m", distance.inMeters)
             val meters = distance?.inMeters ?: 0.0
             metrics.put(
                 metric(
@@ -107,16 +111,19 @@ class ActivityReader(private val context: Context) {
             )
         }
         if (allowed(FloorsClimbedRecord::class)) {
-            val floors = aggregate(client, FloorsClimbedRecord.FLOORS_CLIMBED_TOTAL, today, "floors") ?: 0.0
-            metrics.put(metric("Floors", floorsLabel(floors), dayWord(day, zone)))
+            val floors = aggregate(client, FloorsClimbedRecord.FLOORS_CLIMBED_TOTAL, today, "floors")
+            if (floors != null) recorded.put("floors", floors)
+            metrics.put(metric("Floors", floorsLabel(floors ?: 0.0), dayWord(day, zone)))
         }
         if (allowed(ActiveCaloriesBurnedRecord::class)) {
             val energy = aggregate(client, ActiveCaloriesBurnedRecord.ACTIVE_CALORIES_TOTAL, today, "active calories")
+            if (energy != null) recorded.put("active_kcal", energy.inKilocalories.roundToInt())
             val kcal = energy?.inKilocalories?.roundToInt() ?: 0
             metrics.put(metric("Active calories", integer(kcal.toLong()) + " kcal", "Activity burn, not the meal budget"))
         }
         if (allowed(TotalCaloriesBurnedRecord::class)) {
             val energy = aggregate(client, TotalCaloriesBurnedRecord.ENERGY_TOTAL, today, "total calories")
+            if (energy != null) recorded.put("total_kcal", energy.inKilocalories.roundToInt())
             val kcal = energy?.inKilocalories?.roundToInt() ?: 0
             if (kcal > 0) {
                 metrics.put(metric("Total calories burned", integer(kcal.toLong()) + " kcal", "From Health Connect, not the meal budget"))
@@ -124,6 +131,7 @@ class ActivityReader(private val context: Context) {
         }
         if (allowed(HydrationRecord::class)) {
             val volume = aggregate(client, HydrationRecord.VOLUME_TOTAL, today, "hydration")
+            if (volume != null) recorded.put("hydration_ml", volume.inMilliliters)
             val ml = volume?.inMilliliters ?: 0.0
             metrics.put(
                 metric(
@@ -236,6 +244,8 @@ class ActivityReader(private val context: Context) {
         }
 
         val sessions = if (allowed(ExerciseSessionRecord::class)) readExercise(client, today, zone) else JSONArray()
+        if (sessions.length() > 0) recorded.put("workouts", sessions)
+        if (recorded.length() > 0) recorded.put("read_at", CLOCK.format(now.atZone(zone)))
         val missing = JSONArray()
         for (kind in KINDS) {
             if (HealthPermission.getReadPermission(kind.type) !in granted) {
@@ -248,6 +258,7 @@ class ActivityReader(private val context: Context) {
         result.put("date", day.toString())
         result.put("readAt", CLOCK.format(now.atZone(zone)))
         if (steps != null) result.put("steps", steps)
+        result.put("recorded", recorded)
         result.put("metrics", metrics)
         result.put("quiet", quiet)
         result.put("missing", missing)

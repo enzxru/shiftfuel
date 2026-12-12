@@ -351,6 +351,9 @@ public class MainActivity extends AppCompatActivity {
             LogArchive.markAsked(this);
             LogArchive.ask(this);
         }
+        if (shiftFuelBridge != null) {
+            shiftFuelBridge.onHostResume();
+        }
         activityRefreshHandler.removeCallbacks(activityRefreshTick);
         activityRefreshHandler.post(activityRefreshTick);
     }

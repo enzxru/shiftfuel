@@ -15,7 +15,24 @@ android {
         versionName = "1.11"
     }
 
+    val debugKeystore = rootProject.file("signing/debug.keystore")
+    if (!debugKeystore.isFile) {
+        error("Missing signing/debug.keystore")
+    }
+
+    signingConfigs {
+        getByName("debug") {
+            storeFile = debugKeystore
+            storePassword = "shiftfuel-debug"
+            keyAlias = "shiftfuel"
+            keyPassword = "shiftfuel-debug"
+        }
+    }
+
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("debug")
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(

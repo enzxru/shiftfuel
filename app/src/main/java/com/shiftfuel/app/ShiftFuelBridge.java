@@ -6,6 +6,8 @@ import android.webkit.JavascriptInterface;
 
 import org.json.JSONObject;
 
+import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
 /**
@@ -23,6 +25,10 @@ final class ShiftFuelBridge {
     private final ActivityReader activityReader;
     private final Runnable requestAccess;
     private final Consumer<String> requestScan;
+    private final Object readLock = new Object();
+    private final AtomicBoolean backfillRunning = new AtomicBoolean(false);
+    private volatile boolean closed;
+    private volatile boolean backfillPending = true;
 
     ShiftFuelBridge(Context context, Runnable requestAccess, Consumer<String> requestScan) {
         appContext = context.getApplicationContext();
@@ -96,16 +102,95 @@ final class ShiftFuelBridge {
     @JavascriptInterface
     public String getActivity(String date) {
         try {
-            String json = activityReader.read(date);
+            String json;
+            String savedDate;
+            synchronized (readLock) {
+                if (closed) {
+                    return NOT_CONNECTED;
+                }
+                json = activityReader.read(date);
+                savedDate = saveRecorded(json);
+            }
             try {
                 ShiftIronSyncBroadcaster.noteActivity(appContext, json, MealLogDb.today(), db.getLog(MealLogDb.today()));
             } catch (RuntimeException ex) {
                 Log.w(TAG, "ShiftIron step sync skipped", ex);
             }
+            scheduleBackfill(savedDate);
             return json;
         } catch (Throwable ex) {
             Log.e(TAG, "Health Connect read failed", ex);
             return NOT_CONNECTED;
+        }
+    }
+
+    /** Next Health read also fills every other day that already has a meal log. */
+    void onHostResume() {
+        backfillPending = true;
+    }
+
+    private void scheduleBackfill(String skipDate) {
+        if (!backfillPending || !backfillRunning.compareAndSet(false, true)) {
+            return;
+        }
+        backfillPending = false;
+        String skip = skipDate == null ? "" : skipDate;
+        Thread thread = new Thread(() -> {
+            try {
+                attributeOtherDays(skip);
+            } finally {
+                backfillRunning.set(false);
+            }
+        }, "shiftfuel-health");
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private void attributeOtherDays(String skip) {
+        List<String> dates;
+        try {
+            dates = db.mealDates();
+        } catch (RuntimeException ex) {
+            Log.w(TAG, "Could not list log dates for Samsung Health", ex);
+            return;
+        }
+        for (String day : dates) {
+            if (closed || day.equals(skip)) {
+                if (closed) {
+                    return;
+                }
+                continue;
+            }
+            try {
+                synchronized (readLock) {
+                    if (closed) {
+                        return;
+                    }
+                    saveRecorded(activityReader.read(day));
+                }
+            } catch (Throwable ex) {
+                Log.w(TAG, "Samsung Health was not saved for " + day, ex);
+            }
+        }
+    }
+
+    /** Writes the day's real Health Connect values onto that date. Missing values are left out. */
+    private String saveRecorded(String json) {
+        try {
+            JSONObject activity = new JSONObject(json);
+            if (!activity.optBoolean("available") || !activity.has("recorded")) {
+                return activity.optString("date", "");
+            }
+            String day = activity.optString("date", "");
+            if (day.isEmpty()) {
+                return "";
+            }
+            JSONObject recorded = activity.optJSONObject("recorded");
+            db.replaceHealth(day, recorded == null ? "{}" : recorded.toString());
+            return day;
+        } catch (RuntimeException | org.json.JSONException ex) {
+            Log.w(TAG, "Could not save Samsung Health on the log", ex);
+            return "";
         }
     }
 
@@ -118,6 +203,33 @@ final class ShiftFuelBridge {
         } catch (RuntimeException ex) {
             Log.w(TAG, "ShiftIron sync skipped", ex);
         }
+    }
+
+    /** Shift for one local date: a saved tap, or the weekday default. */
+    @JavascriptInterface
+    public String getShiftType(String date) {
+        return guard(() -> ShiftIronSyncBroadcaster.describeShift(appContext, shiftDay(date)));
+    }
+
+    /** Saves a manual shift for that date and, when it is today, sends it to ShiftIron. */
+    @JavascriptInterface
+    public void setShiftType(String date, String shiftType) {
+        try {
+            String day = shiftDay(date);
+            ShiftIronSyncBroadcaster.rememberShift(appContext, day, shiftType);
+            if (MealLogDb.today().equals(day)) {
+                ShiftIronSyncBroadcaster.resendToday(appContext, day, db.getLog(day));
+            }
+        } catch (RuntimeException ex) {
+            Log.w(TAG, "ShiftIron shift type skipped", ex);
+        }
+    }
+
+    private static String shiftDay(String date) {
+        if (date == null || date.trim().isEmpty()) {
+            return MealLogDb.today();
+        }
+        return date.trim();
     }
 
     private void publishFood(String result) {
@@ -143,6 +255,7 @@ final class ShiftFuelBridge {
     }
 
     void close() {
+        closed = true;
         db.close();
     }
 
