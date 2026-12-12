@@ -576,9 +576,15 @@
       display: grid;
       gap: 10px;
       overflow: auto;
+      overscroll-behavior: contain;
       max-height: calc(92dvh - 64px);
       padding: 0 16px calc(16px + var(--safe-bottom));
       -webkit-overflow-scrolling: touch;
+    }
+
+    html.sheet-open,
+    html.sheet-open body {
+      overflow: hidden;
     }
 
     .luxe-sheet-body .filters {
@@ -2637,6 +2643,7 @@
           });
           dialog.addEventListener("close", function () {
             toggle.setAttribute("aria-expanded", "false");
+            unlockPageScroll();
           });
           dialog.addEventListener("change", function () {
             sumLuxe(combo);
@@ -2647,6 +2654,7 @@
             event.stopPropagation();
             if (typeof dialog.showModal === "function") dialog.showModal();
             else dialog.setAttribute("open", "");
+            lockPageScroll();
             toggle.setAttribute("aria-expanded", "true");
           });
           wrap.appendChild(toggle);
@@ -2879,6 +2887,70 @@
         paintPicks();
       }
 
+      var sheetScrollY = 0;
+
+      function lockPageScroll() {
+        if (document.documentElement.classList.contains("sheet-open")) return;
+        sheetScrollY = window.scrollY || document.documentElement.scrollTop || 0;
+        document.documentElement.classList.add("sheet-open");
+        document.body.style.position = "fixed";
+        document.body.style.top = "-" + sheetScrollY + "px";
+        document.body.style.left = "0";
+        document.body.style.right = "0";
+        document.body.style.width = "100%";
+      }
+
+      function unlockPageScroll() {
+        window.setTimeout(function () {
+          if (document.querySelector("dialog[open]")) return;
+          if (!document.documentElement.classList.contains("sheet-open")) return;
+          document.documentElement.classList.remove("sheet-open");
+          document.body.style.position = "";
+          document.body.style.top = "";
+          document.body.style.left = "";
+          document.body.style.right = "";
+          document.body.style.width = "";
+          var root = document.documentElement;
+          var previous = root.style.scrollBehavior;
+          root.style.scrollBehavior = "auto";
+          window.scrollTo(0, sheetScrollY);
+          root.style.scrollBehavior = previous;
+        }, 0);
+      }
+
+      function sheetScroller(target) {
+        return target && target.closest && target.closest(".luxe-sheet-body");
+      }
+
+      document.addEventListener("touchmove", function (event) {
+        if (!document.documentElement.classList.contains("sheet-open")) return;
+        if (!sheetScroller(event.target)) event.preventDefault();
+      }, { passive: false });
+
+      document.addEventListener("wheel", function (event) {
+        if (!document.documentElement.classList.contains("sheet-open")) return;
+        if (!sheetScroller(event.target)) event.preventDefault();
+      }, { passive: false });
+
+      document.addEventListener("keydown", function (event) {
+        if (!document.documentElement.classList.contains("sheet-open")) return;
+        var delta = event.key === "ArrowDown" ? 48
+          : event.key === "ArrowUp" ? -48
+          : event.key === "PageDown" ? 280
+          : event.key === "PageUp" ? -280
+          : event.key === " " ? 280
+          : 0;
+        if (!delta) return;
+        var tag = event.target && event.target.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        if (event.key === " " && event.target && event.target.closest && event.target.closest("button")) return;
+        var open = document.querySelectorAll("dialog[open] .luxe-sheet-body");
+        var scroller = open[open.length - 1];
+        if (!scroller) return;
+        event.preventDefault();
+        scroller.scrollTop += delta;
+      });
+
       function makeSheet(title) {
         var dialog = document.createElement("dialog");
         dialog.className = "luxe-sheet";
@@ -2908,12 +2980,14 @@
         dialog.addEventListener("click", function (event) {
           if (event.target === dialog) closeSheet();
         });
+        dialog.addEventListener("close", unlockPageScroll);
         return {
           dialog: dialog,
           body: body,
           open: function () {
             if (typeof dialog.showModal === "function") dialog.showModal();
             else dialog.setAttribute("open", "");
+            lockPageScroll();
           }
         };
       }
