@@ -20,7 +20,7 @@ object ShiftIronSyncBroadcaster {
 
     private const val TAG = "ShiftFuel"
     private const val ACTION = "com.vesperasoftworks.ACTION_SHIFT_FUEL_UPDATE"
-    private const val TARGET_PACKAGE = "com.vesperasoftworks.shiftiron"
+    private const val TARGET_PACKAGE = "com.shiftiron.app"
     private const val CALORIE_CEILING = 2000
     private const val FAT_HARD_CAP_G = 85f
     private const val FOOD_COALESCE_MS = 200L
