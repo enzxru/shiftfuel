@@ -871,6 +871,46 @@
       gap: 12px;
     }
 
+    .shift-picker {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .today-card > .shift-picker {
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .shift-option {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border-radius: 12px;
+      min-height: 44px;
+      padding: 6px 4px;
+      font: inherit;
+      font-size: 0.68rem;
+      font-weight: 700;
+      line-height: 1.15;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .shift-option.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .shift-option:active { opacity: 0.85; }
+
+    #todayCard {
+      display: grid;
+      gap: 16px;
+    }
+
     .day-switch {
       margin: 0 0 18px;
     }
@@ -2044,8 +2084,16 @@
             </button>
           </span>
         </div>
-        <div class="today-card" id="todayCard" aria-live="polite">
-          <p class="hint">Meal logging needs the latest ShiftFuel app. This guide still works.</p>
+        <div class="today-card" id="todayShell">
+          <div class="shift-picker" role="radiogroup" aria-label="Shift">
+            <button type="button" class="shift-option" data-shift="DAY_OFF" role="radio" aria-checked="false" aria-label="Day Off">Day Off</button>
+            <button type="button" class="shift-option" data-shift="CONTROL_CENTER" role="radio" aria-checked="false" aria-label="Control Center">Control Center</button>
+            <button type="button" class="shift-option" data-shift="INTERIOR_TOUR" role="radio" aria-checked="false" aria-label="5k Tour">5k Tour</button>
+            <button type="button" class="shift-option" data-shift="VEHICLE_PATROL" role="radio" aria-checked="false" aria-label="10k Patrol">10k Patrol</button>
+          </div>
+          <div id="todayCard" aria-live="polite">
+            <p class="hint">Meal logging needs the latest ShiftFuel app. This guide still works.</p>
+          </div>
         </div>
       </section>
     </div>
@@ -2077,10 +2125,18 @@
           <h2 id="health-heading">Health</h2>
           <span>Samsung Health</span>
         </div>
-        <div class="today-card" id="activityBox">
-          <p class="activity-steps">Samsung Health</p>
-          <p class="hint">Steps and the rest of Health Connect show here in the ShiftFuel app. The meal guide still works.</p>
-          <button type="button" class="log-btn" id="activityConnect">Connect</button>
+        <div class="today-card" id="activityCard">
+          <div class="shift-picker" role="radiogroup" aria-label="Shift">
+            <button type="button" class="shift-option" data-shift="DAY_OFF" role="radio" aria-checked="false" aria-label="Day Off">Day Off</button>
+            <button type="button" class="shift-option" data-shift="CONTROL_CENTER" role="radio" aria-checked="false" aria-label="Control Center">Control Center</button>
+            <button type="button" class="shift-option" data-shift="INTERIOR_TOUR" role="radio" aria-checked="false" aria-label="5k Tour">5k Tour</button>
+            <button type="button" class="shift-option" data-shift="VEHICLE_PATROL" role="radio" aria-checked="false" aria-label="10k Patrol">10k Patrol</button>
+          </div>
+          <div id="activityBox">
+            <p class="activity-steps">Samsung Health</p>
+            <p class="hint">Steps and the rest of Health Connect show here in the ShiftFuel app. The meal guide still works.</p>
+            <button type="button" class="log-btn" id="activityConnect">Connect</button>
+          </div>
         </div>
       </section>
     </div>
@@ -2160,6 +2216,19 @@
       var STEP_REFERENCE = 10000;
 
       var activeMode = "control";
+      var SHIFT_BY_TYPE = {
+        DAY_OFF: "dayoff",
+        CONTROL_CENTER: "control",
+        INTERIOR_TOUR: "tour",
+        VEHICLE_PATROL: "patrol"
+      };
+      var SHIFT_BY_MODE = {
+        dayoff: "DAY_OFF",
+        control: "CONTROL_CENTER",
+        tour: "INTERIOR_TOUR",
+        patrol: "VEHICLE_PATROL"
+      };
+      var SHIFT_STORAGE_KEY = "shiftfuel-shift-type";
       var activeFilter = "all";
       var activePlace = "all";
 
@@ -2868,7 +2937,15 @@
 
       modeButtons.forEach(function (btn) {
         btn.addEventListener("click", function () {
-          setMode(btn.getAttribute("data-mode"));
+          var type = SHIFT_BY_MODE[btn.getAttribute("data-mode")];
+          if (!type) return;
+          chooseShift(type, true);
+        });
+      });
+
+      document.querySelectorAll(".shift-option").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          chooseShift(btn.getAttribute("data-shift"), true);
         });
       });
 
@@ -2963,8 +3040,101 @@
         selectedDate = clampLogDate(key);
         paintDayPicker();
         refreshLogLabels();
+        chooseShift(resolvedShift(selectedLogDate()), false);
         renderToday();
         renderActivity();
+      }
+
+      /**
+       * Weekday default. Mon/Tue 5k tour, Fri/Sat control center,
+       * Sun 10k patrol, Wed/Thu day off. A saved tap replaces this for that date only.
+       */
+      function weekdayShift(key) {
+        var parts = String(key || "").split("-");
+        var date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        if (isNaN(date.getTime())) return "DAY_OFF";
+        var day = date.getDay();
+        if (day === 1 || day === 2) return "INTERIOR_TOUR";
+        if (day === 5 || day === 6) return "CONTROL_CENTER";
+        if (day === 0) return "VEHICLE_PATROL";
+        return "DAY_OFF";
+      }
+
+      function readShiftOverrides() {
+        try {
+          var raw = localStorage.getItem(SHIFT_STORAGE_KEY);
+          var parsed = raw ? JSON.parse(raw) : {};
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+          return parsed;
+        } catch (err) {
+          return {};
+        }
+      }
+
+      function resolvedShift(date) {
+        var stored = readShiftOverrides()[date];
+        if (window.ShiftFuel && typeof window.ShiftFuel.getShiftType === "function") {
+          try {
+            var raw = window.ShiftFuel.getShiftType(date);
+            var parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
+            if (parsed && SHIFT_BY_TYPE[parsed.shift_type]) {
+              if (parsed.override === true || !SHIFT_BY_TYPE[stored]) {
+                if (parsed.override === true && stored !== parsed.shift_type) {
+                  try {
+                    var saved = readShiftOverrides();
+                    saved[date] = parsed.shift_type;
+                    localStorage.setItem(SHIFT_STORAGE_KEY, JSON.stringify(saved));
+                  } catch (err) {
+                    /* The app copy is already the one that gets broadcast. */
+                  }
+                }
+                return parsed.shift_type;
+              }
+              saveShift(date, stored);
+              return stored;
+            }
+          } catch (err) {
+            /* Use the choice saved in the page, then the weekday default. */
+          }
+        }
+        if (SHIFT_BY_TYPE[stored]) return stored;
+        return weekdayShift(date);
+      }
+
+      function paintShiftPicker(type) {
+        document.querySelectorAll(".shift-option").forEach(function (btn) {
+          var on = btn.getAttribute("data-shift") === type;
+          btn.classList.toggle("active", on);
+          btn.setAttribute("aria-checked", on ? "true" : "false");
+        });
+      }
+
+      function saveShift(date, type) {
+        if (!SHIFT_BY_TYPE[type]) return;
+        try {
+          var saved = readShiftOverrides();
+          saved[date] = type;
+          localStorage.setItem(SHIFT_STORAGE_KEY, JSON.stringify(saved));
+        } catch (err) {
+          /* The choice still shows, and the app keeps its own copy. */
+        }
+        if (window.ShiftFuel && typeof window.ShiftFuel.setShiftType === "function") {
+          try {
+            window.ShiftFuel.setShiftType(date, type);
+          } catch (err) {
+            /* The next meal or step sync sends the stored shift. */
+          }
+        }
+      }
+
+      function chooseShift(type, persist) {
+        if (!SHIFT_BY_TYPE[type]) return;
+        setMode(SHIFT_BY_TYPE[type]);
+        paintShiftPicker(type);
+        if (!persist) return;
+        saveShift(selectedLogDate(), type);
+        var health = document.getElementById("viewHealth");
+        if (health && health.classList.contains("active")) renderActivity();
       }
 
       function paintDayPicker() {
@@ -4790,7 +4960,7 @@
         defaultSnack.closest(".combo").classList.add("selected");
       }
       applyPlace("all");
-      setMode("control");
+      chooseShift(resolvedShift(selectedLogDate()), false);
       var activityConnect = document.getElementById("activityConnect");
       if (activityConnect) {
         activityConnect.addEventListener("click", function () {

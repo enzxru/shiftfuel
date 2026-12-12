@@ -120,6 +120,33 @@ final class ShiftFuelBridge {
         }
     }
 
+    /** Shift for one local date: a saved tap, or the weekday default. */
+    @JavascriptInterface
+    public String getShiftType(String date) {
+        return guard(() -> ShiftIronSyncBroadcaster.describeShift(appContext, shiftDay(date)));
+    }
+
+    /** Saves a manual shift for that date and, when it is today, sends it to ShiftIron. */
+    @JavascriptInterface
+    public void setShiftType(String date, String shiftType) {
+        try {
+            String day = shiftDay(date);
+            ShiftIronSyncBroadcaster.rememberShift(appContext, day, shiftType);
+            if (MealLogDb.today().equals(day)) {
+                ShiftIronSyncBroadcaster.resendToday(appContext, day, db.getLog(day));
+            }
+        } catch (RuntimeException ex) {
+            Log.w(TAG, "ShiftIron shift type skipped", ex);
+        }
+    }
+
+    private static String shiftDay(String date) {
+        if (date == null || date.trim().isEmpty()) {
+            return MealLogDb.today();
+        }
+        return date.trim();
+    }
+
     private void publishFood(String result) {
         try {
             String today = MealLogDb.today();
