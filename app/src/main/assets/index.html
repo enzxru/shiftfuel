@@ -173,10 +173,10 @@
       font-size: 0.88rem;
     }
 
-    section { margin: 0 0 40px; }
+    section { margin: 0 0 16px; }
 
     /* Cards that are not sections were sitting flush against the next block. */
-    #viewGuide > * + * { margin-top: 24px; }
+    #viewGuide > * + * { margin-top: 12px; }
 
     .section-title {
       display: flex;
@@ -184,7 +184,7 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 4px 12px;
-      margin: 0 0 16px;
+      margin: 0 0 10px;
     }
 
     .section-title h2 {
@@ -239,12 +239,12 @@
       color: #fff;
     }
 
-    .modes { display: grid; gap: 16px; }
+    .modes { display: grid; gap: 10px; }
 
     .mode {
       appearance: none;
-      border: 0;
-      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg);
       color: var(--text);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
@@ -261,7 +261,8 @@
     .mode:hover { background: var(--bg-card-hover); }
     .mode.active {
       background: var(--accent-soft);
-      box-shadow: inset 0 0 0 1.5px var(--accent);
+      border-color: var(--accent);
+      box-shadow: none;
       padding-right: 4.75rem;
     }
 
@@ -286,8 +287,8 @@
 
     .rules {
       display: grid;
-      gap: 16px;
-      padding: 16px 18px;
+      gap: 10px;
+      padding: 14px 16px;
       border-radius: var(--radius);
       border: 0;
       background: var(--bg-elevated);
@@ -357,14 +358,14 @@
     .meal-sort {
       appearance: none;
       white-space: nowrap;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text-muted);
+      border: 1.5px solid var(--border-strong);
+      background: var(--chip-bg);
+      color: var(--text);
       border-radius: 999px;
       min-height: 44px;
       padding: 10px 14px;
       font-size: 0.875rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
 
@@ -397,14 +398,15 @@
     .serve,
     .serve-custom {
       appearance: none;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--text-muted);
+      border: 1.5px solid var(--border-strong);
+      background: var(--chip-bg);
+      color: var(--text);
       border-radius: 999px;
-      min-height: 32px;
-      padding: 4px 8px;
-      font-size: 0.75rem;
+      min-height: 40px;
+      padding: 8px 12px;
+      font-size: 0.8125rem;
       font-weight: 700;
+      cursor: pointer;
     }
 
     .serve.active {
@@ -419,7 +421,7 @@
       color: var(--text);
     }
 
-    .meal-block { display: grid; gap: 16px; margin-bottom: 28px; }
+    .meal-block { display: grid; gap: 12px; margin-bottom: 16px; }
     .meal-block.hidden { display: none; }
 
     .meal-block h3 {
@@ -439,8 +441,8 @@
     }
 
     .combo {
-      border: 0;
-      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
       padding: 14px 16px;
@@ -456,7 +458,8 @@
     .combo:hover { background: var(--bg-card-hover); }
     .combo.selected {
       background: var(--accent-soft);
-      box-shadow: inset 0 0 0 1.5px var(--accent);
+      border-color: var(--accent);
+      box-shadow: none;
     }
 
     .combo.fit-ok { border-color: rgba(34, 197, 94, 0.55); }
@@ -506,15 +509,16 @@
     .luxe-toggle {
       appearance: none;
       justify-self: start;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--text-muted);
+      border: 0;
+      background: var(--accent);
+      color: #fff;
       border-radius: 999px;
-      min-height: 32px;
-      padding: 4px 12px;
+      min-height: 44px;
+      padding: 10px 16px;
       font: inherit;
-      font-size: 0.75rem;
+      font-size: 0.875rem;
       font-weight: 700;
+      cursor: pointer;
     }
 
     .luxe-sheet {
@@ -583,21 +587,44 @@
       margin-bottom: 0;
     }
 
-    .luxe-sheet-body .meal-block { margin-bottom: 8px; }
+    .luxe-sheet-body .meal-block { margin-bottom: 12px; }
 
     .shift-open {
       appearance: none;
       width: 100%;
       text-align: left;
-      border: 0;
-      background: var(--bg-card);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: "kicker open" "value open";
+      align-items: center;
+      column-gap: 12px;
+      border: 1.5px solid var(--accent);
+      background: var(--accent-soft);
       color: var(--text);
       border-radius: var(--radius);
-      box-shadow: var(--shadow);
-      padding: 14px 16px;
+      box-shadow: none;
+      padding: 12px 14px;
       min-height: 64px;
       cursor: pointer;
     }
+
+    .shift-open::after {
+      content: "Open";
+      grid-area: open;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 36px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.8125rem;
+      font-weight: 700;
+    }
+
+    .shift-open .kicker { grid-area: kicker; }
+    .shift-open .value { grid-area: value; }
 
     .shift-open .kicker,
     .pick h3 {
@@ -618,16 +645,22 @@
       line-height: 1.3;
     }
 
+    .picks {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
     .pick {
       background: var(--bg-card);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
-      padding: 14px 16px;
-      margin-bottom: 12px;
+      padding: 12px 14px;
+      margin: 0;
     }
 
     .pick .name {
-      margin: 8px 0 4px;
+      margin: 6px 0 2px;
       font-weight: 700;
       font-size: 1rem;
       line-height: 1.3;
@@ -660,22 +693,27 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 12px;
+      margin-top: 10px;
     }
 
     .sheet-btn {
       appearance: none;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--text);
+      border: 0;
+      background: var(--accent);
+      color: #fff;
       border-radius: 999px;
-      min-height: 40px;
-      padding: 8px 14px;
+      min-height: 44px;
+      padding: 10px 16px;
       font: inherit;
-      font-size: 0.8125rem;
+      font-size: 0.875rem;
       font-weight: 700;
       cursor: pointer;
     }
+
+    .sheet-btn:active,
+    .luxe-toggle:active,
+    .shift-open:active,
+    .log-btn:active { opacity: 0.86; }
 
     .luxe-sheet-line {
       margin: 8px 0 0;
@@ -848,7 +886,7 @@
     .dock {
       position: static;
       max-width: 100%;
-      margin: 0 0 18px;
+      margin: 0 0 8px;
       padding: 0;
       background: none;
     }
@@ -942,8 +980,10 @@
       font-size: 0.8rem;
     }
 
+    .hint + .hint { margin-top: 6px; }
+
     .notes-box {
-      margin-top: 16px;
+      margin-top: 10px;
       padding: 12px 14px;
       border-radius: var(--radius);
       border: 0;
@@ -956,7 +996,7 @@
 
     .today-card {
       display: grid;
-      gap: 16px;
+      gap: 12px;
       padding: 16px 18px;
       border-radius: var(--radius);
       border: 0;
@@ -998,7 +1038,7 @@
 
     .day-btn {
       appearance: none;
-      border: 0;
+      border: 1.5px solid var(--border-strong);
       background: var(--chip-bg);
       color: var(--text);
       border-radius: 999px;
@@ -1206,7 +1246,7 @@
       background: var(--accent);
       color: #fff;
       border-radius: 999px;
-      min-height: 40px;
+      min-height: 44px;
       padding: 8px 16px;
       font: inherit;
       font-size: 0.82rem;
@@ -1220,7 +1260,8 @@
 
     .remove-btn {
       background: var(--chip-bg);
-      color: var(--text-muted);
+      color: var(--text);
+      border: 1.5px solid var(--border-strong);
     }
 
     .log-btn:active,
@@ -1406,7 +1447,7 @@
       .shift-window .meta { font-size: 0.95rem; }
       .section-title h2,
       .meal-block h3 { font-size: 1.05rem; }
-      .mode { padding-top: 16px; padding-bottom: 16px; }
+      .mode { padding-top: 12px; padding-bottom: 12px; }
       .combo { padding: 14px 14px 14px 12px; }
       .dock .total { font-size: 1.5rem; }
       .hint { font-size: 0.875rem; overflow-wrap: break-word; }
