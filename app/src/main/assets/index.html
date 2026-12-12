@@ -1748,40 +1748,636 @@
       </div>
       <div class="filters" role="tablist" aria-label="Restaurant">
         <button type="button" class="filter active" data-filter="all" data-zones="[]" aria-pressed="true">All</button>
-        <button type="button" class="filter" data-filter="wawa" data-zones='["home","work"]' aria-pressed="false">Wawa</button>
-        <button type="button" class="filter" data-filter="tacobell" data-zones='["work"]' aria-pressed="false">Taco Bell</button>
-        <button type="button" class="filter" data-filter="cfa" data-zones='["home","work"]' aria-pressed="false">Chick-fil-A</button>
-        <button type="button" class="filter" data-filter="wendys" data-zones='["work"]' aria-pressed="false">Wendy's</button>
-        <button type="button" class="filter" data-filter="mcdonalds" data-zones='["work"]' aria-pressed="false">McDonald's</button>
-        <button type="button" class="filter" data-filter="bk" data-zones='["work"]' aria-pressed="false">Burger King</button>
-        <button type="button" class="filter" data-filter="popeyes" data-zones='["work"]' aria-pressed="false">Popeyes</button>
-        <button type="button" class="filter" data-filter="fiveguys" data-zones='["work"]' aria-pressed="false">Five Guys</button>
-        <button type="button" class="filter" data-filter="subway" data-zones='["work"]' aria-pressed="false">Subway</button>
-        <button type="button" class="filter" data-filter="shakeshack" data-zones='["work"]' aria-pressed="false">Shake Shack</button>
-        <button type="button" class="filter" data-filter="habit" data-zones='["work"]' aria-pressed="false">Habit Burger</button>
-        <button type="button" class="filter" data-filter="pizzahut" data-zones='["home","work"]' aria-pressed="false">Pizza Hut</button>
-        <button type="button" class="filter" data-filter="dominos" data-zones='["home","work"]' aria-pressed="false">Domino's</button>
-        <button type="button" class="filter" data-filter="papajohns" data-zones='["home","work"]' aria-pressed="false">Papa John's</button>
-        <button type="button" class="filter" data-filter="littlecaesars" data-zones='["work"]' aria-pressed="false">Little Caesars</button>
-        <button type="button" class="filter" data-filter="peppers" data-zones='["work"]' aria-pressed="false">Peppers by Amedeo's</button>
-        <button type="button" class="filter" data-filter="salvatores" data-zones='["work"]' aria-pressed="false">Salvatore's</button>
-        <button type="button" class="filter" data-filter="fridas" data-zones='["work"]' aria-pressed="false">Frida's</button>
-        <button type="button" class="filter" data-filter="crown" data-zones='["work"]' aria-pressed="false">Crown Hot Chicken</button>
-        <button type="button" class="filter" data-filter="littlesicily" data-zones='["work"]' aria-pressed="false">Little Sicily</button>
-        <button type="button" class="filter" data-filter="wingstop" data-zones="[]" aria-pressed="false">Wingstop</button>
-        <button type="button" class="filter" data-filter="ellimon" data-zones='["home"]' aria-pressed="false">El Limon</button>
-        <button type="button" class="filter" data-filter="eaststar" data-zones='["home"]' aria-pressed="false">East Star</button>
-        <button type="button" class="filter" data-filter="asads" data-zones='["home"]' aria-pressed="false">Asad's Hot Chicken</button>
-        <button type="button" class="filter" data-filter="tacomar" data-zones='["home"]' aria-pressed="false">Taco Mar</button>
-        <button type="button" class="filter" data-filter="buenavista" data-zones='["home"]' aria-pressed="false">Buena Vista</button>
-        <button type="button" class="filter" data-filter="elcharro" data-zones='["home"]' aria-pressed="false">El Charro Negro</button>
-        <button type="button" class="filter" data-filter="bomba" data-zones='["home"]' aria-pressed="false">Bomba</button>
         <button type="button" class="filter" data-filter="anthonys" data-zones='["home"]' aria-pressed="false">Anthony's Pizza</button>
-        <button type="button" class="filter" data-filter="jockey" data-zones='["home"]' aria-pressed="false">The Jockey Tavern</button>
+        <button type="button" class="filter" data-filter="asads" data-zones='["home"]' aria-pressed="false">Asad's Hot Chicken</button>
+        <button type="button" class="filter" data-filter="bomba" data-zones='["home"]' aria-pressed="false">Bomba</button>
         <button type="button" class="filter" data-filter="brickbrew" data-zones='["home"]' aria-pressed="false">Brick &amp; Brew</button>
-        <button type="button" class="filter" data-filter="joeychops" data-zones='["home"]' aria-pressed="false">Joey Chops</button>
-        <button type="button" class="filter" data-filter="lostcow" data-zones='["home"]' aria-pressed="false">The Lost Cow</button>
+        <button type="button" class="filter" data-filter="buenavista" data-zones='["home"]' aria-pressed="false">Buena Vista</button>
+        <button type="button" class="filter" data-filter="bk" data-zones='["work"]' aria-pressed="false">Burger King</button>
+        <button type="button" class="filter" data-filter="cfa" data-zones='["home","work"]' aria-pressed="false">Chick-fil-A</button>
+        <button type="button" class="filter" data-filter="crown" data-zones='["work"]' aria-pressed="false">Crown Hot Chicken</button>
+        <button type="button" class="filter" data-filter="dominos" data-zones='["home","work"]' aria-pressed="false">Domino's</button>
+        <button type="button" class="filter" data-filter="eaststar" data-zones='["home"]' aria-pressed="false">East Star</button>
+        <button type="button" class="filter" data-filter="elcharro" data-zones='["home"]' aria-pressed="false">El Charro Negro</button>
+        <button type="button" class="filter" data-filter="ellimon" data-zones='["home"]' aria-pressed="false">El Limon</button>
+        <button type="button" class="filter" data-filter="fiveguys" data-zones='["work"]' aria-pressed="false">Five Guys</button>
+        <button type="button" class="filter" data-filter="fridas" data-zones='["work"]' aria-pressed="false">Frida's</button>
+        <button type="button" class="filter" data-filter="habit" data-zones='["work"]' aria-pressed="false">Habit Burger</button>
         <button type="button" class="filter" data-filter="jimmysbbq" data-zones='["home"]' aria-pressed="false">Jimmy's BBQ</button>
+        <button type="button" class="filter" data-filter="joeychops" data-zones='["home"]' aria-pressed="false">Joey Chops</button>
+        <button type="button" class="filter" data-filter="littlecaesars" data-zones='["work"]' aria-pressed="false">Little Caesars</button>
+        <button type="button" class="filter" data-filter="littlesicily" data-zones='["work"]' aria-pressed="false">Little Sicily</button>
+        <button type="button" class="filter" data-filter="mcdonalds" data-zones='["work"]' aria-pressed="false">McDonald's</button>
+        <button type="button" class="filter" data-filter="papajohns" data-zones='["home","work"]' aria-pressed="false">Papa John's</button>
+        <button type="button" class="filter" data-filter="peppers" data-zones='["work"]' aria-pressed="false">Peppers by Amedeo's</button>
+        <button type="button" class="filter" data-filter="pizzahut" data-zones='["home","work"]' aria-pressed="false">Pizza Hut</button>
+        <button type="button" class="filter" data-filter="popeyes" data-zones='["work"]' aria-pressed="false">Popeyes</button>
+        <button type="button" class="filter" data-filter="salvatores" data-zones='["work"]' aria-pressed="false">Salvatore's</button>
+        <button type="button" class="filter" data-filter="shakeshack" data-zones='["work"]' aria-pressed="false">Shake Shack</button>
+        <button type="button" class="filter" data-filter="subway" data-zones='["work"]' aria-pressed="false">Subway</button>
+        <button type="button" class="filter" data-filter="tacobell" data-zones='["work"]' aria-pressed="false">Taco Bell</button>
+        <button type="button" class="filter" data-filter="tacomar" data-zones='["home"]' aria-pressed="false">Taco Mar</button>
+        <button type="button" class="filter" data-filter="jockey" data-zones='["home"]' aria-pressed="false">The Jockey Tavern</button>
+        <button type="button" class="filter" data-filter="lostcow" data-zones='["home"]' aria-pressed="false">The Lost Cow</button>
+        <button type="button" class="filter" data-filter="wawa" data-zones='["home","work"]' aria-pressed="false">Wawa</button>
+        <button type="button" class="filter" data-filter="wendys" data-zones='["work"]' aria-pressed="false">Wendy's</button>
+        <button type="button" class="filter" data-filter="wingstop" data-zones='["work"]' aria-pressed="false">Wingstop</button>
+      </div>
+
+      <div class="meal-block" data-restaurant="anthonys" data-slot="break" data-zones='["home"]'>
+        <h3><span class="dot"></span> 6:30 PM · Anthony's Pizza</h3>
+        <label class="combo" data-slot="break" data-kcal="570" data-p="24" data-c="68" data-f="22">
+          <input type="radio" name="break" value="ap-cheese" />
+          <div class="body">
+            <p class="name">2 Slices Plain Cheese Pizza</p>
+            <p class="desc">Plain cheese. Diet Coke.</p>
+            <p class="line">570 kcal | 24g protein | 68g carbs | 22g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="740" data-p="36" data-c="64" data-f="36">
+          <input type="radio" name="break" value="ap-tenders" />
+          <div class="body">
+            <p class="name">Plain Chicken Tenders + Side Fries</p>
+            <p class="desc">No dipping sauce. Diet Coke.</p>
+            <p class="line">740 kcal | 36g protein | 64g carbs | 36g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="asads" data-slot="break" data-zones='["home"]'>
+        <h3><span class="dot"></span> 6:30 PM · Asad's Hot Chicken</h3>
+        <label class="combo" data-slot="break" data-kcal="560" data-p="44" data-c="22" data-f="28">
+          <input type="radio" name="break" value="asads-tenders" />
+          <div class="body">
+            <p class="name">3 Tenders, Plain or Hot</p>
+            <p class="desc">Estimate. Dry spice only. No fries, pickles, or sauce. Diet Coke.</p>
+            <p class="line">560 kcal | 44g protein | 22g carbs | 28g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="490" data-p="30" data-c="34" data-f="22">
+          <input type="radio" name="break" value="asads-slider" />
+          <div class="body">
+            <p class="name">Hot Chicken Slider</p>
+            <p class="desc">Estimate. Tender, bun, and cheese. No slaw, pickles, or sauce. Diet Coke.</p>
+            <p class="line">490 kcal | 30g protein | 34g carbs | 22g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="bomba" data-slot="break" data-zones='["home"]'>
+        <h3><span class="dot"></span> 6:30 PM · Bomba</h3>
+        <label class="combo" data-slot="break" data-kcal="580" data-p="38" data-c="46" data-f="25">
+          <input type="radio" name="break" value="bomba-tacos" />
+          <div class="body">
+            <p class="name">3 Plain Meat and Cheese Tacos</p>
+            <p class="desc">Meat and cheese only. No veggies, corn, beans, or sauce. Zero-sugar drink.</p>
+            <p class="line">580 kcal | 38g protein | 46g carbs | 25g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="brickbrew" data-slot="break" data-zones='["home"]'>
+        <h3><span class="dot"></span> 6:30 PM · Brick &amp; Brew</h3>
+        <label class="combo" data-slot="break" data-kcal="910" data-p="44" data-c="78" data-f="46">
+          <input type="radio" name="break" value="bb-burger" />
+          <div class="body">
+            <p class="name">Plain Cheeseburger + Fries</p>
+            <p class="desc">Meat, cheese, bun only. No veggies or sauce. Diet Coke.</p>
+            <p class="line">910 kcal | 44g protein | 78g carbs | 46g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="buenavista" data-slot="break" data-zones='["home"]'>
+        <h3><span class="dot"></span> 6:30 PM · Buena Vista</h3>
+        <label class="combo" data-slot="break" data-kcal="540" data-p="34" data-c="42" data-f="25">
+          <input type="radio" name="break" value="bv-quesadilla" />
+          <div class="body">
+            <p class="name">Grilled Chicken Quesadilla</p>
+            <p class="desc">Chicken and cheese only. No sour cream or veggies. Zero-sugar drink.</p>
+            <p class="line">540 kcal | 34g protein | 42g carbs | 25g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="560" data-p="38" data-c="45" data-f="23">
+          <input type="radio" name="break" value="bv-tacos" />
+          <div class="body">
+            <p class="name">3 Plain Grilled Chicken or Beef Tacos</p>
+            <p class="desc">Meat and cheese only. No veggies or beans. Zero-sugar drink.</p>
+            <p class="line">560 kcal | 38g protein | 45g carbs | 23g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="bk" data-slot="break" data-zones='["work"]'>
+        <h3><span class="dot"></span> 6:30 PM · Burger King</h3>
+        <label class="combo" data-slot="break" data-kcal="510" data-p="16" data-c="53" data-f="26">
+          <input type="radio" name="break" value="bk-chicken-fries" />
+          <div class="body">
+            <p class="name">9-pc Chicken Fries + Small Fries</p>
+            <p class="desc">No dips. Diet Coke.</p>
+            <p class="line">510 kcal | 16g protein | 53g carbs | 26g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="470" data-p="18" data-c="62" data-f="17">
+          <input type="radio" name="break" value="bk-whopper-jr" />
+          <div class="body">
+            <p class="name">Whopper Jr. + Small Fries</p>
+            <p class="desc">No mayo, lettuce, tomato, or pickles. Diet Coke.</p>
+            <p class="line">470 kcal | 18g protein | 62g carbs | 17g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="640" data-p="26" data-c="63" data-f="31">
+          <input type="radio" name="break" value="bk-double" />
+          <div class="body">
+            <p class="name">Double Cheeseburger + Small Fries</p>
+            <p class="desc">No pickles. Diet Coke.</p>
+            <p class="line">640 kcal | 26g protein | 63g carbs | 31g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="cfa" data-slot="break" data-zones='["home","work"]'>
+        <h3><span class="dot"></span> 6:30 PM · Chick-fil-A</h3>
+        <label class="combo" data-slot="break" data-kcal="960" data-p="43" data-c="89" data-f="47">
+          <input type="radio" name="break" value="cfa-strips-meal" />
+          <div class="body">
+            <p class="name">4-ct Chick-n-Strips Meal + Spicy Sauce</p>
+            <p class="desc">4-ct strips meal + 1 spicy sauce. Large caffeine-free Diet Coke.</p>
+            <p class="line">960 kcal | 43g protein | 89g carbs | 47g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="470" data-p="50" data-c="30" data-f="17">
+          <input type="radio" name="break" value="cfa-grilled-mac" />
+          <div class="body">
+            <p class="name">12-ct Grilled Nuggets + Small Mac</p>
+            <p class="desc">Large caffeine-free Diet Coke.</p>
+            <p class="line">470 kcal | 50g protein | 30g carbs | 17g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="810" data-p="33" data-c="90" data-f="30">
+          <input type="radio" name="break" value="cfa-grilled-fries" />
+          <div class="body">
+            <p class="name">Grilled Sandwich + Medium Waffle Fries</p>
+            <p class="desc">No lettuce or tomato. Large caffeine-free Diet Coke.</p>
+            <p class="line">810 kcal | 33g protein | 90g carbs | 30g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="1290" data-p="108" data-c="71" data-f="63">
+          <input type="radio" name="break" value="cfa-strips-mac" />
+          <div class="body">
+            <p class="name">10-ct Chick-n-Strips + Small Mac &amp; Cheese</p>
+            <p class="desc">No dipping sauces and no veggies. Large caffeine-free Diet Coke.</p>
+            <p class="line">1,290 kcal | 108g protein | 71g carbs | 63g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="crown" data-slot="break" data-zones='["work"]'>
+        <h3><span class="dot"></span> 6:30 PM · Crown Hot Chicken</h3>
+        <label class="combo" data-slot="break" data-kcal="560" data-p="22" data-c="66" data-f="20">
+          <input type="radio" name="break" value="crown-cheese-2" />
+          <div class="body">
+            <p class="name">2 Slices Cheese Pizza</p>
+            <p class="desc">Estimate. Plain cheese. No veggies. Diet Coke.</p>
+            <p class="line">560 kcal | 22g protein | 66g carbs | 20g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="680" data-p="46" data-c="34" data-f="36">
+          <input type="radio" name="break" value="crown-tenders" />
+          <div class="body">
+            <p class="name">5 Hand-Breaded Tenders</p>
+            <p class="desc">Estimate. Plain or hot. No dip. Diet Coke.</p>
+            <p class="line">680 kcal | 46g protein | 34g carbs | 36g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="720" data-p="48" data-c="12" data-f="46">
+          <input type="radio" name="break" value="crown-wings-6" />
+          <div class="body">
+            <p class="name">6 Wings, Hot or Hot Honey</p>
+            <p class="desc">Estimate. No fries. No ranch or blue cheese. Diet Coke.</p>
+            <p class="line">720 kcal | 48g protein | 12g carbs | 46g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="dominos" data-slot="break" data-zones='["home","work"]'>
+        <h3><span class="dot"></span> 6:30 PM · Domino's</h3>
+        <label class="combo" data-slot="break" data-kcal="570" data-p="22" data-c="68" data-f="21">
+          <input type="radio" name="break" value="dom-cheese-2" />
+          <div class="body">
+            <p class="name">2 Slices Large Hand-Tossed Cheese</p>
+            <p class="desc">Plain cheese. No veggies. Diet Coke.</p>
+            <p class="line">570 kcal | 22g protein | 68g carbs | 21g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="855" data-p="33" data-c="102" data-f="31.5">
+          <input type="radio" name="break" value="dom-cheese-3" />
+          <div class="body">
+            <p class="name">3 Slices Large Hand-Tossed Cheese</p>
+            <p class="desc">Plain cheese. No veggies. Diet Coke.</p>
+            <p class="line">855 kcal | 33g protein | 102g carbs | 31.5g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="eaststar" data-slot="break" data-zones='["home"]'>
+        <h3><span class="dot"></span> 6:30 PM · East Star</h3>
+        <label class="combo" data-slot="break" data-kcal="720" data-p="12" data-c="108" data-f="22">
+          <input type="radio" name="break" value="east-plain-rice" />
+          <div class="body">
+            <p class="name">Plain Fried Rice</p>
+            <p class="desc">Estimate. Rice only. No egg, meat, or vegetables. Diet Coke.</p>
+            <p class="line">720 kcal | 12g protein | 108g carbs | 22g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="760" data-p="30" data-c="92" data-f="24">
+          <input type="radio" name="break" value="east-chicken-rice" />
+          <div class="body">
+            <p class="name">Chicken Fried Rice</p>
+            <p class="desc">Estimate. White-meat chicken and rice. No peas, onion, or carrot. Diet Coke.</p>
+            <p class="line">760 kcal | 30g protein | 92g carbs | 24g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="800" data-p="34" data-c="96" data-f="26">
+          <input type="radio" name="break" value="east-chicken-mein" />
+          <div class="body">
+            <p class="name">Chicken Lo Mein</p>
+            <p class="desc">Estimate. White-meat chicken and noodles. No vegetables. Diet Coke.</p>
+            <p class="line">800 kcal | 34g protein | 96g carbs | 26g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="elcharro" data-slot="break" data-zones='["home"]'>
+        <h3><span class="dot"></span> 6:30 PM · El Charro Negro</h3>
+        <label class="combo" data-slot="break" data-kcal="530" data-p="32" data-c="42" data-f="24">
+          <input type="radio" name="break" value="ecn-quesadilla" />
+          <div class="body">
+            <p class="name">Plain Chicken Quesadilla</p>
+            <p class="desc">Chicken and cheese only. No sour cream or veggies. Zero-sugar drink.</p>
+            <p class="line">530 kcal | 32g protein | 42g carbs | 24g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="550" data-p="36" data-c="45" data-f="23">
+          <input type="radio" name="break" value="ecn-tacos" />
+          <div class="body">
+            <p class="name">3 Plain Meat and Cheese Tacos</p>
+            <p class="desc">No veggies, beans, or sauce. Zero-sugar drink.</p>
+            <p class="line">550 kcal | 36g protein | 45g carbs | 23g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="ellimon" data-slot="break" data-zones='["home"]'>
+        <h3><span class="dot"></span> 6:30 PM · El Limon</h3>
+        <label class="combo" data-slot="break" data-kcal="530" data-p="27" data-c="43" data-f="27">
+          <input type="radio" name="break" value="el-quesadilla" />
+          <div class="body">
+            <p class="name">Chicken Quesadilla</p>
+            <p class="desc">Chicken and cheese only. No sour cream, lettuce, or tomato. Zero-sugar drink.</p>
+            <p class="line">530 kcal | 27g protein | 43g carbs | 27g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="600" data-p="54" data-c="45" data-f="21">
+          <input type="radio" name="break" value="el-tacos" />
+          <div class="body">
+            <p class="name">3 Grilled Chicken Tacos</p>
+            <p class="desc">Chicken and cheese only. No veggies, beans, or sauce. Zero-sugar drink.</p>
+            <p class="line">600 kcal | 54g protein | 45g carbs | 21g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="fiveguys" data-slot="break" data-zones='["work"]'>
+        <h3><span class="dot"></span> 6:30 PM · Five Guys</h3>
+        <label class="combo" data-slot="break" data-kcal="1140" data-p="39" data-c="111" data-f="62">
+          <input type="radio" name="break" value="fg-little" />
+          <div class="body">
+            <p class="name">Little Bacon Cheeseburger + Little Fries</p>
+            <p class="desc">Plain. Diet Coke.</p>
+            <p class="line">1,140 kcal | 39g protein | 111g carbs | 62g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="920" data-p="51" data-c="40" data-f="62">
+          <input type="radio" name="break" value="fg-bacon" />
+          <div class="body">
+            <p class="name">Bacon Cheeseburger</p>
+            <p class="desc">Plain. No fries. Diet Coke.</p>
+            <p class="line">920 kcal | 51g protein | 40g carbs | 62g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="fridas" data-slot="break" data-zones='["work"]'>
+        <h3><span class="dot"></span> 6:30 PM · Frida's</h3>
+        <label class="combo" data-slot="break" data-kcal="620" data-p="46" data-c="44" data-f="24">
+          <input type="radio" name="break" value="frida-tacos" />
+          <div class="body">
+            <p class="name">3 Grilled Chicken or Steak Tacos</p>
+            <p class="desc">Estimate. Meat and cheese only. No onion, cilantro, beans, corn, or sauce. Zero-sugar drink.</p>
+            <p class="line">620 kcal | 46g protein | 44g carbs | 24g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="640" data-p="36" data-c="42" data-f="32">
+          <input type="radio" name="break" value="frida-quesadilla" />
+          <div class="body">
+            <p class="name">Chicken or Steak Quesadilla</p>
+            <p class="desc">Estimate. Meat and cheese only. No lettuce, tomato, or sour cream. Zero-sugar drink.</p>
+            <p class="line">640 kcal | 36g protein | 42g carbs | 32g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="habit" data-slot="break" data-zones='["work"]'>
+        <h3><span class="dot"></span> 6:30 PM · Habit Burger</h3>
+        <label class="combo" data-slot="break" data-kcal="810" data-p="29" data-c="88" data-f="38">
+          <input type="radio" name="break" value="hb-char-fries" />
+          <div class="body">
+            <p class="name">Charburger with Cheese + Small Fries</p>
+            <p class="desc">Plain: Beef, Cheese, Bun Only. No Veggies or Mayo. Diet Coke.</p>
+            <p class="line">810 kcal | 29g protein | 88g carbs | 38g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="630" data-p="44" data-c="42" data-f="35">
+          <input type="radio" name="break" value="hb-double" />
+          <div class="body">
+            <p class="name">Double Char with Cheese</p>
+            <p class="desc">Plain: Beef, Cheese, Bun Only. No Fries. Diet Coke.</p>
+            <p class="line">630 kcal | 44g protein | 42g carbs | 35g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="jimmysbbq" data-slot="break" data-zones='["home"]'>
+        <h3><span class="dot"></span> 6:30 PM · Jimmy's BBQ</h3>
+        <label class="combo" data-slot="break" data-kcal="640" data-p="56" data-c="12" data-f="40">
+          <input type="radio" name="break" value="jb-plate" />
+          <div class="body">
+            <p class="name">Plain Smoked Chicken or Brisket Plate</p>
+            <p class="desc">No sauce, no veggies, no corn. Zero-sugar drink.</p>
+            <p class="line">640 kcal | 56g protein | 12g carbs | 40g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="joeychops" data-slot="break" data-zones='["home"]'>
+        <h3><span class="dot"></span> 6:30 PM · Joey Chops</h3>
+        <label class="combo" data-slot="break" data-kcal="760" data-p="52" data-c="58" data-f="34">
+          <input type="radio" name="break" value="jc-plate" />
+          <div class="body">
+            <p class="name">Plain Grilled Chicken Breast or Steak + Fries</p>
+            <p class="desc">Plain fries or potatoes. No veggies or sauce. Diet Coke.</p>
+            <p class="line">760 kcal | 52g protein | 58g carbs | 34g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="littlecaesars" data-slot="break" data-zones='["work"]'>
+        <h3><span class="dot"></span> 6:30 PM · Little Caesars</h3>
+        <label class="combo" data-slot="break" data-kcal="488" data-p="24" data-c="62" data-f="16">
+          <input type="radio" name="break" value="lc-cheese-2" />
+          <div class="body">
+            <p class="name">2 Slices Large Classic Cheese</p>
+            <p class="desc">Plain cheese. No veggies. Diet Coke.</p>
+            <p class="line">488 kcal | 24g protein | 62g carbs | 16g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="731" data-p="36" data-c="93" data-f="24">
+          <input type="radio" name="break" value="lc-cheese-3" />
+          <div class="body">
+            <p class="name">3 Slices Large Classic Cheese</p>
+            <p class="desc">Plain cheese. No veggies. Diet Coke.</p>
+            <p class="line">731 kcal | 36g protein | 93g carbs | 24g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="575" data-p="27" data-c="63" data-f="24">
+          <input type="radio" name="break" value="lc-pepperoni-2" />
+          <div class="body">
+            <p class="name">2 Slices Large Classic Pepperoni</p>
+            <p class="desc">Pepperoni only. No veggies. Diet Coke.</p>
+            <p class="line">575 kcal | 27g protein | 63g carbs | 24g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="littlesicily" data-slot="break" data-zones='["work"]'>
+        <h3><span class="dot"></span> 6:30 PM · Little Sicily</h3>
+        <label class="combo" data-slot="break" data-kcal="540" data-p="22" data-c="64" data-f="18">
+          <input type="radio" name="break" value="sicily-cheese-2" />
+          <div class="body">
+            <p class="name">2 Cheese Pizza Slices</p>
+            <p class="desc">Estimate. Plain cheese. No veggies. Diet Coke.</p>
+            <p class="line">540 kcal | 22g protein | 64g carbs | 18g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="770" data-p="46" data-c="48" data-f="38">
+          <input type="radio" name="break" value="sicily-steak" />
+          <div class="body">
+            <p class="name">Cheese Steak</p>
+            <p class="desc">Estimate. Beef and cheese only. No lettuce, tomato, or onion. Diet Coke.</p>
+            <p class="line">770 kcal | 46g protein | 48g carbs | 38g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="710" data-p="50" data-c="8" data-f="44">
+          <input type="radio" name="break" value="sicily-wings-6" />
+          <div class="body">
+            <p class="name">6 Hot Wings</p>
+            <p class="desc">Estimate. Hot sauce only. No bleu cheese. Diet Coke.</p>
+            <p class="line">710 kcal | 50g protein | 8g carbs | 44g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="mcdonalds" data-slot="break" data-zones='["work"]'>
+        <h3><span class="dot"></span> 6:30 PM · McDonald's</h3>
+        <label class="combo" data-slot="break" data-kcal="640" data-p="25" data-c="54" data-f="36">
+          <input type="radio" name="break" value="mcd-nuggets" />
+          <div class="body">
+            <p class="name">10-pc Nuggets + Small Fries</p>
+            <p class="desc">No dips. Diet Coke.</p>
+            <p class="line">640 kcal | 25g protein | 54g carbs | 36g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="780" data-p="44" data-c="66" data-f="38">
+          <input type="radio" name="break" value="mcd-mcdoubles" />
+          <div class="body">
+            <p class="name">2 McDoubles</p>
+            <p class="desc">No pickles, no onions, no fries. Diet Coke.</p>
+            <p class="line">780 kcal | 44g protein | 66g carbs | 38g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="700" data-p="29" data-c="76" data-f="31">
+          <input type="radio" name="break" value="mcd-mccrispy" />
+          <div class="body">
+            <p class="name">McCrispy + Small Fries</p>
+            <p class="desc">No pickles. Diet Coke.</p>
+            <p class="line">700 kcal | 29g protein | 76g carbs | 31g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="papajohns" data-slot="break" data-zones='["home","work"]'>
+        <h3><span class="dot"></span> 6:30 PM · Papa John's</h3>
+        <label class="combo" data-slot="break" data-kcal="580" data-p="22" data-c="76" data-f="20">
+          <input type="radio" name="break" value="pj-cheese-2" />
+          <div class="body">
+            <p class="name">2 Slices Large Original Crust Cheese</p>
+            <p class="desc">Plain cheese. No veggies. Diet Coke.</p>
+            <p class="line">580 kcal | 22g protein | 76g carbs | 20g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="870" data-p="33" data-c="114" data-f="30">
+          <input type="radio" name="break" value="pj-cheese-3" />
+          <div class="body">
+            <p class="name">3 Slices Large Original Crust Cheese</p>
+            <p class="desc">Plain cheese. No veggies. Diet Coke.</p>
+            <p class="line">870 kcal | 33g protein | 114g carbs | 30g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="peppers" data-slot="break" data-zones='["work"]'>
+        <h3><span class="dot"></span> 6:30 PM · Peppers by Amedeo's</h3>
+        <label class="combo" data-slot="break" data-kcal="560" data-p="24" data-c="66" data-f="20">
+          <input type="radio" name="break" value="peppers-cheese-2" />
+          <div class="body">
+            <p class="name">2 Slices Traditional Pizza</p>
+            <p class="desc">Estimate. Mozzarella and marinara. No veggies. Diet Coke.</p>
+            <p class="line">560 kcal | 24g protein | 66g carbs | 20g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="700" data-p="52" data-c="8" data-f="44">
+          <input type="radio" name="break" value="peppers-wings-6" />
+          <div class="body">
+            <p class="name">6 Wings, Buffalo or Plain</p>
+            <p class="desc">Estimate. No bleu cheese. Diet Coke.</p>
+            <p class="line">700 kcal | 52g protein | 8g carbs | 44g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="780" data-p="48" data-c="48" data-f="40">
+          <input type="radio" name="break" value="peppers-steak" />
+          <div class="body">
+            <p class="name">Philly Cheese Steak</p>
+            <p class="desc">Estimate. Beef and Cooper sharp only. No chips or pickle. Diet Coke.</p>
+            <p class="line">780 kcal | 48g protein | 48g carbs | 40g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="pizzahut" data-slot="break" data-zones='["home","work"]'>
+        <h3><span class="dot"></span> 6:30 PM · Pizza Hut</h3>
+        <label class="combo" data-slot="break" data-kcal="620" data-p="28" data-c="72" data-f="24">
+          <input type="radio" name="break" value="ph-cheese-2" />
+          <div class="body">
+            <p class="name">2 Slices Large Hand-Tossed Cheese</p>
+            <p class="desc">Plain cheese. No veggies. Diet Coke.</p>
+            <p class="line">620 kcal | 28g protein | 72g carbs | 24g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="930" data-p="42" data-c="108" data-f="36">
+          <input type="radio" name="break" value="ph-cheese-3" />
+          <div class="body">
+            <p class="name">3 Slices Large Hand-Tossed Cheese</p>
+            <p class="desc">Plain cheese. No veggies. Diet Coke.</p>
+            <p class="line">930 kcal | 42g protein | 108g carbs | 36g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="660" data-p="26" data-c="72" data-f="28">
+          <input type="radio" name="break" value="ph-pepperoni-2" />
+          <div class="body">
+            <p class="name">2 Slices Large Hand-Tossed Pepperoni</p>
+            <p class="desc">Pepperoni only. No veggies. Diet Coke.</p>
+            <p class="line">660 kcal | 26g protein | 72g carbs | 28g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="popeyes" data-slot="break" data-zones='["work"]'>
+        <h3><span class="dot"></span> 6:30 PM · Popeyes</h3>
+        <label class="combo" data-slot="break" data-kcal="690" data-p="35" data-c="56" data-f="35">
+          <input type="radio" name="break" value="pop-tenders" />
+          <div class="body">
+            <p class="name">3-pc Spicy Tenders + Small Cajun Fries</p>
+            <p class="desc">No dips. Zero-sugar drink.</p>
+            <p class="line">690 kcal | 35g protein | 56g carbs | 35g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="800" data-p="31" data-c="85" data-f="36">
+          <input type="radio" name="break" value="pop-sandwich" />
+          <div class="body">
+            <p class="name">Spicy Sandwich + Small Cajun Fries</p>
+            <p class="desc">No pickles, no spicy mayo. Zero-sugar drink.</p>
+            <p class="line">800 kcal | 31g protein | 85g carbs | 36g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="salvatores" data-slot="break" data-zones='["work"]'>
+        <h3><span class="dot"></span> 6:30 PM · Salvatore's</h3>
+        <label class="combo" data-slot="break" data-kcal="550" data-p="22" data-c="64" data-f="20">
+          <input type="radio" name="break" value="salv-cheese-2" />
+          <div class="body">
+            <p class="name">2 Slices Cheese Pizza</p>
+            <p class="desc">Estimate. Plain cheese. No veggies. Diet Coke.</p>
+            <p class="line">550 kcal | 22g protein | 64g carbs | 20g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="760" data-p="46" data-c="46" data-f="38">
+          <input type="radio" name="break" value="salv-steak" />
+          <div class="body">
+            <p class="name">Cheese Steak</p>
+            <p class="desc">Estimate. Beef and American cheese. No onions. Diet Coke.</p>
+            <p class="line">760 kcal | 46g protein | 46g carbs | 38g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="680" data-p="50" data-c="10" data-f="42">
+          <input type="radio" name="break" value="salv-wings-6" />
+          <div class="body">
+            <p class="name">6 Hot Wings</p>
+            <p class="desc">Estimate. Hot sauce only. No ranch or bleu cheese. Diet Coke.</p>
+            <p class="line">680 kcal | 50g protein | 10g carbs | 42g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="shakeshack" data-slot="break" data-zones='["work"]'>
+        <h3><span class="dot"></span> 6:30 PM · Shake Shack</h3>
+        <label class="combo" data-slot="break" data-kcal="790" data-p="34" data-c="73" data-f="41">
+          <input type="radio" name="break" value="ss-single-fries" />
+          <div class="body">
+            <p class="name">Single ShackBurger + Small Fries</p>
+            <p class="desc">Plain: Beef, Cheese, Bun Only. No Lettuce, Tomato, or ShackSauce. Diet Coke.</p>
+            <p class="line">790 kcal | 34g protein | 73g carbs | 41g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="840" data-p="58" data-c="52" data-f="46">
+          <input type="radio" name="break" value="ss-two-singles" />
+          <div class="body">
+            <p class="name">2 Single ShackBurgers</p>
+            <p class="desc">Plain: Beef, Cheese, Bun Only. No Fries. Diet Coke.</p>
+            <p class="line">840 kcal | 58g protein | 52g carbs | 46g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="subway" data-slot="break" data-zones='["work"]'>
+        <h3><span class="dot"></span> 6:30 PM · Subway</h3>
+        <label class="combo" data-slot="break" data-kcal="470" data-p="32" data-c="45" data-f="17">
+          <input type="radio" name="break" value="sub-rotisserie" />
+          <div class="body">
+            <p class="name">6" Rotisserie Chicken</p>
+            <p class="desc">White bread, cheese, light mayo. No veggies. Zero-sugar drink.</p>
+            <p class="line">470 kcal | 32g protein | 45g carbs | 17g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="550" data-p="24" data-c="45" data-f="30">
+          <input type="radio" name="break" value="sub-spicy-italian" />
+          <div class="body">
+            <p class="name">6" Spicy Italian</p>
+            <p class="desc">White bread, provolone. No oil or vinegar. No veggies. Zero-sugar drink.</p>
+            <p class="line">550 kcal | 24g protein | 45g carbs | 30g fat</p>
+          </div>
+        </label>
       </div>
 
       <div class="meal-block" data-restaurant="tacobell" data-slot="break" data-zones='["work"]'>
@@ -1847,94 +2443,54 @@
         </label>
       </div>
 
-      <div class="meal-block" data-restaurant="cfa" data-slot="break" data-zones='["home","work"]'>
-        <h3><span class="dot"></span> 6:30 PM · Chick-fil-A</h3>
-        <label class="combo" data-slot="break" data-kcal="960" data-p="43" data-c="89" data-f="47">
-          <input type="radio" name="break" value="cfa-strips-meal" />
+      <div class="meal-block" data-restaurant="tacomar" data-slot="break" data-zones='["home"]'>
+        <h3><span class="dot"></span> 6:30 PM · Taco Mar</h3>
+        <label class="combo" data-slot="break" data-kcal="680" data-p="42" data-c="74" data-f="22">
+          <input type="radio" name="break" value="tm-burrito" />
           <div class="body">
-            <p class="name">4-ct Chick-n-Strips Meal + Spicy Sauce</p>
-            <p class="desc">4-ct strips meal + 1 spicy sauce. Large caffeine-free Diet Coke.</p>
-            <p class="line">960 kcal | 43g protein | 89g carbs | 47g fat</p>
+            <p class="name">Plain Grilled Chicken or Steak Burrito</p>
+            <p class="desc">Meat, cheese, rice only. No beans, veggies, corn, or sauce. Zero-sugar drink.</p>
+            <p class="line">680 kcal | 42g protein | 74g carbs | 22g fat</p>
           </div>
         </label>
-        <label class="combo" data-slot="break" data-kcal="470" data-p="50" data-c="30" data-f="17">
-          <input type="radio" name="break" value="cfa-grilled-mac" />
+        <label class="combo" data-slot="break" data-kcal="570" data-p="36" data-c="48" data-f="24">
+          <input type="radio" name="break" value="tm-tacos" />
           <div class="body">
-            <p class="name">12-ct Grilled Nuggets + Small Mac</p>
-            <p class="desc">Large caffeine-free Diet Coke.</p>
-            <p class="line">470 kcal | 50g protein | 30g carbs | 17g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="810" data-p="33" data-c="90" data-f="30">
-          <input type="radio" name="break" value="cfa-grilled-fries" />
-          <div class="body">
-            <p class="name">Grilled Sandwich + Medium Waffle Fries</p>
-            <p class="desc">No lettuce or tomato. Large caffeine-free Diet Coke.</p>
-            <p class="line">810 kcal | 33g protein | 90g carbs | 30g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="1290" data-p="108" data-c="71" data-f="63">
-          <input type="radio" name="break" value="cfa-strips-mac" />
-          <div class="body">
-            <p class="name">10-ct Chick-n-Strips + Small Mac &amp; Cheese</p>
-            <p class="desc">No dipping sauces and no veggies. Large caffeine-free Diet Coke.</p>
-            <p class="line">1,290 kcal | 108g protein | 71g carbs | 63g fat</p>
+            <p class="name">3 Plain Meat and Cheese Tacos</p>
+            <p class="desc">No veggies, beans, or sauce. Zero-sugar drink.</p>
+            <p class="line">570 kcal | 36g protein | 48g carbs | 24g fat</p>
           </div>
         </label>
       </div>
 
-      <div class="meal-block" data-restaurant="wingstop" data-slot="break" data-zones='[]'>
-        <h3><span class="dot"></span> 6:30 PM · Wingstop</h3>
-        <label class="combo" data-slot="break" data-kcal="1140" data-p="64" data-c="52" data-f="74">
-          <input type="radio" name="break" value="ws-6classic-fries" />
+      <div class="meal-block" data-restaurant="jockey" data-slot="break" data-zones='["home"]'>
+        <h3><span class="dot"></span> 6:30 PM · The Jockey Tavern</h3>
+        <label class="combo" data-slot="break" data-kcal="890" data-p="42" data-c="76" data-f="45">
+          <input type="radio" name="break" value="jt-burger" />
           <div class="body">
-            <p class="name">6 Classic Wings + Small Fries</p>
-            <p class="desc">Hot Honey or Louisiana rub only. No ranch or blue cheese.</p>
-            <p class="line">1,140 kcal | 64g protein | 52g carbs | 74g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="920" data-p="80" data-c="4" data-f="60">
-          <input type="radio" name="break" value="ws-8classic" />
-          <div class="body">
-            <p class="name">8 Classic Wings</p>
-            <p class="desc">Hot Honey or Louisiana rub only. No ranch or blue cheese. No fries.</p>
-            <p class="line">920 kcal | 80g protein | 4g carbs | 60g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="1020" data-p="28" data-c="88" data-f="60">
-          <input type="radio" name="break" value="ws-6boneless-fries" />
-          <div class="body">
-            <p class="name">6 Boneless Wings + Small Fries</p>
-            <p class="desc">Louisiana rub only. No ranch or blue cheese.</p>
-            <p class="line">1,020 kcal | 28g protein | 88g carbs | 60g fat</p>
+            <p class="name">Plain Cheeseburger + Fries</p>
+            <p class="desc">Meat, cheese, bun only. No veggies or sauce. Diet Coke.</p>
+            <p class="line">890 kcal | 42g protein | 76g carbs | 45g fat</p>
           </div>
         </label>
       </div>
 
-      <div class="meal-block" data-restaurant="bk" data-slot="break" data-zones='["work"]'>
-        <h3><span class="dot"></span> 6:30 PM · Burger King</h3>
-        <label class="combo" data-slot="break" data-kcal="510" data-p="16" data-c="53" data-f="26">
-          <input type="radio" name="break" value="bk-chicken-fries" />
+      <div class="meal-block" data-restaurant="lostcow" data-slot="break" data-zones='["home"]'>
+        <h3><span class="dot"></span> 6:30 PM · The Lost Cow</h3>
+        <label class="combo" data-slot="break" data-kcal="620" data-p="38" data-c="40" data-f="33">
+          <input type="radio" name="break" value="lc-burger" />
           <div class="body">
-            <p class="name">9-pc Chicken Fries + Small Fries</p>
-            <p class="desc">No dips. Diet Coke.</p>
-            <p class="line">510 kcal | 16g protein | 53g carbs | 26g fat</p>
+            <p class="name">Plain Cheeseburger</p>
+            <p class="desc">Meat, cheese, bun only. No veggies or sauce. Diet Coke.</p>
+            <p class="line">620 kcal | 38g protein | 40g carbs | 33g fat</p>
           </div>
         </label>
-        <label class="combo" data-slot="break" data-kcal="470" data-p="18" data-c="62" data-f="17">
-          <input type="radio" name="break" value="bk-whopper-jr" />
+        <label class="combo" data-slot="break" data-kcal="940" data-p="42" data-c="84" data-f="47">
+          <input type="radio" name="break" value="lc-burger-fries" />
           <div class="body">
-            <p class="name">Whopper Jr. + Small Fries</p>
-            <p class="desc">No mayo, lettuce, tomato, or pickles. Diet Coke.</p>
-            <p class="line">470 kcal | 18g protein | 62g carbs | 17g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="640" data-p="26" data-c="63" data-f="31">
-          <input type="radio" name="break" value="bk-double" />
-          <div class="body">
-            <p class="name">Double Cheeseburger + Small Fries</p>
-            <p class="desc">No pickles. Diet Coke.</p>
-            <p class="line">640 kcal | 26g protein | 63g carbs | 31g fat</p>
+            <p class="name">Plain Cheeseburger + Fries</p>
+            <p class="desc">No veggies or sauce. Diet Coke.</p>
+            <p class="line">940 kcal | 42g protein | 84g carbs | 47g fat</p>
           </div>
         </label>
       </div>
@@ -1967,586 +2523,30 @@
         </label>
       </div>
 
-      <div class="meal-block" data-restaurant="mcdonalds" data-slot="break" data-zones='["work"]'>
-        <h3><span class="dot"></span> 6:30 PM · McDonald's</h3>
-        <label class="combo" data-slot="break" data-kcal="640" data-p="25" data-c="54" data-f="36">
-          <input type="radio" name="break" value="mcd-nuggets" />
+      <div class="meal-block" data-restaurant="wingstop" data-slot="break" data-zones='["work"]'>
+        <h3><span class="dot"></span> 6:30 PM · Wingstop</h3>
+        <label class="combo" data-slot="break" data-kcal="1140" data-p="64" data-c="52" data-f="74">
+          <input type="radio" name="break" value="ws-6classic-fries" />
           <div class="body">
-            <p class="name">10-pc Nuggets + Small Fries</p>
-            <p class="desc">No dips. Diet Coke.</p>
-            <p class="line">640 kcal | 25g protein | 54g carbs | 36g fat</p>
+            <p class="name">6 Classic Wings + Small Fries</p>
+            <p class="desc">Hot Honey or Louisiana rub only. No ranch or blue cheese.</p>
+            <p class="line">1,140 kcal | 64g protein | 52g carbs | 74g fat</p>
           </div>
         </label>
-        <label class="combo" data-slot="break" data-kcal="780" data-p="44" data-c="66" data-f="38">
-          <input type="radio" name="break" value="mcd-mcdoubles" />
+        <label class="combo" data-slot="break" data-kcal="920" data-p="80" data-c="4" data-f="60">
+          <input type="radio" name="break" value="ws-8classic" />
           <div class="body">
-            <p class="name">2 McDoubles</p>
-            <p class="desc">No pickles, no onions, no fries. Diet Coke.</p>
-            <p class="line">780 kcal | 44g protein | 66g carbs | 38g fat</p>
+            <p class="name">8 Classic Wings</p>
+            <p class="desc">Hot Honey or Louisiana rub only. No ranch or blue cheese. No fries.</p>
+            <p class="line">920 kcal | 80g protein | 4g carbs | 60g fat</p>
           </div>
         </label>
-        <label class="combo" data-slot="break" data-kcal="700" data-p="29" data-c="76" data-f="31">
-          <input type="radio" name="break" value="mcd-mccrispy" />
+        <label class="combo" data-slot="break" data-kcal="1020" data-p="28" data-c="88" data-f="60">
+          <input type="radio" name="break" value="ws-6boneless-fries" />
           <div class="body">
-            <p class="name">McCrispy + Small Fries</p>
-            <p class="desc">No pickles. Diet Coke.</p>
-            <p class="line">700 kcal | 29g protein | 76g carbs | 31g fat</p>
-          </div>
-        </label>
-      </div>
-
-      <div class="meal-block" data-restaurant="popeyes" data-slot="break" data-zones='["work"]'>
-        <h3><span class="dot"></span> 6:30 PM · Popeyes</h3>
-        <label class="combo" data-slot="break" data-kcal="690" data-p="35" data-c="56" data-f="35">
-          <input type="radio" name="break" value="pop-tenders" />
-          <div class="body">
-            <p class="name">3-pc Spicy Tenders + Small Cajun Fries</p>
-            <p class="desc">No dips. Zero-sugar drink.</p>
-            <p class="line">690 kcal | 35g protein | 56g carbs | 35g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="800" data-p="31" data-c="85" data-f="36">
-          <input type="radio" name="break" value="pop-sandwich" />
-          <div class="body">
-            <p class="name">Spicy Sandwich + Small Cajun Fries</p>
-            <p class="desc">No pickles, no spicy mayo. Zero-sugar drink.</p>
-            <p class="line">800 kcal | 31g protein | 85g carbs | 36g fat</p>
-          </div>
-        </label>
-      </div>
-
-      <div class="meal-block" data-restaurant="fiveguys" data-slot="break" data-zones='["work"]'>
-        <h3><span class="dot"></span> 6:30 PM · Five Guys</h3>
-        <label class="combo" data-slot="break" data-kcal="1140" data-p="39" data-c="111" data-f="62">
-          <input type="radio" name="break" value="fg-little" />
-          <div class="body">
-            <p class="name">Little Bacon Cheeseburger + Little Fries</p>
-            <p class="desc">Plain. Diet Coke.</p>
-            <p class="line">1,140 kcal | 39g protein | 111g carbs | 62g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="920" data-p="51" data-c="40" data-f="62">
-          <input type="radio" name="break" value="fg-bacon" />
-          <div class="body">
-            <p class="name">Bacon Cheeseburger</p>
-            <p class="desc">Plain. No fries. Diet Coke.</p>
-            <p class="line">920 kcal | 51g protein | 40g carbs | 62g fat</p>
-          </div>
-        </label>
-      </div>
-
-      <div class="meal-block" data-restaurant="subway" data-slot="break" data-zones='["work"]'>
-        <h3><span class="dot"></span> 6:30 PM · Subway</h3>
-        <label class="combo" data-slot="break" data-kcal="470" data-p="32" data-c="45" data-f="17">
-          <input type="radio" name="break" value="sub-rotisserie" />
-          <div class="body">
-            <p class="name">6" Rotisserie Chicken</p>
-            <p class="desc">White bread, cheese, light mayo. No veggies. Zero-sugar drink.</p>
-            <p class="line">470 kcal | 32g protein | 45g carbs | 17g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="550" data-p="24" data-c="45" data-f="30">
-          <input type="radio" name="break" value="sub-spicy-italian" />
-          <div class="body">
-            <p class="name">6" Spicy Italian</p>
-            <p class="desc">White bread, provolone. No oil or vinegar. No veggies. Zero-sugar drink.</p>
-            <p class="line">550 kcal | 24g protein | 45g carbs | 30g fat</p>
-          </div>
-        </label>
-      </div>
-
-      <div class="meal-block" data-restaurant="shakeshack" data-slot="break" data-zones='["work"]'>
-        <h3><span class="dot"></span> 6:30 PM · Shake Shack</h3>
-        <label class="combo" data-slot="break" data-kcal="790" data-p="34" data-c="73" data-f="41">
-          <input type="radio" name="break" value="ss-single-fries" />
-          <div class="body">
-            <p class="name">Single ShackBurger + Small Fries</p>
-            <p class="desc">Plain: Beef, Cheese, Bun Only. No Lettuce, Tomato, or ShackSauce. Diet Coke.</p>
-            <p class="line">790 kcal | 34g protein | 73g carbs | 41g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="840" data-p="58" data-c="52" data-f="46">
-          <input type="radio" name="break" value="ss-two-singles" />
-          <div class="body">
-            <p class="name">2 Single ShackBurgers</p>
-            <p class="desc">Plain: Beef, Cheese, Bun Only. No Fries. Diet Coke.</p>
-            <p class="line">840 kcal | 58g protein | 52g carbs | 46g fat</p>
-          </div>
-        </label>
-      </div>
-
-      <div class="meal-block" data-restaurant="habit" data-slot="break" data-zones='["work"]'>
-        <h3><span class="dot"></span> 6:30 PM · Habit Burger</h3>
-        <label class="combo" data-slot="break" data-kcal="810" data-p="29" data-c="88" data-f="38">
-          <input type="radio" name="break" value="hb-char-fries" />
-          <div class="body">
-            <p class="name">Charburger with Cheese + Small Fries</p>
-            <p class="desc">Plain: Beef, Cheese, Bun Only. No Veggies or Mayo. Diet Coke.</p>
-            <p class="line">810 kcal | 29g protein | 88g carbs | 38g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="630" data-p="44" data-c="42" data-f="35">
-          <input type="radio" name="break" value="hb-double" />
-          <div class="body">
-            <p class="name">Double Char with Cheese</p>
-            <p class="desc">Plain: Beef, Cheese, Bun Only. No Fries. Diet Coke.</p>
-            <p class="line">630 kcal | 44g protein | 42g carbs | 35g fat</p>
-          </div>
-        </label>
-      </div>
-
-      <div class="meal-block" data-restaurant="pizzahut" data-slot="break" data-zones='["home","work"]'>
-        <h3><span class="dot"></span> 6:30 PM · Pizza Hut</h3>
-        <label class="combo" data-slot="break" data-kcal="620" data-p="28" data-c="72" data-f="24">
-          <input type="radio" name="break" value="ph-cheese-2" />
-          <div class="body">
-            <p class="name">2 Slices Large Hand-Tossed Cheese</p>
-            <p class="desc">Plain cheese. No veggies. Diet Coke.</p>
-            <p class="line">620 kcal | 28g protein | 72g carbs | 24g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="930" data-p="42" data-c="108" data-f="36">
-          <input type="radio" name="break" value="ph-cheese-3" />
-          <div class="body">
-            <p class="name">3 Slices Large Hand-Tossed Cheese</p>
-            <p class="desc">Plain cheese. No veggies. Diet Coke.</p>
-            <p class="line">930 kcal | 42g protein | 108g carbs | 36g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="660" data-p="26" data-c="72" data-f="28">
-          <input type="radio" name="break" value="ph-pepperoni-2" />
-          <div class="body">
-            <p class="name">2 Slices Large Hand-Tossed Pepperoni</p>
-            <p class="desc">Pepperoni only. No veggies. Diet Coke.</p>
-            <p class="line">660 kcal | 26g protein | 72g carbs | 28g fat</p>
-          </div>
-        </label>
-      </div>
-
-      <div class="meal-block" data-restaurant="dominos" data-slot="break" data-zones='["home","work"]'>
-        <h3><span class="dot"></span> 6:30 PM · Domino's</h3>
-        <label class="combo" data-slot="break" data-kcal="570" data-p="22" data-c="68" data-f="21">
-          <input type="radio" name="break" value="dom-cheese-2" />
-          <div class="body">
-            <p class="name">2 Slices Large Hand-Tossed Cheese</p>
-            <p class="desc">Plain cheese. No veggies. Diet Coke.</p>
-            <p class="line">570 kcal | 22g protein | 68g carbs | 21g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="855" data-p="33" data-c="102" data-f="31.5">
-          <input type="radio" name="break" value="dom-cheese-3" />
-          <div class="body">
-            <p class="name">3 Slices Large Hand-Tossed Cheese</p>
-            <p class="desc">Plain cheese. No veggies. Diet Coke.</p>
-            <p class="line">855 kcal | 33g protein | 102g carbs | 31.5g fat</p>
-          </div>
-        </label>
-      </div>
-
-      <div class="meal-block" data-restaurant="papajohns" data-slot="break" data-zones='["home","work"]'>
-        <h3><span class="dot"></span> 6:30 PM · Papa John's</h3>
-        <label class="combo" data-slot="break" data-kcal="580" data-p="22" data-c="76" data-f="20">
-          <input type="radio" name="break" value="pj-cheese-2" />
-          <div class="body">
-            <p class="name">2 Slices Large Original Crust Cheese</p>
-            <p class="desc">Plain cheese. No veggies. Diet Coke.</p>
-            <p class="line">580 kcal | 22g protein | 76g carbs | 20g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="870" data-p="33" data-c="114" data-f="30">
-          <input type="radio" name="break" value="pj-cheese-3" />
-          <div class="body">
-            <p class="name">3 Slices Large Original Crust Cheese</p>
-            <p class="desc">Plain cheese. No veggies. Diet Coke.</p>
-            <p class="line">870 kcal | 33g protein | 114g carbs | 30g fat</p>
-          </div>
-        </label>
-      </div>
-
-      <div class="meal-block" data-restaurant="littlecaesars" data-slot="break" data-zones='["work"]'>
-        <h3><span class="dot"></span> 6:30 PM · Little Caesars</h3>
-        <label class="combo" data-slot="break" data-kcal="488" data-p="24" data-c="62" data-f="16">
-          <input type="radio" name="break" value="lc-cheese-2" />
-          <div class="body">
-            <p class="name">2 Slices Large Classic Cheese</p>
-            <p class="desc">Plain cheese. No veggies. Diet Coke.</p>
-            <p class="line">488 kcal | 24g protein | 62g carbs | 16g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="731" data-p="36" data-c="93" data-f="24">
-          <input type="radio" name="break" value="lc-cheese-3" />
-          <div class="body">
-            <p class="name">3 Slices Large Classic Cheese</p>
-            <p class="desc">Plain cheese. No veggies. Diet Coke.</p>
-            <p class="line">731 kcal | 36g protein | 93g carbs | 24g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="575" data-p="27" data-c="63" data-f="24">
-          <input type="radio" name="break" value="lc-pepperoni-2" />
-          <div class="body">
-            <p class="name">2 Slices Large Classic Pepperoni</p>
-            <p class="desc">Pepperoni only. No veggies. Diet Coke.</p>
-            <p class="line">575 kcal | 27g protein | 63g carbs | 24g fat</p>
-          </div>
-        </label>
-      </div>
-
-      <div class="meal-block" data-restaurant="peppers" data-slot="break" data-zones='["work"]'>
-        <h3><span class="dot"></span> 6:30 PM · Peppers by Amedeo's</h3>
-        <label class="combo" data-slot="break" data-kcal="560" data-p="24" data-c="66" data-f="20">
-          <input type="radio" name="break" value="peppers-cheese-2" />
-          <div class="body">
-            <p class="name">2 Slices Traditional Pizza</p>
-            <p class="desc">Estimate. Mozzarella and marinara. No veggies. Diet Coke.</p>
-            <p class="line">560 kcal | 24g protein | 66g carbs | 20g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="700" data-p="52" data-c="8" data-f="44">
-          <input type="radio" name="break" value="peppers-wings-6" />
-          <div class="body">
-            <p class="name">6 Wings, Buffalo or Plain</p>
-            <p class="desc">Estimate. No bleu cheese. Diet Coke.</p>
-            <p class="line">700 kcal | 52g protein | 8g carbs | 44g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="780" data-p="48" data-c="48" data-f="40">
-          <input type="radio" name="break" value="peppers-steak" />
-          <div class="body">
-            <p class="name">Philly Cheese Steak</p>
-            <p class="desc">Estimate. Beef and Cooper sharp only. No chips or pickle. Diet Coke.</p>
-            <p class="line">780 kcal | 48g protein | 48g carbs | 40g fat</p>
-          </div>
-        </label>
-      </div>
-
-      <div class="meal-block" data-restaurant="salvatores" data-slot="break" data-zones='["work"]'>
-        <h3><span class="dot"></span> 6:30 PM · Salvatore's</h3>
-        <label class="combo" data-slot="break" data-kcal="550" data-p="22" data-c="64" data-f="20">
-          <input type="radio" name="break" value="salv-cheese-2" />
-          <div class="body">
-            <p class="name">2 Slices Cheese Pizza</p>
-            <p class="desc">Estimate. Plain cheese. No veggies. Diet Coke.</p>
-            <p class="line">550 kcal | 22g protein | 64g carbs | 20g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="760" data-p="46" data-c="46" data-f="38">
-          <input type="radio" name="break" value="salv-steak" />
-          <div class="body">
-            <p class="name">Cheese Steak</p>
-            <p class="desc">Estimate. Beef and American cheese. No onions. Diet Coke.</p>
-            <p class="line">760 kcal | 46g protein | 46g carbs | 38g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="680" data-p="50" data-c="10" data-f="42">
-          <input type="radio" name="break" value="salv-wings-6" />
-          <div class="body">
-            <p class="name">6 Hot Wings</p>
-            <p class="desc">Estimate. Hot sauce only. No ranch or bleu cheese. Diet Coke.</p>
-            <p class="line">680 kcal | 50g protein | 10g carbs | 42g fat</p>
-          </div>
-        </label>
-      </div>
-
-      <div class="meal-block" data-restaurant="fridas" data-slot="break" data-zones='["work"]'>
-        <h3><span class="dot"></span> 6:30 PM · Frida's</h3>
-        <label class="combo" data-slot="break" data-kcal="620" data-p="46" data-c="44" data-f="24">
-          <input type="radio" name="break" value="frida-tacos" />
-          <div class="body">
-            <p class="name">3 Grilled Chicken or Steak Tacos</p>
-            <p class="desc">Estimate. Meat and cheese only. No onion, cilantro, beans, corn, or sauce. Zero-sugar drink.</p>
-            <p class="line">620 kcal | 46g protein | 44g carbs | 24g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="640" data-p="36" data-c="42" data-f="32">
-          <input type="radio" name="break" value="frida-quesadilla" />
-          <div class="body">
-            <p class="name">Chicken or Steak Quesadilla</p>
-            <p class="desc">Estimate. Meat and cheese only. No lettuce, tomato, or sour cream. Zero-sugar drink.</p>
-            <p class="line">640 kcal | 36g protein | 42g carbs | 32g fat</p>
-          </div>
-        </label>
-      </div>
-
-      <div class="meal-block" data-restaurant="crown" data-slot="break" data-zones='["work"]'>
-        <h3><span class="dot"></span> 6:30 PM · Crown Hot Chicken</h3>
-        <label class="combo" data-slot="break" data-kcal="560" data-p="22" data-c="66" data-f="20">
-          <input type="radio" name="break" value="crown-cheese-2" />
-          <div class="body">
-            <p class="name">2 Slices Cheese Pizza</p>
-            <p class="desc">Estimate. Plain cheese. No veggies. Diet Coke.</p>
-            <p class="line">560 kcal | 22g protein | 66g carbs | 20g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="680" data-p="46" data-c="34" data-f="36">
-          <input type="radio" name="break" value="crown-tenders" />
-          <div class="body">
-            <p class="name">5 Hand-Breaded Tenders</p>
-            <p class="desc">Estimate. Plain or hot. No dip. Diet Coke.</p>
-            <p class="line">680 kcal | 46g protein | 34g carbs | 36g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="720" data-p="48" data-c="12" data-f="46">
-          <input type="radio" name="break" value="crown-wings-6" />
-          <div class="body">
-            <p class="name">6 Wings, Hot or Hot Honey</p>
-            <p class="desc">Estimate. No fries. No ranch or blue cheese. Diet Coke.</p>
-            <p class="line">720 kcal | 48g protein | 12g carbs | 46g fat</p>
-          </div>
-        </label>
-      </div>
-
-      <div class="meal-block" data-restaurant="littlesicily" data-slot="break" data-zones='["work"]'>
-        <h3><span class="dot"></span> 6:30 PM · Little Sicily</h3>
-        <label class="combo" data-slot="break" data-kcal="540" data-p="22" data-c="64" data-f="18">
-          <input type="radio" name="break" value="sicily-cheese-2" />
-          <div class="body">
-            <p class="name">2 Cheese Pizza Slices</p>
-            <p class="desc">Estimate. Plain cheese. No veggies. Diet Coke.</p>
-            <p class="line">540 kcal | 22g protein | 64g carbs | 18g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="770" data-p="46" data-c="48" data-f="38">
-          <input type="radio" name="break" value="sicily-steak" />
-          <div class="body">
-            <p class="name">Cheese Steak</p>
-            <p class="desc">Estimate. Beef and cheese only. No lettuce, tomato, or onion. Diet Coke.</p>
-            <p class="line">770 kcal | 46g protein | 48g carbs | 38g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="710" data-p="50" data-c="8" data-f="44">
-          <input type="radio" name="break" value="sicily-wings-6" />
-          <div class="body">
-            <p class="name">6 Hot Wings</p>
-            <p class="desc">Estimate. Hot sauce only. No bleu cheese. Diet Coke.</p>
-            <p class="line">710 kcal | 50g protein | 8g carbs | 44g fat</p>
-          </div>
-        </label>
-      </div>
-
-      <div class="meal-block" data-restaurant="ellimon" data-slot="break" data-zones='["home"]'>
-        <h3><span class="dot"></span> 6:30 PM · El Limon</h3>
-        <label class="combo" data-slot="break" data-kcal="530" data-p="27" data-c="43" data-f="27">
-          <input type="radio" name="break" value="el-quesadilla" />
-          <div class="body">
-            <p class="name">Chicken Quesadilla</p>
-            <p class="desc">Chicken and cheese only. No sour cream, lettuce, or tomato. Zero-sugar drink.</p>
-            <p class="line">530 kcal | 27g protein | 43g carbs | 27g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="600" data-p="54" data-c="45" data-f="21">
-          <input type="radio" name="break" value="el-tacos" />
-          <div class="body">
-            <p class="name">3 Grilled Chicken Tacos</p>
-            <p class="desc">Chicken and cheese only. No veggies, beans, or sauce. Zero-sugar drink.</p>
-            <p class="line">600 kcal | 54g protein | 45g carbs | 21g fat</p>
-          </div>
-        </label>
-      </div>
-
-      <div class="meal-block" data-restaurant="eaststar" data-slot="break" data-zones='["home"]'>
-        <h3><span class="dot"></span> 6:30 PM · East Star</h3>
-        <label class="combo" data-slot="break" data-kcal="720" data-p="12" data-c="108" data-f="22">
-          <input type="radio" name="break" value="east-plain-rice" />
-          <div class="body">
-            <p class="name">Plain Fried Rice</p>
-            <p class="desc">Estimate. Rice only. No egg, meat, or vegetables. Diet Coke.</p>
-            <p class="line">720 kcal | 12g protein | 108g carbs | 22g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="760" data-p="30" data-c="92" data-f="24">
-          <input type="radio" name="break" value="east-chicken-rice" />
-          <div class="body">
-            <p class="name">Chicken Fried Rice</p>
-            <p class="desc">Estimate. White-meat chicken and rice. No peas, onion, or carrot. Diet Coke.</p>
-            <p class="line">760 kcal | 30g protein | 92g carbs | 24g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="800" data-p="34" data-c="96" data-f="26">
-          <input type="radio" name="break" value="east-chicken-mein" />
-          <div class="body">
-            <p class="name">Chicken Lo Mein</p>
-            <p class="desc">Estimate. White-meat chicken and noodles. No vegetables. Diet Coke.</p>
-            <p class="line">800 kcal | 34g protein | 96g carbs | 26g fat</p>
-          </div>
-        </label>
-      </div>
-
-      <div class="meal-block" data-restaurant="asads" data-slot="break" data-zones='["home"]'>
-        <h3><span class="dot"></span> 6:30 PM · Asad's Hot Chicken</h3>
-        <label class="combo" data-slot="break" data-kcal="560" data-p="44" data-c="22" data-f="28">
-          <input type="radio" name="break" value="asads-tenders" />
-          <div class="body">
-            <p class="name">3 Tenders, Plain or Hot</p>
-            <p class="desc">Estimate. Dry spice only. No fries, pickles, or sauce. Diet Coke.</p>
-            <p class="line">560 kcal | 44g protein | 22g carbs | 28g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="490" data-p="30" data-c="34" data-f="22">
-          <input type="radio" name="break" value="asads-slider" />
-          <div class="body">
-            <p class="name">Hot Chicken Slider</p>
-            <p class="desc">Estimate. Tender, bun, and cheese. No slaw, pickles, or sauce. Diet Coke.</p>
-            <p class="line">490 kcal | 30g protein | 34g carbs | 22g fat</p>
-          </div>
-        </label>
-      </div>
-
-      <div class="meal-block" data-restaurant="tacomar" data-slot="break" data-zones='["home"]'>
-        <h3><span class="dot"></span> 6:30 PM · Taco Mar</h3>
-        <label class="combo" data-slot="break" data-kcal="680" data-p="42" data-c="74" data-f="22">
-          <input type="radio" name="break" value="tm-burrito" />
-          <div class="body">
-            <p class="name">Plain Grilled Chicken or Steak Burrito</p>
-            <p class="desc">Meat, cheese, rice only. No beans, veggies, corn, or sauce. Zero-sugar drink.</p>
-            <p class="line">680 kcal | 42g protein | 74g carbs | 22g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="570" data-p="36" data-c="48" data-f="24">
-          <input type="radio" name="break" value="tm-tacos" />
-          <div class="body">
-            <p class="name">3 Plain Meat and Cheese Tacos</p>
-            <p class="desc">No veggies, beans, or sauce. Zero-sugar drink.</p>
-            <p class="line">570 kcal | 36g protein | 48g carbs | 24g fat</p>
-          </div>
-        </label>
-      </div>
-
-      <div class="meal-block" data-restaurant="buenavista" data-slot="break" data-zones='["home"]'>
-        <h3><span class="dot"></span> 6:30 PM · Buena Vista</h3>
-        <label class="combo" data-slot="break" data-kcal="540" data-p="34" data-c="42" data-f="25">
-          <input type="radio" name="break" value="bv-quesadilla" />
-          <div class="body">
-            <p class="name">Grilled Chicken Quesadilla</p>
-            <p class="desc">Chicken and cheese only. No sour cream or veggies. Zero-sugar drink.</p>
-            <p class="line">540 kcal | 34g protein | 42g carbs | 25g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="560" data-p="38" data-c="45" data-f="23">
-          <input type="radio" name="break" value="bv-tacos" />
-          <div class="body">
-            <p class="name">3 Plain Grilled Chicken or Beef Tacos</p>
-            <p class="desc">Meat and cheese only. No veggies or beans. Zero-sugar drink.</p>
-            <p class="line">560 kcal | 38g protein | 45g carbs | 23g fat</p>
-          </div>
-        </label>
-      </div>
-
-      <div class="meal-block" data-restaurant="elcharro" data-slot="break" data-zones='["home"]'>
-        <h3><span class="dot"></span> 6:30 PM · El Charro Negro</h3>
-        <label class="combo" data-slot="break" data-kcal="530" data-p="32" data-c="42" data-f="24">
-          <input type="radio" name="break" value="ecn-quesadilla" />
-          <div class="body">
-            <p class="name">Plain Chicken Quesadilla</p>
-            <p class="desc">Chicken and cheese only. No sour cream or veggies. Zero-sugar drink.</p>
-            <p class="line">530 kcal | 32g protein | 42g carbs | 24g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="550" data-p="36" data-c="45" data-f="23">
-          <input type="radio" name="break" value="ecn-tacos" />
-          <div class="body">
-            <p class="name">3 Plain Meat and Cheese Tacos</p>
-            <p class="desc">No veggies, beans, or sauce. Zero-sugar drink.</p>
-            <p class="line">550 kcal | 36g protein | 45g carbs | 23g fat</p>
-          </div>
-        </label>
-      </div>
-
-      <div class="meal-block" data-restaurant="bomba" data-slot="break" data-zones='["home"]'>
-        <h3><span class="dot"></span> 6:30 PM · Bomba</h3>
-        <label class="combo" data-slot="break" data-kcal="580" data-p="38" data-c="46" data-f="25">
-          <input type="radio" name="break" value="bomba-tacos" />
-          <div class="body">
-            <p class="name">3 Plain Meat and Cheese Tacos</p>
-            <p class="desc">Meat and cheese only. No veggies, corn, beans, or sauce. Zero-sugar drink.</p>
-            <p class="line">580 kcal | 38g protein | 46g carbs | 25g fat</p>
-          </div>
-        </label>
-      </div>
-
-      <div class="meal-block" data-restaurant="anthonys" data-slot="break" data-zones='["home"]'>
-        <h3><span class="dot"></span> 6:30 PM · Anthony's Pizza</h3>
-        <label class="combo" data-slot="break" data-kcal="570" data-p="24" data-c="68" data-f="22">
-          <input type="radio" name="break" value="ap-cheese" />
-          <div class="body">
-            <p class="name">2 Slices Plain Cheese Pizza</p>
-            <p class="desc">Plain cheese. Diet Coke.</p>
-            <p class="line">570 kcal | 24g protein | 68g carbs | 22g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="740" data-p="36" data-c="64" data-f="36">
-          <input type="radio" name="break" value="ap-tenders" />
-          <div class="body">
-            <p class="name">Plain Chicken Tenders + Side Fries</p>
-            <p class="desc">No dipping sauce. Diet Coke.</p>
-            <p class="line">740 kcal | 36g protein | 64g carbs | 36g fat</p>
-          </div>
-        </label>
-      </div>
-
-      <div class="meal-block" data-restaurant="jockey" data-slot="break" data-zones='["home"]'>
-        <h3><span class="dot"></span> 6:30 PM · The Jockey Tavern</h3>
-        <label class="combo" data-slot="break" data-kcal="890" data-p="42" data-c="76" data-f="45">
-          <input type="radio" name="break" value="jt-burger" />
-          <div class="body">
-            <p class="name">Plain Cheeseburger + Fries</p>
-            <p class="desc">Meat, cheese, bun only. No veggies or sauce. Diet Coke.</p>
-            <p class="line">890 kcal | 42g protein | 76g carbs | 45g fat</p>
-          </div>
-        </label>
-      </div>
-
-      <div class="meal-block" data-restaurant="brickbrew" data-slot="break" data-zones='["home"]'>
-        <h3><span class="dot"></span> 6:30 PM · Brick &amp; Brew</h3>
-        <label class="combo" data-slot="break" data-kcal="910" data-p="44" data-c="78" data-f="46">
-          <input type="radio" name="break" value="bb-burger" />
-          <div class="body">
-            <p class="name">Plain Cheeseburger + Fries</p>
-            <p class="desc">Meat, cheese, bun only. No veggies or sauce. Diet Coke.</p>
-            <p class="line">910 kcal | 44g protein | 78g carbs | 46g fat</p>
-          </div>
-        </label>
-      </div>
-
-      <div class="meal-block" data-restaurant="joeychops" data-slot="break" data-zones='["home"]'>
-        <h3><span class="dot"></span> 6:30 PM · Joey Chops</h3>
-        <label class="combo" data-slot="break" data-kcal="760" data-p="52" data-c="58" data-f="34">
-          <input type="radio" name="break" value="jc-plate" />
-          <div class="body">
-            <p class="name">Plain Grilled Chicken Breast or Steak + Fries</p>
-            <p class="desc">Plain fries or potatoes. No veggies or sauce. Diet Coke.</p>
-            <p class="line">760 kcal | 52g protein | 58g carbs | 34g fat</p>
-          </div>
-        </label>
-      </div>
-
-      <div class="meal-block" data-restaurant="lostcow" data-slot="break" data-zones='["home"]'>
-        <h3><span class="dot"></span> 6:30 PM · The Lost Cow</h3>
-        <label class="combo" data-slot="break" data-kcal="620" data-p="38" data-c="40" data-f="33">
-          <input type="radio" name="break" value="lc-burger" />
-          <div class="body">
-            <p class="name">Plain Cheeseburger</p>
-            <p class="desc">Meat, cheese, bun only. No veggies or sauce. Diet Coke.</p>
-            <p class="line">620 kcal | 38g protein | 40g carbs | 33g fat</p>
-          </div>
-        </label>
-        <label class="combo" data-slot="break" data-kcal="940" data-p="42" data-c="84" data-f="47">
-          <input type="radio" name="break" value="lc-burger-fries" />
-          <div class="body">
-            <p class="name">Plain Cheeseburger + Fries</p>
-            <p class="desc">No veggies or sauce. Diet Coke.</p>
-            <p class="line">940 kcal | 42g protein | 84g carbs | 47g fat</p>
-          </div>
-        </label>
-      </div>
-
-      <div class="meal-block" data-restaurant="jimmysbbq" data-slot="break" data-zones='["home"]'>
-        <h3><span class="dot"></span> 6:30 PM · Jimmy's BBQ</h3>
-        <label class="combo" data-slot="break" data-kcal="640" data-p="56" data-c="12" data-f="40">
-          <input type="radio" name="break" value="jb-plate" />
-          <div class="body">
-            <p class="name">Plain Smoked Chicken or Brisket Plate</p>
-            <p class="desc">No sauce, no veggies, no corn. Zero-sugar drink.</p>
-            <p class="line">640 kcal | 56g protein | 12g carbs | 40g fat</p>
+            <p class="name">6 Boneless Wings + Small Fries</p>
+            <p class="desc">Louisiana rub only. No ranch or blue cheese.</p>
+            <p class="line">1,020 kcal | 28g protein | 88g carbs | 60g fat</p>
           </div>
         </label>
       </div>
