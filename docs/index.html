@@ -1107,6 +1107,38 @@
       line-height: 1.3;
     }
 
+    .logged-health {
+      display: grid;
+      gap: 8px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    .logged-health .label {
+      margin: 0;
+      color: var(--text-dim);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .logged-health .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      font-size: 0.92rem;
+    }
+
+    .logged-health .row span:last-child {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .logged-health .hint { margin: 0; }
+
     .today-list {
       display: grid;
       gap: 8px;
@@ -3267,6 +3299,7 @@
           aria: "Fat " + totals.fat + " grams. Target " + FAT_GOAL + ". Yellow from 75 through 85. Red only above 85"
         }));
         card.appendChild(meters);
+        paintLoggedHealth(card, log.health);
 
         if (!entries.length) {
           var empty = document.createElement("p");
@@ -3313,6 +3346,64 @@
           list.appendChild(item);
         });
         card.appendChild(list);
+      }
+
+      function paintLoggedHealth(card, health) {
+        if (!health || typeof health !== "object") return;
+        var rows = [];
+        if (typeof health.steps === "number") rows.push(["Steps", fmt(health.steps)]);
+        if (typeof health.active_kcal === "number") rows.push(["Active calories", fmt(health.active_kcal) + " kcal"]);
+        if (typeof health.total_kcal === "number") rows.push(["Calories burned", fmt(health.total_kcal) + " kcal"]);
+        if (typeof health.distance_m === "number") {
+          rows.push(["Distance", (health.distance_m / 1609.344).toFixed(2) + " mi"]);
+        }
+        if (typeof health.floors === "number") {
+          var floors = Math.round(health.floors * 10) / 10;
+          rows.push(["Floors", floors === Math.round(floors) ? String(Math.round(floors)) : String(floors)]);
+        }
+        if (typeof health.hydration_ml === "number") {
+          rows.push(["Hydration", Math.round(health.hydration_ml) + " ml"]);
+        }
+        var workouts = Array.isArray(health.workouts) ? health.workouts : [];
+        if (!rows.length && !workouts.length) return;
+        var box = document.createElement("div");
+        box.className = "logged-health";
+        var title = document.createElement("p");
+        title.className = "label";
+        title.textContent = "Samsung Health";
+        box.appendChild(title);
+        rows.forEach(function (pair) {
+          var row = document.createElement("div");
+          row.className = "row";
+          var name = document.createElement("span");
+          name.textContent = pair[0];
+          var value = document.createElement("span");
+          value.textContent = pair[1];
+          row.appendChild(name);
+          row.appendChild(value);
+          box.appendChild(row);
+        });
+        workouts.forEach(function (session) {
+          if (!session || typeof session !== "object") return;
+          var minutes = Number(session.minutes) > 0 ? session.minutes + " min" : "under a minute";
+          var when = session.start ? " · " + session.start : "";
+          var row = document.createElement("div");
+          row.className = "row";
+          var name = document.createElement("span");
+          name.textContent = session.type || "Workout";
+          var value = document.createElement("span");
+          value.textContent = minutes + when;
+          row.appendChild(name);
+          row.appendChild(value);
+          box.appendChild(row);
+        });
+        var note = document.createElement("p");
+        note.className = "hint";
+        note.textContent = health.read_at
+          ? "Saved on this day's log. Read at " + health.read_at + "."
+          : "Saved on this day's log from Samsung Health.";
+        box.appendChild(note);
+        card.appendChild(box);
       }
 
       function openEntryEdit(entry, item) {
@@ -4777,6 +4868,14 @@
         } catch (err) {
           showActivityMessage("Health data could not be read. The meal guide still works.", true);
         }
+        try {
+          var today = document.getElementById("viewToday");
+          if (!today || !today.classList.contains("active")) return;
+          if (document.querySelector("#todayCard .entry-edit")) return;
+          renderToday();
+        } catch (err) {
+          /* The Health tab still shows the reading if the log card cannot refresh. */
+        }
       }
 
       function paintActivity() {
@@ -4805,8 +4904,8 @@
         var intro = document.createElement("p");
         intro.className = "hint";
         intro.textContent = selectedLogDate() === todayKey()
-          ? "Read from Health Connect for today while ShiftFuel is open. Meals are not written back."
-          : "Read from Health Connect for " + formatDay(selectedLogDate()) + ". Meals are not written back.";
+          ? "Read from Health Connect for today while ShiftFuel is open. Steps, calories, and workouts are saved on this day's log. Meals are not written back."
+          : "Read from Health Connect for " + formatDay(selectedLogDate()) + ". Steps, calories, and workouts are saved on this day's log. Meals are not written back.";
         box.appendChild(intro);
 
         var stepsAreReading = !!(MODES[activeMode] && MODES[activeMode].stepsAreReading);
