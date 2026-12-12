@@ -33,7 +33,6 @@ Needs JDK 17+.
 - JavaScript / DOM storage enabled; bundled file access only
 - `http(s)` restaurant nutrition calculator links open in the system browser
 - Edge-to-edge system bar insets (SDK 36) and back-gesture WebView history
-- Pull-to-refresh reloads the local guide
 
 ## Editing the guide
 

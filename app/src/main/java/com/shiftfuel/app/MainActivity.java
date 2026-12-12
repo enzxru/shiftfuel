@@ -4,7 +4,6 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
-import android.graphics.Bitmap;
 import android.graphics.drawable.ColorDrawable;
 import android.net.ConnectivityManager;
 import android.net.Network;
@@ -34,8 +33,6 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
-import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
-
 import org.json.JSONObject;
 
 import java.util.Locale;
@@ -57,7 +54,7 @@ public class MainActivity extends AppCompatActivity {
     private static final long ACTIVITY_REFRESH_MS = 30_000L;
 
     private WebView webView;
-    private SwipeRefreshLayout swipeRefresh;
+    private View webHost;
     private int safeTopCss;
     private int safeRightCss;
     private int safeBottomCss;
@@ -90,7 +87,7 @@ public class MainActivity extends AppCompatActivity {
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         setContentView(R.layout.activity_main);
 
-        swipeRefresh = findViewById(R.id.swipeRefresh);
+        webHost = findViewById(R.id.webHost);
         webView = findViewById(R.id.webView);
 
         applyEdgeToEdgeInsets();
@@ -99,7 +96,6 @@ public class MainActivity extends AppCompatActivity {
         configureWebView();
         configureBackNavigation();
 
-        swipeRefresh.setOnRefreshListener(webView::reload);
         webView.clearCache(true);
         if (isNetworkAvailable()) {
             webView.loadUrl(LIVE_URL);
@@ -126,7 +122,7 @@ public class MainActivity extends AppCompatActivity {
                 keyboard = imeBottom;
                 bottomPx = 0;
             }
-            swipeRefresh.setPadding(0, 0, 0, keyboard);
+            webHost.setPadding(0, 0, 0, keyboard);
             float density = getResources().getDisplayMetrics().density;
             if (density <= 0f) {
                 density = 1f;
@@ -148,10 +144,6 @@ public class MainActivity extends AppCompatActivity {
         getWindow().setBackgroundDrawable(new ColorDrawable(canvas));
         if (webView != null) {
             webView.setBackgroundColor(canvas);
-        }
-        if (swipeRefresh != null) {
-            swipeRefresh.setProgressBackgroundColorSchemeColor(dark ? 0xFF1C1C1E : 0xFFFFFFFF);
-            swipeRefresh.setColorSchemeColors(dark ? 0xFF4DA3FF : 0xFF0381FE);
         }
         WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(
                 getWindow(),
@@ -212,13 +204,7 @@ public class MainActivity extends AppCompatActivity {
             }
 
             @Override
-            public void onPageStarted(WebView view, String url, Bitmap favicon) {
-                swipeRefresh.setRefreshing(true);
-            }
-
-            @Override
             public void onPageFinished(WebView view, String url) {
-                swipeRefresh.setRefreshing(false);
                 publishScreenInsets();
             }
 
@@ -229,7 +215,6 @@ public class MainActivity extends AppCompatActivity {
                     WebResourceError error
             ) {
                 if (request != null && request.isForMainFrame()) {
-                    swipeRefresh.setRefreshing(false);
                     if (!isFallbackUrl(request.getUrl())) {
                         view.loadUrl(FALLBACK_URL);
                     }
