@@ -56,6 +56,99 @@ public class MainActivity extends AppCompatActivity {
     /** How often to re-read Health Connect while ShiftFuel is in the foreground. */
     private static final long ACTIVITY_REFRESH_MS = 30_000L;
 
+    /**
+     * Paints the share line. If this page was published before the line existed,
+     * inserts it so the installed app can still show whether ShiftIron acked.
+     */
+    private static final String SHARE_STATUS_SCRIPT = """
+            (function () {
+              function clock(epoch) {
+                var n = Number(epoch) || 0;
+                if (!n) return "";
+                try {
+                  return new Date(n).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+                } catch (err) {
+                  return "";
+                }
+              }
+              function when(epoch, date) {
+                var time = clock(epoch);
+                if (!date) return time;
+                var now = new Date();
+                var month = now.getMonth() + 1;
+                var day = now.getDate();
+                var today = now.getFullYear() + "-" + (month < 10 ? "0" : "") + month + "-" + (day < 10 ? "0" : "") + day;
+                if (date === today) return time;
+                return date + " " + time;
+              }
+              function paint(status) {
+                var sentEl = document.getElementById("shareSent");
+                var ackEl = document.getElementById("shareAck");
+                if (!sentEl || !ackEl) return;
+                if (ackEl.classList) ackEl.classList.remove("received");
+                if (!status || status.sent !== true) {
+                  sentEl.textContent = "No meal sent";
+                  ackEl.textContent = "Not received yet";
+                  return;
+                }
+                var sentWhen = when(status.sent_epoch, status.sent_date);
+                sentEl.textContent = sentWhen ? ("Last meal sent " + sentWhen) : "Last meal sent";
+                if (status.received === true) {
+                  var gotWhen = when(status.received_epoch, status.sent_date);
+                  ackEl.textContent = gotWhen ? ("ShiftIron received it " + gotWhen) : "ShiftIron received it";
+                  if (ackEl.classList) ackEl.classList.add("received");
+                } else {
+                  ackEl.textContent = "Not received yet";
+                }
+              }
+              function readStatus() {
+                if (!window.ShiftFuel || typeof window.ShiftFuel.getShareStatus !== "function") return null;
+                try { return JSON.parse(window.ShiftFuel.getShareStatus()); }
+                catch (err) { return null; }
+              }
+              function runCheck() {
+                if (!window.ShiftFuel || typeof window.ShiftFuel.checkShare !== "function") {
+                  paint(null);
+                  return;
+                }
+                try { paint(JSON.parse(window.ShiftFuel.checkShare())); }
+                catch (err) { paint(null); }
+              }
+              var existed = !!document.getElementById("shareStatus");
+              if (!existed) {
+                var host = document.querySelector(".wrap") || document.body;
+                var block = document.createElement("div");
+                block.className = "share-status";
+                block.id = "shareStatus";
+                block.setAttribute("aria-live", "polite");
+                block.innerHTML = '<p id="shareSent">No meal sent</p><p id="shareAck">Not received yet</p><button type="button" class="log-btn" id="checkShare">Check share</button>';
+                var anchor = document.querySelector(".day-switch");
+                if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(block, anchor.nextSibling);
+                else host.insertBefore(block, host.firstChild);
+                var oldSync = document.getElementById("syncShiftIron");
+                if (oldSync && oldSync.parentNode) {
+                  var fresh = oldSync.cloneNode(true);
+                  oldSync.parentNode.replaceChild(fresh, oldSync);
+                  fresh.title = "Check share";
+                  fresh.setAttribute("aria-label", "Check share");
+                  fresh.addEventListener("click", function (event) {
+                    event.preventDefault();
+                    runCheck();
+                  });
+                }
+              }
+              var button = document.getElementById("checkShare");
+              if (button && button.dataset.shareBound !== "1") {
+                button.dataset.shareBound = "1";
+                button.addEventListener("click", runCheck);
+              }
+              if (typeof window.ShiftFuelPaintShare !== "function") {
+                window.ShiftFuelPaintShare = function () { paint(readStatus()); };
+              }
+              window.ShiftFuelPaintShare();
+            })();
+            """;
+
     private WebView webView;
     private SwipeRefreshLayout swipeRefresh;
     private int safeTopCss;
@@ -220,6 +313,7 @@ public class MainActivity extends AppCompatActivity {
             public void onPageFinished(WebView view, String url) {
                 swipeRefresh.setRefreshing(false);
                 publishScreenInsets();
+                publishShareStatus();
             }
 
             @Override
@@ -354,14 +448,29 @@ public class MainActivity extends AppCompatActivity {
         if (shiftFuelBridge != null) {
             shiftFuelBridge.onHostResume();
         }
+        ShiftIronSyncBroadcaster.setShareListener(this::publishShareStatus);
+        publishShareStatus();
         activityRefreshHandler.removeCallbacks(activityRefreshTick);
         activityRefreshHandler.post(activityRefreshTick);
     }
 
     @Override
     protected void onPause() {
+        ShiftIronSyncBroadcaster.setShareListener(null);
         activityRefreshHandler.removeCallbacks(activityRefreshTick);
         super.onPause();
+    }
+
+    private void publishShareStatus() {
+        if (webView == null) {
+            return;
+        }
+        webView.post(() -> {
+            if (webView == null) {
+                return;
+            }
+            webView.evaluateJavascript(SHARE_STATUS_SCRIPT, null);
+        });
     }
 
     private void refreshActivityOnPage() {
@@ -386,6 +495,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        ShiftIronSyncBroadcaster.setShareListener(null);
         activityRefreshHandler.removeCallbacks(activityRefreshTick);
         if (webView != null) {
             webView.destroy();

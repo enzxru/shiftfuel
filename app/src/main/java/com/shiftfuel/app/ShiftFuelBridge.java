@@ -205,6 +205,29 @@ final class ShiftFuelBridge {
         }
     }
 
+    /** Sends today's log again. The returned status is unreceived until ShiftIron acks it. */
+    @JavascriptInterface
+    public String checkShare() {
+        try {
+            String today = MealLogDb.today();
+            return ShiftIronSyncBroadcaster.checkShare(appContext, today, db.getLog(today));
+        } catch (RuntimeException ex) {
+            Log.w(TAG, "ShiftIron share check skipped", ex);
+            return ShiftIronSyncBroadcaster.describeShare(appContext);
+        }
+    }
+
+    /** Last meal send, and whether ShiftIron has acked that date. */
+    @JavascriptInterface
+    public String getShareStatus() {
+        try {
+            return ShiftIronSyncBroadcaster.describeShare(appContext);
+        } catch (RuntimeException ex) {
+            Log.w(TAG, "ShiftIron share status skipped", ex);
+            return "{\"ok\":false,\"sent\":false,\"received\":false}";
+        }
+    }
+
     /** Shift for one local date: a saved tap, or the weekday default. */
     @JavascriptInterface
     public String getShiftType(String date) {
