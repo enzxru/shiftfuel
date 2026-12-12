@@ -114,28 +114,24 @@ public class MainActivity extends AppCompatActivity {
                 try { paint(JSON.parse(window.ShiftFuel.checkShare())); }
                 catch (err) { paint(null); }
               }
-              var existed = !!document.getElementById("shareStatus");
-              if (!existed) {
-                var host = document.querySelector(".wrap") || document.body;
-                var block = document.createElement("div");
-                block.className = "share-status";
-                block.id = "shareStatus";
-                block.setAttribute("aria-live", "polite");
-                block.innerHTML = '<p id="shareSent">No meal sent</p><p id="shareAck">Not received yet</p><button type="button" class="log-btn" id="checkShare">Check share</button>';
-                var anchor = document.querySelector(".day-switch");
-                if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(block, anchor.nextSibling);
-                else host.insertBefore(block, host.firstChild);
-                var oldSync = document.getElementById("syncShiftIron");
-                if (oldSync && oldSync.parentNode) {
-                  var fresh = oldSync.cloneNode(true);
-                  oldSync.parentNode.replaceChild(fresh, oldSync);
-                  fresh.title = "Check share";
-                  fresh.setAttribute("aria-label", "Check share");
-                  fresh.addEventListener("click", function (event) {
-                    event.preventDefault();
-                    runCheck();
-                  });
+              var today = document.getElementById("viewToday");
+              if (today) {
+                var block = document.getElementById("shareStatus");
+                if (!block) {
+                  block = document.createElement("div");
+                  block.className = "share-status";
+                  block.id = "shareStatus";
+                  block.setAttribute("aria-live", "polite");
+                  block.style.cssText = "display:flex;align-items:center;gap:8px;margin:0 0 8px;";
+                  block.innerHTML = '<div class="share-copy" style="flex:1;min-width:0;"><p id="shareSent" style="margin:0;font-size:0.75rem;line-height:1.25;">No meal sent</p><p id="shareAck" style="margin:0;font-size:0.75rem;line-height:1.25;">Not received yet</p></div><button type="button" class="share-check" id="checkShare" style="appearance:none;border:0;border-radius:999px;min-height:28px;padding:2px 10px;font:inherit;font-size:0.75rem;font-weight:700;">Check share</button>';
                 }
+                if (!today.contains(block)) {
+                  var title = today.querySelector(".section-title");
+                  if (title && title.nextSibling) title.parentNode.insertBefore(block, title.nextSibling);
+                  else today.insertBefore(block, today.firstChild);
+                }
+                var oldSync = document.getElementById("syncShiftIron");
+                if (oldSync) oldSync.remove();
               }
               var button = document.getElementById("checkShare");
               if (button && button.dataset.shareBound !== "1") {

@@ -240,15 +240,22 @@
     }
 
     .share-status {
-      display: grid;
-      gap: 2px;
-      margin: 0 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 8px;
+    }
+
+    .share-copy {
+      flex: 1;
+      min-width: 0;
     }
 
     .share-status p {
       margin: 0;
       color: var(--text-dim);
-      font-size: 0.82rem;
+      font-size: 0.75rem;
+      line-height: 1.25;
     }
 
     .share-status .received {
@@ -256,8 +263,19 @@
       font-weight: 700;
     }
 
-    .share-status .log-btn {
-      margin-top: 8px;
+    .share-check {
+      appearance: none;
+      border: 0;
+      background: var(--chip-bg);
+      color: var(--text);
+      border-radius: 999px;
+      min-height: 28px;
+      padding: 2px 10px;
+      font: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      flex: none;
+      cursor: pointer;
     }
 
     .modes { display: grid; gap: 16px; }
@@ -1432,12 +1450,6 @@
       <p class="hint" id="dayNote"></p>
     </div>
 
-    <div class="share-status" id="shareStatus" aria-live="polite">
-      <p id="shareSent">No meal sent</p>
-      <p id="shareAck">Not received yet</p>
-      <button type="button" class="log-btn" id="checkShare">Check share</button>
-    </div>
-
     <div id="viewGuide" class="view active">
       <div class="shift-window">
         <strong>Shift Window</strong>
@@ -2138,10 +2150,14 @@
           <h2 id="today-heading">Today</h2>
           <span class="title-side">
             <span id="todayDate"></span>
-            <button type="button" class="sync-iron" id="syncShiftIron" aria-label="Check share" title="Check share">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-13.7 5.6"/><path d="M4 12a8 8 0 0 1 13.7-5.6"/><path d="M16 4h2.5v2.5"/><path d="M8 20H5.5v-2.5"/></svg>
-            </button>
           </span>
+        </div>
+        <div class="share-status" id="shareStatus" aria-live="polite">
+          <div class="share-copy">
+            <p id="shareSent">No meal sent</p>
+            <p id="shareAck">Not received yet</p>
+          </div>
+          <button type="button" class="share-check" id="checkShare">Check share</button>
         </div>
         <div class="today-card" id="todayShell">
           <div class="shift-picker" role="radiogroup" aria-label="Shift">
@@ -5162,18 +5178,6 @@
       if (checkShareButton) {
         checkShareButton.dataset.shareBound = "1";
         checkShareButton.addEventListener("click", function () {
-          checkShare();
-        });
-      }
-      var syncShiftIron = document.getElementById("syncShiftIron");
-      if (syncShiftIron) {
-        syncShiftIron.dataset.shareBound = "1";
-        syncShiftIron.addEventListener("click", function () {
-          if (!window.ShiftFuel || typeof window.ShiftFuel.checkShare !== "function") {
-            syncShiftIron.title = "Needs app update";
-            paintShare(null);
-            return;
-          }
           checkShare();
         });
       }
