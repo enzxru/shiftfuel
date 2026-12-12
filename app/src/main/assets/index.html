@@ -871,6 +871,46 @@
       gap: 12px;
     }
 
+    .shift-picker {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .today-card > .shift-picker {
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .shift-option {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border-radius: 12px;
+      min-height: 44px;
+      padding: 6px 4px;
+      font: inherit;
+      font-size: 0.68rem;
+      font-weight: 700;
+      line-height: 1.15;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .shift-option.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .shift-option:active { opacity: 0.85; }
+
+    #todayCard {
+      display: grid;
+      gap: 16px;
+    }
+
     .day-switch {
       margin: 0 0 18px;
     }
@@ -1066,6 +1106,38 @@
       font-size: 0.72rem;
       line-height: 1.3;
     }
+
+    .logged-health {
+      display: grid;
+      gap: 8px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+
+    .logged-health .label {
+      margin: 0;
+      color: var(--text-dim);
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .logged-health .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      font-size: 0.92rem;
+    }
+
+    .logged-health .row span:last-child {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .logged-health .hint { margin: 0; }
 
     .today-list {
       display: grid;
@@ -2044,8 +2116,16 @@
             </button>
           </span>
         </div>
-        <div class="today-card" id="todayCard" aria-live="polite">
-          <p class="hint">Meal logging needs the latest ShiftFuel app. This guide still works.</p>
+        <div class="today-card" id="todayShell">
+          <div class="shift-picker" role="radiogroup" aria-label="Shift">
+            <button type="button" class="shift-option" data-shift="DAY_OFF" role="radio" aria-checked="false" aria-label="Day Off">Day Off</button>
+            <button type="button" class="shift-option" data-shift="CONTROL_CENTER" role="radio" aria-checked="false" aria-label="Control Center">Control Center</button>
+            <button type="button" class="shift-option" data-shift="INTERIOR_TOUR" role="radio" aria-checked="false" aria-label="5k Tour">5k Tour</button>
+            <button type="button" class="shift-option" data-shift="VEHICLE_PATROL" role="radio" aria-checked="false" aria-label="10k Patrol">10k Patrol</button>
+          </div>
+          <div id="todayCard" aria-live="polite">
+            <p class="hint">Meal logging needs the latest ShiftFuel app. This guide still works.</p>
+          </div>
         </div>
       </section>
     </div>
@@ -2077,10 +2157,18 @@
           <h2 id="health-heading">Health</h2>
           <span>Samsung Health</span>
         </div>
-        <div class="today-card" id="activityBox">
-          <p class="activity-steps">Samsung Health</p>
-          <p class="hint">Steps and the rest of Health Connect show here in the ShiftFuel app. The meal guide still works.</p>
-          <button type="button" class="log-btn" id="activityConnect">Connect</button>
+        <div class="today-card" id="activityCard">
+          <div class="shift-picker" role="radiogroup" aria-label="Shift">
+            <button type="button" class="shift-option" data-shift="DAY_OFF" role="radio" aria-checked="false" aria-label="Day Off">Day Off</button>
+            <button type="button" class="shift-option" data-shift="CONTROL_CENTER" role="radio" aria-checked="false" aria-label="Control Center">Control Center</button>
+            <button type="button" class="shift-option" data-shift="INTERIOR_TOUR" role="radio" aria-checked="false" aria-label="5k Tour">5k Tour</button>
+            <button type="button" class="shift-option" data-shift="VEHICLE_PATROL" role="radio" aria-checked="false" aria-label="10k Patrol">10k Patrol</button>
+          </div>
+          <div id="activityBox">
+            <p class="activity-steps">Samsung Health</p>
+            <p class="hint">Steps and the rest of Health Connect show here in the ShiftFuel app. The meal guide still works.</p>
+            <button type="button" class="log-btn" id="activityConnect">Connect</button>
+          </div>
         </div>
       </section>
     </div>
@@ -2160,6 +2248,19 @@
       var STEP_REFERENCE = 10000;
 
       var activeMode = "control";
+      var SHIFT_BY_TYPE = {
+        DAY_OFF: "dayoff",
+        CONTROL_CENTER: "control",
+        INTERIOR_TOUR: "tour",
+        VEHICLE_PATROL: "patrol"
+      };
+      var SHIFT_BY_MODE = {
+        dayoff: "DAY_OFF",
+        control: "CONTROL_CENTER",
+        tour: "INTERIOR_TOUR",
+        patrol: "VEHICLE_PATROL"
+      };
+      var SHIFT_STORAGE_KEY = "shiftfuel-shift-type";
       var activeFilter = "all";
       var activePlace = "all";
 
@@ -2868,7 +2969,15 @@
 
       modeButtons.forEach(function (btn) {
         btn.addEventListener("click", function () {
-          setMode(btn.getAttribute("data-mode"));
+          var type = SHIFT_BY_MODE[btn.getAttribute("data-mode")];
+          if (!type) return;
+          chooseShift(type, true);
+        });
+      });
+
+      document.querySelectorAll(".shift-option").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          chooseShift(btn.getAttribute("data-shift"), true);
         });
       });
 
@@ -2963,8 +3072,101 @@
         selectedDate = clampLogDate(key);
         paintDayPicker();
         refreshLogLabels();
+        chooseShift(resolvedShift(selectedLogDate()), false);
         renderToday();
         renderActivity();
+      }
+
+      /**
+       * Weekday default. Mon/Tue 5k tour, Fri/Sat control center,
+       * Sun 10k patrol, Wed/Thu day off. A saved tap replaces this for that date only.
+       */
+      function weekdayShift(key) {
+        var parts = String(key || "").split("-");
+        var date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        if (isNaN(date.getTime())) return "DAY_OFF";
+        var day = date.getDay();
+        if (day === 1 || day === 2) return "INTERIOR_TOUR";
+        if (day === 5 || day === 6) return "CONTROL_CENTER";
+        if (day === 0) return "VEHICLE_PATROL";
+        return "DAY_OFF";
+      }
+
+      function readShiftOverrides() {
+        try {
+          var raw = localStorage.getItem(SHIFT_STORAGE_KEY);
+          var parsed = raw ? JSON.parse(raw) : {};
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+          return parsed;
+        } catch (err) {
+          return {};
+        }
+      }
+
+      function resolvedShift(date) {
+        var stored = readShiftOverrides()[date];
+        if (window.ShiftFuel && typeof window.ShiftFuel.getShiftType === "function") {
+          try {
+            var raw = window.ShiftFuel.getShiftType(date);
+            var parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
+            if (parsed && SHIFT_BY_TYPE[parsed.shift_type]) {
+              if (parsed.override === true || !SHIFT_BY_TYPE[stored]) {
+                if (parsed.override === true && stored !== parsed.shift_type) {
+                  try {
+                    var saved = readShiftOverrides();
+                    saved[date] = parsed.shift_type;
+                    localStorage.setItem(SHIFT_STORAGE_KEY, JSON.stringify(saved));
+                  } catch (err) {
+                    /* The app copy is already the one that gets broadcast. */
+                  }
+                }
+                return parsed.shift_type;
+              }
+              saveShift(date, stored);
+              return stored;
+            }
+          } catch (err) {
+            /* Use the choice saved in the page, then the weekday default. */
+          }
+        }
+        if (SHIFT_BY_TYPE[stored]) return stored;
+        return weekdayShift(date);
+      }
+
+      function paintShiftPicker(type) {
+        document.querySelectorAll(".shift-option").forEach(function (btn) {
+          var on = btn.getAttribute("data-shift") === type;
+          btn.classList.toggle("active", on);
+          btn.setAttribute("aria-checked", on ? "true" : "false");
+        });
+      }
+
+      function saveShift(date, type) {
+        if (!SHIFT_BY_TYPE[type]) return;
+        try {
+          var saved = readShiftOverrides();
+          saved[date] = type;
+          localStorage.setItem(SHIFT_STORAGE_KEY, JSON.stringify(saved));
+        } catch (err) {
+          /* The choice still shows, and the app keeps its own copy. */
+        }
+        if (window.ShiftFuel && typeof window.ShiftFuel.setShiftType === "function") {
+          try {
+            window.ShiftFuel.setShiftType(date, type);
+          } catch (err) {
+            /* The next meal or step sync sends the stored shift. */
+          }
+        }
+      }
+
+      function chooseShift(type, persist) {
+        if (!SHIFT_BY_TYPE[type]) return;
+        setMode(SHIFT_BY_TYPE[type]);
+        paintShiftPicker(type);
+        if (!persist) return;
+        saveShift(selectedLogDate(), type);
+        var health = document.getElementById("viewHealth");
+        if (health && health.classList.contains("active")) renderActivity();
       }
 
       function paintDayPicker() {
@@ -3097,6 +3299,7 @@
           aria: "Fat " + totals.fat + " grams. Target " + FAT_GOAL + ". Yellow from 75 through 85. Red only above 85"
         }));
         card.appendChild(meters);
+        paintLoggedHealth(card, log.health);
 
         if (!entries.length) {
           var empty = document.createElement("p");
@@ -3143,6 +3346,64 @@
           list.appendChild(item);
         });
         card.appendChild(list);
+      }
+
+      function paintLoggedHealth(card, health) {
+        if (!health || typeof health !== "object") return;
+        var rows = [];
+        if (typeof health.steps === "number") rows.push(["Steps", fmt(health.steps)]);
+        if (typeof health.active_kcal === "number") rows.push(["Active calories", fmt(health.active_kcal) + " kcal"]);
+        if (typeof health.total_kcal === "number") rows.push(["Calories burned", fmt(health.total_kcal) + " kcal"]);
+        if (typeof health.distance_m === "number") {
+          rows.push(["Distance", (health.distance_m / 1609.344).toFixed(2) + " mi"]);
+        }
+        if (typeof health.floors === "number") {
+          var floors = Math.round(health.floors * 10) / 10;
+          rows.push(["Floors", floors === Math.round(floors) ? String(Math.round(floors)) : String(floors)]);
+        }
+        if (typeof health.hydration_ml === "number") {
+          rows.push(["Hydration", Math.round(health.hydration_ml) + " ml"]);
+        }
+        var workouts = Array.isArray(health.workouts) ? health.workouts : [];
+        if (!rows.length && !workouts.length) return;
+        var box = document.createElement("div");
+        box.className = "logged-health";
+        var title = document.createElement("p");
+        title.className = "label";
+        title.textContent = "Samsung Health";
+        box.appendChild(title);
+        rows.forEach(function (pair) {
+          var row = document.createElement("div");
+          row.className = "row";
+          var name = document.createElement("span");
+          name.textContent = pair[0];
+          var value = document.createElement("span");
+          value.textContent = pair[1];
+          row.appendChild(name);
+          row.appendChild(value);
+          box.appendChild(row);
+        });
+        workouts.forEach(function (session) {
+          if (!session || typeof session !== "object") return;
+          var minutes = Number(session.minutes) > 0 ? session.minutes + " min" : "under a minute";
+          var when = session.start ? " · " + session.start : "";
+          var row = document.createElement("div");
+          row.className = "row";
+          var name = document.createElement("span");
+          name.textContent = session.type || "Workout";
+          var value = document.createElement("span");
+          value.textContent = minutes + when;
+          row.appendChild(name);
+          row.appendChild(value);
+          box.appendChild(row);
+        });
+        var note = document.createElement("p");
+        note.className = "hint";
+        note.textContent = health.read_at
+          ? "Saved on this day's log. Read at " + health.read_at + "."
+          : "Saved on this day's log from Samsung Health.";
+        box.appendChild(note);
+        card.appendChild(box);
       }
 
       function openEntryEdit(entry, item) {
@@ -4607,6 +4868,14 @@
         } catch (err) {
           showActivityMessage("Health data could not be read. The meal guide still works.", true);
         }
+        try {
+          var today = document.getElementById("viewToday");
+          if (!today || !today.classList.contains("active")) return;
+          if (document.querySelector("#todayCard .entry-edit")) return;
+          renderToday();
+        } catch (err) {
+          /* The Health tab still shows the reading if the log card cannot refresh. */
+        }
       }
 
       function paintActivity() {
@@ -4635,8 +4904,8 @@
         var intro = document.createElement("p");
         intro.className = "hint";
         intro.textContent = selectedLogDate() === todayKey()
-          ? "Read from Health Connect for today while ShiftFuel is open. Meals are not written back."
-          : "Read from Health Connect for " + formatDay(selectedLogDate()) + ". Meals are not written back.";
+          ? "Read from Health Connect for today while ShiftFuel is open. Steps, calories, and workouts are saved on this day's log. Meals are not written back."
+          : "Read from Health Connect for " + formatDay(selectedLogDate()) + ". Steps, calories, and workouts are saved on this day's log. Meals are not written back.";
         box.appendChild(intro);
 
         var stepsAreReading = !!(MODES[activeMode] && MODES[activeMode].stepsAreReading);
@@ -4790,7 +5059,7 @@
         defaultSnack.closest(".combo").classList.add("selected");
       }
       applyPlace("all");
-      setMode("control");
+      chooseShift(resolvedShift(selectedLogDate()), false);
       var activityConnect = document.getElementById("activityConnect");
       if (activityConnect) {
         activityConnect.addEventListener("click", function () {

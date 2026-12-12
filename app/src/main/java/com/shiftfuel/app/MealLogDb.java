@@ -30,7 +30,7 @@ import java.util.regex.Pattern;
 final class MealLogDb extends SQLiteOpenHelper {
 
     private static final String DB_NAME = "shiftfuel.db";
-    private static final int DB_VERSION = 3;
+    private static final int DB_VERSION = 4;
     private static final String TAG = "ShiftFuel";
     private static final Object IMPORT_LOCK = new Object();
     private static volatile boolean catalogReady;
@@ -38,6 +38,11 @@ final class MealLogDb extends SQLiteOpenHelper {
     private static final int NAME_MAX = 120;
     private static final int KCAL_MAX = 20000;
     private static final int MACRO_MAX = 2000;
+
+    private static final String DAY_HEALTH_SQL =
+            "CREATE TABLE IF NOT EXISTS day_health ("
+                    + "local_date TEXT PRIMARY KEY,"
+                    + "payload TEXT NOT NULL)";
 
     private static final String CATALOG_SQL =
             "CREATE TABLE catalog ("
@@ -90,6 +95,7 @@ final class MealLogDb extends SQLiteOpenHelper {
                         + "food_id INTEGER)"
         );
         db.execSQL("CREATE INDEX idx_entries_date ON entries(local_date)");
+        db.execSQL(DAY_HEALTH_SQL);
         db.execSQL(CATALOG_SQL);
         db.execSQL(
                 "CREATE UNIQUE INDEX idx_catalog_barcode ON catalog(barcode) "
@@ -105,6 +111,9 @@ final class MealLogDb extends SQLiteOpenHelper {
                     "CREATE UNIQUE INDEX idx_catalog_barcode ON catalog(barcode) "
                             + "WHERE barcode IS NOT NULL AND barcode != ''"
             );
+        }
+        if (oldVersion < 4) {
+            db.execSQL(DAY_HEALTH_SQL);
         }
     }
 
@@ -190,7 +199,55 @@ final class MealLogDb extends SQLiteOpenHelper {
             put(result, "date", day);
             put(result, "entries", entries);
             put(result, "totals", totals);
+            JSONObject health = readHealth(db, day);
+            if (health != null) {
+                put(result, "health", health);
+            }
             return result.toString();
+        }
+    }
+
+    /** Distinct meal-log dates, oldest first. Used to attach Samsung Health to each day. */
+    List<String> mealDates() {
+        synchronized (lock) {
+            List<String> dates = new ArrayList<>();
+            try (Cursor cursor = getReadableDatabase().rawQuery(
+                    "SELECT DISTINCT local_date FROM entries ORDER BY local_date",
+                    null
+            )) {
+                while (cursor.moveToNext()) {
+                    String day = cursor.getString(0);
+                    if (day != null && !day.isEmpty()) {
+                        dates.add(day);
+                    }
+                }
+            }
+            return dates;
+        }
+    }
+
+    /**
+     * Stores Samsung Health values that were actually returned for this date.
+     * An empty payload removes any previous reading so a day with no data
+     * does not keep an old number.
+     */
+    void replaceHealth(String date, String recordedJson) {
+        synchronized (lock) {
+            String day = requireDate(date);
+            JSONObject clean = sanitizeHealth(recordedJson);
+            SQLiteDatabase db = getWritableDatabase();
+            if (clean == null) {
+                int removed = db.delete("day_health", "local_date = ?", new String[]{day});
+                if (removed > 0) {
+                    touchArchive(db);
+                }
+                return;
+            }
+            ContentValues values = new ContentValues();
+            values.put("local_date", day);
+            values.put("payload", clean.toString());
+            db.insertWithOnConflict("day_health", null, values, SQLiteDatabase.CONFLICT_REPLACE);
+            touchArchive(db);
         }
     }
 
@@ -448,10 +505,24 @@ final class MealLogDb extends SQLiteOpenHelper {
                 entries.put(entry);
             }
         }
+        JSONArray healthDays = new JSONArray();
+        try (Cursor cursor = db.query("day_health", null, null, null, null, null, "local_date ASC")) {
+            while (cursor.moveToNext()) {
+                String day = cursor.getString(cursor.getColumnIndexOrThrow("local_date"));
+                String payload = cursor.getString(cursor.getColumnIndexOrThrow("payload"));
+                JSONObject health = sanitizeHealth(payload);
+                if (health == null || day == null) {
+                    continue;
+                }
+                put(health, "date", day);
+                healthDays.put(health);
+            }
+        }
         JSONObject root = new JSONObject();
         put(root, "version", 1);
         put(root, "foods", foods);
         put(root, "entries", entries);
+        put(root, "health", healthDays);
         return root.toString();
     }
 
@@ -527,11 +598,169 @@ final class MealLogDb extends SQLiteOpenHelper {
                     Log.w(TAG, "Skipped a saved meal", ex);
                 }
             }
+            if (root.has("health") && !root.isNull("health")) {
+                JSONArray healthDays = root.optJSONArray("health");
+                db.delete("day_health", null, null);
+                if (healthDays != null) {
+                    for (int i = 0; i < healthDays.length(); i++) {
+                        JSONObject day = healthDays.optJSONObject(i);
+                        if (day == null) {
+                            continue;
+                        }
+                        try {
+                            String date = requireDate(day.optString("date", ""));
+                            JSONObject clean = sanitizeHealth(day.toString());
+                            if (clean == null) {
+                                continue;
+                            }
+                            ContentValues values = new ContentValues();
+                            values.put("local_date", date);
+                            values.put("payload", clean.toString());
+                            db.insertWithOnConflict(
+                                    "day_health",
+                                    null,
+                                    values,
+                                    SQLiteDatabase.CONFLICT_REPLACE
+                            );
+                            restored++;
+                        } catch (IllegalArgumentException ex) {
+                            Log.w(TAG, "Skipped a saved health day", ex);
+                        }
+                    }
+                }
+            }
             db.setTransactionSuccessful();
             return restored;
         } finally {
             db.endTransaction();
         }
+    }
+
+    private JSONObject readHealth(SQLiteDatabase db, String day) {
+        try (Cursor cursor = db.query(
+                "day_health",
+                new String[]{"payload"},
+                "local_date = ?",
+                new String[]{day},
+                null,
+                null,
+                null
+        )) {
+            if (!cursor.moveToFirst()) {
+                return null;
+            }
+            return sanitizeHealth(cursor.getString(0));
+        }
+    }
+
+    /** Keeps only numbers and workouts Health Connect actually returned. */
+    private static JSONObject sanitizeHealth(String json) {
+        if (json == null || json.trim().isEmpty()) {
+            return null;
+        }
+        JSONObject raw;
+        try {
+            raw = new JSONObject(json);
+        } catch (org.json.JSONException ex) {
+            return null;
+        }
+        JSONObject clean = new JSONObject();
+        copyWhole(raw, clean, "steps", 1_000_000L);
+        copyWhole(raw, clean, "active_kcal", 50_000L);
+        copyWhole(raw, clean, "total_kcal", 50_000L);
+        copyDecimal(raw, clean, "distance_m", 500_000d);
+        copyDecimal(raw, clean, "floors", 10_000d);
+        copyDecimal(raw, clean, "hydration_ml", 50_000d);
+        JSONArray workouts = sanitizeWorkouts(raw.optJSONArray("workouts"));
+        if (workouts != null) {
+            put(clean, "workouts", workouts);
+        }
+        if (clean.length() == 0) {
+            return null;
+        }
+        String readAt = clip(raw.optString("read_at", ""), 32);
+        if (!readAt.isEmpty()) {
+            put(clean, "read_at", readAt);
+        }
+        return clean;
+    }
+
+    private static void copyWhole(JSONObject raw, JSONObject clean, String key, long max) {
+        Double value = finite(raw, key, max);
+        if (value == null) {
+            return;
+        }
+        put(clean, key, value.longValue());
+    }
+
+    private static void copyDecimal(JSONObject raw, JSONObject clean, String key, double max) {
+        Double value = finite(raw, key, max);
+        if (value == null) {
+            return;
+        }
+        put(clean, key, value);
+    }
+
+    private static Double finite(JSONObject raw, String key, double max) {
+        if (!raw.has(key) || raw.isNull(key)) {
+            return null;
+        }
+        double value;
+        try {
+            value = raw.getDouble(key);
+        } catch (org.json.JSONException ex) {
+            return null;
+        }
+        if (Double.isNaN(value) || Double.isInfinite(value) || value < 0 || value > max) {
+            return null;
+        }
+        return value;
+    }
+
+    private static JSONArray sanitizeWorkouts(JSONArray raw) {
+        if (raw == null) {
+            return null;
+        }
+        JSONArray clean = new JSONArray();
+        int limit = Math.min(raw.length(), 20);
+        for (int i = 0; i < limit; i++) {
+            JSONObject item = raw.optJSONObject(i);
+            if (item == null) {
+                continue;
+            }
+            String type = item.optString("type", "").replace('\n', ' ').replace('\r', ' ').trim();
+            if (type.isEmpty() || type.length() > 80) {
+                continue;
+            }
+            Double minutes = finite(item, "minutes", 24d * 60d);
+            if (minutes == null) {
+                continue;
+            }
+            JSONObject workout = new JSONObject();
+            put(workout, "type", type);
+            put(workout, "minutes", minutes.longValue());
+            String start = clip(item.optString("start", ""), 16);
+            String end = clip(item.optString("end", ""), 16);
+            if (!start.isEmpty()) {
+                put(workout, "start", start);
+            }
+            if (!end.isEmpty()) {
+                put(workout, "end", end);
+            }
+            clean.put(workout);
+        }
+        return clean.length() == 0 ? null : clean;
+    }
+
+    private static String clip(String value, int max) {
+        if (value == null) {
+            return "";
+        }
+        String trimmed = value.replace('\n', ' ').replace('\r', ' ').trim();
+        if (trimmed.length() <= max) {
+            return trimmed;
+        }
+        return trimmed.substring(0, max);
     }
 
     private static String foodKey(JSONObject food) {

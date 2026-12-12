@@ -6,10 +6,15 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import org.json.JSONObject
+import java.util.Calendar
+import java.util.Locale
+import java.util.TimeZone
 
 /**
- * Sends today's stored meal totals and the latest on-screen step count to ShiftIron.
- * Totals come from the meal log JSON. Unknown steps go out as 0.
+ * Sends today's stored meal totals, the latest on-screen step count, and the
+ * day's shift type to ShiftIron. Totals come from the meal log JSON. Unknown
+ * steps go out as 0. The shift type is a manual choice stored for that date,
+ * or the weekday default when the day has no choice yet.
  */
 object ShiftIronSyncBroadcaster {
 
@@ -19,6 +24,17 @@ object ShiftIronSyncBroadcaster {
     private const val CALORIE_CEILING = 2000
     private const val FAT_HARD_CAP_G = 85f
     private const val FOOD_COALESCE_MS = 200L
+    private const val SHIFT_PREFS = "shiftfuel-shift"
+    private const val DAY_OFF = "DAY_OFF"
+    private const val CONTROL_CENTER = "CONTROL_CENTER"
+    private const val INTERIOR_TOUR = "INTERIOR_TOUR"
+    private const val VEHICLE_PATROL = "VEHICLE_PATROL"
+
+    private val SHIFT_TYPES = setOf(DAY_OFF, CONTROL_CENTER, INTERIOR_TOUR, VEHICLE_PATROL)
+    private val DATE_PATTERN = Regex("""\d{4}-\d{2}-\d{2}""")
+    private val shiftLock = Any()
+    private val shiftOverrides = HashMap<String, String>()
+    private var shiftsLoaded = false
 
     private val main = Handler(Looper.getMainLooper())
     private var pendingFood: Runnable? = null
@@ -83,11 +99,96 @@ object ShiftIronSyncBroadcaster {
         intent.putExtra("fat_g", totals.fat)
         intent.putExtra("fat_hard_cap_g", FAT_HARD_CAP_G)
         intent.putExtra("steps_today", steps)
+        intent.putExtra("shift_type", resolveShift(app, today))
         intent.putExtra("updated_at_epoch", System.currentTimeMillis())
         try {
             app.sendBroadcast(intent)
         } catch (ex: RuntimeException) {
             Log.w(TAG, "ShiftIron update was not sent", ex)
+        }
+    }
+
+    /**
+     * Stores a manual shift for one calendar day. Later broadcasts for that
+     * date keep this choice. Other dates keep their own choice or the weekday default.
+     */
+    @JvmStatic
+    fun rememberShift(context: Context, date: String, shiftType: String) {
+        if (dayOfWeek(date) == null || shiftType !in SHIFT_TYPES) return
+        loadShifts(context)
+        synchronized(shiftLock) {
+            shiftOverrides[date] = shiftType
+        }
+        context.applicationContext
+            .getSharedPreferences(SHIFT_PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putString(date, shiftType)
+            .commit()
+    }
+
+    /** JSON for the page: `{ok, shift_type, override}`. */
+    @JvmStatic
+    fun describeShift(context: Context, date: String): String {
+        val dow = dayOfWeek(date) ?: throw IllegalArgumentException("Date must be YYYY-MM-DD")
+        loadShifts(context)
+        val stored = synchronized(shiftLock) { shiftOverrides[date] }
+        val type = stored ?: defaultShift(dow)
+        return JSONObject()
+            .put("ok", true)
+            .put("shift_type", type)
+            .put("override", stored != null)
+            .toString()
+    }
+
+    private fun resolveShift(context: Context, date: String): String {
+        val dow = dayOfWeek(date) ?: return DAY_OFF
+        loadShifts(context)
+        val stored = synchronized(shiftLock) { shiftOverrides[date] }
+        return stored ?: defaultShift(dow)
+    }
+
+    /**
+     * Mon/Tue interior tour, Fri/Sat control center, Sun vehicle patrol,
+     * Wed/Thu day off.
+     */
+    private fun defaultShift(dayOfWeek: Int): String {
+        return when (dayOfWeek) {
+            Calendar.MONDAY, Calendar.TUESDAY -> INTERIOR_TOUR
+            Calendar.FRIDAY, Calendar.SATURDAY -> CONTROL_CENTER
+            Calendar.SUNDAY -> VEHICLE_PATROL
+            else -> DAY_OFF
+        }
+    }
+
+    private fun loadShifts(context: Context) {
+        synchronized(shiftLock) {
+            if (shiftsLoaded) return
+            val prefs = context.applicationContext.getSharedPreferences(SHIFT_PREFS, Context.MODE_PRIVATE)
+            for ((key, value) in prefs.all) {
+                if (value is String && dayOfWeek(key) != null && value in SHIFT_TYPES) {
+                    shiftOverrides[key] = value
+                }
+            }
+            shiftsLoaded = true
+        }
+    }
+
+    private fun dayOfWeek(date: String): Int? {
+        if (!DATE_PATTERN.matches(date)) return null
+        val year = date.substring(0, 4).toIntOrNull() ?: return null
+        val month = date.substring(5, 7).toIntOrNull() ?: return null
+        val day = date.substring(8, 10).toIntOrNull() ?: return null
+        if (year !in 2000..2100 || month !in 1..12 || day !in 1..31) return null
+        val calendar = Calendar.getInstance(TimeZone.getDefault(), Locale.US)
+        calendar.isLenient = false
+        calendar.clear()
+        calendar.set(Calendar.YEAR, year)
+        calendar.set(Calendar.MONTH, month - 1)
+        calendar.set(Calendar.DAY_OF_MONTH, day)
+        return try {
+            calendar.get(Calendar.DAY_OF_WEEK)
+        } catch (ex: IllegalArgumentException) {
+            null
         }
     }
 
