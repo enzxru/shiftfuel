@@ -1759,6 +1759,9 @@
         <button type="button" class="filter" data-filter="subway" data-zones='["work"]' aria-pressed="false">Subway</button>
         <button type="button" class="filter" data-filter="shakeshack" data-zones='["work"]' aria-pressed="false">Shake Shack</button>
         <button type="button" class="filter" data-filter="habit" data-zones='["work"]' aria-pressed="false">Habit Burger</button>
+        <button type="button" class="filter" data-filter="pizzahut" data-zones='["home","work"]' aria-pressed="false">Pizza Hut</button>
+        <button type="button" class="filter" data-filter="dominos" data-zones='["home","work"]' aria-pressed="false">Domino's</button>
+        <button type="button" class="filter" data-filter="papajohns" data-zones='["home","work"]' aria-pressed="false">Papa John's</button>
         <button type="button" class="filter" data-filter="wingstop" data-zones="[]" aria-pressed="false">Wingstop</button>
         <button type="button" class="filter" data-filter="ellimon" data-zones='["home"]' aria-pressed="false">El Limon</button>
         <button type="button" class="filter" data-filter="tacomar" data-zones='["home"]' aria-pressed="false">Taco Mar</button>
@@ -2080,6 +2083,74 @@
             <p class="name">Double Char with Cheese</p>
             <p class="desc">Plain: Beef, Cheese, Bun Only. No Fries. Diet Coke.</p>
             <p class="line">630 kcal | 44g protein | 42g carbs | 35g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="pizzahut" data-slot="break" data-zones='["home","work"]'>
+        <h3><span class="dot"></span> 6:30 PM · Pizza Hut</h3>
+        <label class="combo" data-slot="break" data-kcal="620" data-p="28" data-c="72" data-f="24">
+          <input type="radio" name="break" value="ph-cheese-2" />
+          <div class="body">
+            <p class="name">2 Slices Large Hand-Tossed Cheese</p>
+            <p class="desc">Plain cheese. No veggies. Diet Coke.</p>
+            <p class="line">620 kcal | 28g protein | 72g carbs | 24g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="930" data-p="42" data-c="108" data-f="36">
+          <input type="radio" name="break" value="ph-cheese-3" />
+          <div class="body">
+            <p class="name">3 Slices Large Hand-Tossed Cheese</p>
+            <p class="desc">Plain cheese. No veggies. Diet Coke.</p>
+            <p class="line">930 kcal | 42g protein | 108g carbs | 36g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="660" data-p="26" data-c="72" data-f="28">
+          <input type="radio" name="break" value="ph-pepperoni-2" />
+          <div class="body">
+            <p class="name">2 Slices Large Hand-Tossed Pepperoni</p>
+            <p class="desc">Pepperoni only. No veggies. Diet Coke.</p>
+            <p class="line">660 kcal | 26g protein | 72g carbs | 28g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="dominos" data-slot="break" data-zones='["home","work"]'>
+        <h3><span class="dot"></span> 6:30 PM · Domino's</h3>
+        <label class="combo" data-slot="break" data-kcal="570" data-p="22" data-c="68" data-f="21">
+          <input type="radio" name="break" value="dom-cheese-2" />
+          <div class="body">
+            <p class="name">2 Slices Large Hand-Tossed Cheese</p>
+            <p class="desc">Plain cheese. No veggies. Diet Coke.</p>
+            <p class="line">570 kcal | 22g protein | 68g carbs | 21g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="855" data-p="33" data-c="102" data-f="31.5">
+          <input type="radio" name="break" value="dom-cheese-3" />
+          <div class="body">
+            <p class="name">3 Slices Large Hand-Tossed Cheese</p>
+            <p class="desc">Plain cheese. No veggies. Diet Coke.</p>
+            <p class="line">855 kcal | 33g protein | 102g carbs | 31.5g fat</p>
+          </div>
+        </label>
+      </div>
+
+      <div class="meal-block" data-restaurant="papajohns" data-slot="break" data-zones='["home","work"]'>
+        <h3><span class="dot"></span> 6:30 PM · Papa John's</h3>
+        <label class="combo" data-slot="break" data-kcal="580" data-p="22" data-c="76" data-f="20">
+          <input type="radio" name="break" value="pj-cheese-2" />
+          <div class="body">
+            <p class="name">2 Slices Large Original Crust Cheese</p>
+            <p class="desc">Plain cheese. No veggies. Diet Coke.</p>
+            <p class="line">580 kcal | 22g protein | 76g carbs | 20g fat</p>
+          </div>
+        </label>
+        <label class="combo" data-slot="break" data-kcal="870" data-p="33" data-c="114" data-f="30">
+          <input type="radio" name="break" value="pj-cheese-3" />
+          <div class="body">
+            <p class="name">3 Slices Large Original Crust Cheese</p>
+            <p class="desc">Plain cheese. No veggies. Diet Coke.</p>
+            <p class="line">870 kcal | 33g protein | 114g carbs | 30g fat</p>
           </div>
         </label>
       </div>
