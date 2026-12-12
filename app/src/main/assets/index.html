@@ -570,11 +570,111 @@
 
     .luxe-sheet-body {
       display: grid;
-      gap: 6px;
+      gap: 10px;
       overflow: auto;
       max-height: calc(92dvh - 64px);
       padding: 0 16px calc(16px + var(--safe-bottom));
       -webkit-overflow-scrolling: touch;
+    }
+
+    .luxe-sheet-body .filters {
+      flex-wrap: wrap;
+      overflow: visible;
+      margin-bottom: 0;
+    }
+
+    .luxe-sheet-body .meal-block { margin-bottom: 8px; }
+
+    .shift-open {
+      appearance: none;
+      width: 100%;
+      text-align: left;
+      border: 0;
+      background: var(--bg-card);
+      color: var(--text);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px 16px;
+      min-height: 64px;
+      cursor: pointer;
+    }
+
+    .shift-open .kicker,
+    .pick h3 {
+      display: block;
+      margin: 0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .shift-open .value {
+      display: block;
+      margin-top: 4px;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .pick {
+      background: var(--bg-card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+
+    .pick .name {
+      margin: 8px 0 4px;
+      font-weight: 700;
+      font-size: 1rem;
+      line-height: 1.3;
+    }
+
+    .pick .line {
+      margin: 8px 0 0;
+      font-size: 0.875rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .combo .desc,
+    .pick .desc,
+    .food-card > .hint {
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .luxe-sheet .desc,
+    .luxe-sheet .hint {
+      display: block;
+      -webkit-line-clamp: unset;
+      overflow: visible;
+    }
+
+    .sheet-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .sheet-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      border-radius: 999px;
+      min-height: 40px;
+      padding: 8px 14px;
+      font: inherit;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
     .luxe-sheet-line {
@@ -2178,6 +2278,7 @@
       var budgetLine = document.getElementById("budgetLine");
       var calorieButtons = document.querySelectorAll("[data-kcal-band]");
       var sortButtons = document.querySelectorAll("[data-sort]");
+      var breakHost = null;
       var breakOrder = [];
       mealBlocks.forEach(function (block) {
         if (block.getAttribute("data-slot") !== "break") return;
@@ -2237,6 +2338,8 @@
         if (!line || !macros) return;
         line.textContent = fmt(macros.kcal) + " kcal | " + fmtGrams(macros.p) + "g protein | " +
           fmtGrams(macros.c) + "g carbs | " + fmtGrams(macros.f) + "g fat";
+        if (typeof combo.syncDetailLine === "function") combo.syncDetailLine();
+        if (combo.classList.contains("selected")) paintPicks();
       }
 
       /* Official finished items from the Taco Bell full nutrition table.
@@ -2732,6 +2835,208 @@
           " · fat " + fmtGrams(total.f) + "g · target " + FAT_GOAL;
         if (budgetLine) budgetLine.textContent = budgetText(total.kcal, total.p, total.c, total.f);
         updateFitHints();
+        paintPicks();
+      }
+
+      function makeSheet(title) {
+        var dialog = document.createElement("dialog");
+        dialog.className = "luxe-sheet";
+        var bar = document.createElement("div");
+        bar.className = "luxe-sheet-bar";
+        var heading = document.createElement("h3");
+        heading.className = "luxe-sheet-title";
+        heading.textContent = title;
+        var done = document.createElement("button");
+        done.type = "button";
+        done.className = "luxe-done";
+        done.textContent = "Done";
+        bar.appendChild(heading);
+        bar.appendChild(done);
+        var body = document.createElement("div");
+        body.className = "luxe-sheet-body";
+        dialog.appendChild(bar);
+        dialog.appendChild(body);
+        document.body.appendChild(dialog);
+        function closeSheet() {
+          if (dialog.open) dialog.close();
+        }
+        done.addEventListener("click", function (event) {
+          event.preventDefault();
+          closeSheet();
+        });
+        dialog.addEventListener("click", function (event) {
+          if (event.target === dialog) closeSheet();
+        });
+        return {
+          dialog: dialog,
+          body: body,
+          open: function () {
+            if (typeof dialog.showModal === "function") dialog.showModal();
+            else dialog.setAttribute("open", "");
+          }
+        };
+      }
+
+      function attachDetailSheet(card, title, nodes) {
+        var sheet = makeSheet(title || "Details");
+        nodes.forEach(function (node) {
+          if (node) sheet.body.appendChild(node);
+        });
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = "sheet-btn";
+        button.textContent = "Details";
+        button.addEventListener("click", function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+          sheet.open();
+        });
+        card.appendChild(button);
+        return sheet;
+      }
+
+      function shiftButtonText() {
+        var mode = MODES[activeMode] || MODES.control;
+        var band = modeBand(activeMode);
+        var kcal = band.min === band.max ? fmt(band.min) : (fmt(band.min) + "–" + fmt(band.max));
+        return mode.label + " · " + kcal + " kcal";
+      }
+
+      function mealButtonText() {
+        var place = activePlace === "home" ? "At Home" : (activePlace === "work" ? "At Work" : "All places");
+        var brand = "All restaurants";
+        filterButtons.forEach(function (btn) {
+          if (btn.classList.contains("active") && btn.getAttribute("data-filter") !== "all") {
+            brand = btn.textContent.trim();
+          }
+        });
+        var sort = activeSort === "protein" ? "Protein" : (activeSort === "calories" ? "Calories" : "Meal order");
+        return place + " · " + brand + " · " + sort;
+      }
+
+      function makePick(slot, title, changeLabel, openChooser) {
+        var card = document.createElement("article");
+        card.className = "pick";
+        card.setAttribute("data-pick", slot);
+        var heading = document.createElement("h3");
+        heading.textContent = title;
+        var name = document.createElement("p");
+        name.className = "name";
+        var desc = document.createElement("p");
+        desc.className = "desc";
+        var line = document.createElement("p");
+        line.className = "line";
+        var actions = document.createElement("div");
+        actions.className = "sheet-actions";
+        var change = document.createElement("button");
+        change.type = "button";
+        change.className = "sheet-btn";
+        change.textContent = changeLabel;
+        if (slot === "break") change.id = "mealChooserLabel";
+        change.addEventListener("click", openChooser);
+        var details = document.createElement("button");
+        details.type = "button";
+        details.className = "sheet-btn";
+        details.textContent = "Details";
+        details.addEventListener("click", function () {
+          var combo = selectedCombo(slot);
+          if (combo && combo.detailSheet) combo.detailSheet.open();
+          else openChooser();
+        });
+        var custom = document.createElement("button");
+        custom.type = "button";
+        custom.className = "sheet-btn";
+        custom.setAttribute("data-customize", "1");
+        custom.textContent = "Customize";
+        custom.hidden = true;
+        custom.addEventListener("click", function () {
+          var combo = selectedCombo(slot);
+          var toggle = combo && combo.querySelector(".luxe .luxe-toggle");
+          if (toggle) toggle.click();
+        });
+        actions.appendChild(change);
+        actions.appendChild(details);
+        actions.appendChild(custom);
+        card.appendChild(heading);
+        card.appendChild(name);
+        card.appendChild(desc);
+        card.appendChild(line);
+        card.appendChild(actions);
+        return card;
+      }
+
+      function paintPicks() {
+        ["preshift", "break", "snack"].forEach(function (slot) {
+          var card = document.querySelector('.pick[data-pick="' + slot + '"]');
+          if (!card) return;
+          var combo = selectedCombo(slot);
+          var name = card.querySelector(".name");
+          var desc = card.querySelector(".desc");
+          var line = card.querySelector(".line");
+          var custom = card.querySelector("[data-customize]");
+          if (!combo) {
+            if (name) name.textContent = slot === "break" ? "No 6:30 meal yet" : "None";
+            if (desc) desc.textContent = slot === "break" ? "Open the list and pick one." : "";
+            if (line) line.textContent = "";
+            if (custom) custom.hidden = true;
+            return;
+          }
+          var sourceName = combo.querySelector(".name");
+          var sourceDesc = combo.querySelector(".desc");
+          var sourceLine = combo.querySelector(".line");
+          if (name) name.textContent = sourceName ? sourceName.textContent : "";
+          if (desc) desc.textContent = sourceDesc ? sourceDesc.textContent : "";
+          if (line) line.textContent = sourceLine ? sourceLine.textContent : "";
+          if (custom) custom.hidden = !combo.querySelector(".luxe .luxe-toggle");
+        });
+        var shift = document.getElementById("shiftOpenValue");
+        if (shift) shift.textContent = shiftButtonText();
+        var mealBtn = document.getElementById("mealChooserLabel");
+        if (mealBtn) mealBtn.textContent = mealButtonText();
+      }
+
+      function mountSheets() {
+        var modeSection = document.getElementById("mode-heading");
+        modeSection = modeSection ? modeSection.closest("section") : null;
+        if (modeSection) {
+          var shiftSheet = makeSheet("Shift");
+          var opener = document.createElement("button");
+          opener.type = "button";
+          opener.className = "shift-open";
+          opener.id = "shiftOpen";
+          opener.innerHTML = '<span class="kicker">Shift</span><span class="value" id="shiftOpenValue"></span>';
+          opener.addEventListener("click", function () { shiftSheet.open(); });
+          var title = modeSection.querySelector(".section-title");
+          if (title) modeSection.insertBefore(opener, title.nextSibling);
+          else modeSection.appendChild(opener);
+          while (opener.nextSibling) shiftSheet.body.appendChild(opener.nextSibling);
+        }
+
+        var meals = document.getElementById("meals-heading");
+        meals = meals ? meals.closest("section") : null;
+        if (!meals) return;
+        var preSheet = makeSheet("Pre-shift Wawa");
+        var breakSheet = makeSheet("6:30 meal");
+        breakHost = document.createElement("div");
+        var snackSheet = makeSheet("Late snack");
+        var picks = document.createElement("div");
+        picks.className = "picks";
+        picks.appendChild(makePick("preshift", "Pre-shift", "Change Wawa", function () { preSheet.open(); }));
+        picks.appendChild(makePick("break", "6:30 meal", "Choose a meal", function () { breakSheet.open(); }));
+        picks.appendChild(makePick("snack", "Late snack", "Change snack", function () { snackSheet.open(); }));
+        var firstBlock = meals.querySelector(".meal-block");
+        if (firstBlock) meals.insertBefore(picks, firstBlock);
+        else meals.appendChild(picks);
+        Array.prototype.slice.call(meals.querySelectorAll(".filters")).forEach(function (row) {
+          if (row.parentNode === meals) breakSheet.body.appendChild(row);
+        });
+        breakSheet.body.appendChild(breakHost);
+        mealBlocks.forEach(function (block) {
+          var slot = block.getAttribute("data-slot");
+          if (slot === "preshift") preSheet.body.appendChild(block);
+          else if (slot === "snack") snackSheet.body.appendChild(block);
+          else breakHost.appendChild(block);
+        });
       }
 
       function setMode(mode) {
@@ -2790,8 +3095,6 @@
           btn.setAttribute("aria-pressed", on ? "true" : "false");
         });
         var attr = activeSort === "protein" ? "data-p" : "data-kcal";
-        var snack = document.querySelector('.meal-block[data-slot="snack"]');
-        if (!snack) return;
         breakOrder.forEach(function (item) {
           var cards = item.cards.slice();
           if (activeSort !== "meal") {
@@ -2811,9 +3114,11 @@
             return blockMetric(b, attr) - blockMetric(a, attr);
           });
         }
+        if (!breakHost) return;
         blocks.forEach(function (block) {
-          snack.parentNode.insertBefore(block, snack);
+          breakHost.appendChild(block);
         });
+        paintPicks();
       }
 
       function readZones(el) {
@@ -2850,6 +3155,7 @@
             (inPlace(readZones(block)) && (filter === "all" || restaurant === filter));
           block.classList.toggle("hidden", !show);
         });
+        paintPicks();
       }
 
       function applyPlace(place) {
@@ -3588,8 +3894,7 @@
 
         card.appendChild(head);
         card.appendChild(macros);
-        card.appendChild(serving);
-        card.appendChild(actions);
+        attachDetailSheet(card, food.name || "Food", [serving, actions]);
         return card;
       }
 
@@ -4244,8 +4549,7 @@
         card.appendChild(head);
         card.appendChild(rule);
         card.appendChild(line);
-        card.appendChild(serving);
-        card.appendChild(actions);
+        attachDetailSheet(card, base.name || "Details", [serving, actions]);
         return card;
       }
 
@@ -4420,9 +4724,7 @@
         card.appendChild(head);
         if (food.label) card.appendChild(meta);
         card.appendChild(macros);
-        card.appendChild(amountRow);
-        card.appendChild(servingScale);
-        card.appendChild(actions);
+        attachDetailSheet(card, name.textContent || "Details", [amountRow, servingScale, actions]);
         return card;
       }
 
@@ -4754,27 +5056,55 @@
       function mountLogButtons() {
         mountLuxe();
         combos.forEach(function (combo) {
-          if (combo.querySelector(".log-btn")) return;
-          var body = combo.querySelector(".body");
-          if (body && !combo.querySelector(".serves")) {
-            body.appendChild(makeServingBar(function (scale) {
-              combo.setAttribute("data-scale", String(scale));
-              paintComboLine(combo);
-              if (combo.classList.contains("selected")) updateTotals();
-            }));
+          if (combo.querySelector(".log-btn") || combo.detailSheet) return;
+          var nameEl = combo.querySelector(".name");
+          var title = nameEl ? nameEl.textContent.trim() : "Details";
+          var sheet = makeSheet(title);
+          var desc = combo.querySelector(".desc");
+          if (desc) {
+            var copy = document.createElement("p");
+            copy.className = "desc";
+            copy.textContent = desc.textContent;
+            sheet.body.appendChild(copy);
           }
+          var line = document.createElement("p");
+          line.className = "luxe-sheet-line";
+          sheet.body.appendChild(line);
+          combo.syncDetailLine = function () {
+            var source = combo.querySelector(".line");
+            line.textContent = source ? source.textContent : "";
+          };
+          combo.syncDetailLine();
+          sheet.body.appendChild(makeServingBar(function (scale) {
+            combo.setAttribute("data-scale", String(scale));
+            paintComboLine(combo);
+            if (combo.classList.contains("selected")) updateTotals();
+          }));
           var button = document.createElement("button");
           button.type = "button";
           button.className = "log-btn";
           button.textContent = hasMealBridge() ? logTargetLabel("Log this") : "Needs app update";
-          var nameEl = combo.querySelector(".name");
-          button.setAttribute("aria-label", (hasMealBridge() ? "Log " : "Logging unavailable for ") + (nameEl ? nameEl.textContent.trim() : "this combo"));
+          button.setAttribute("aria-label", (hasMealBridge() ? "Log " : "Logging unavailable for ") + title);
           button.addEventListener("click", function (event) {
             event.preventDefault();
             event.stopPropagation();
             logCombo(combo, button);
           });
-          if (body) body.appendChild(button);
+          sheet.body.appendChild(button);
+          var openBtn = document.createElement("button");
+          openBtn.type = "button";
+          openBtn.className = "sheet-btn";
+          openBtn.textContent = "Details";
+          openBtn.addEventListener("click", function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            selectCombo(combo);
+            combo.syncDetailLine();
+            sheet.open();
+          });
+          var body = combo.querySelector(".body");
+          if (body) body.appendChild(openBtn);
+          combo.detailSheet = sheet;
         });
       }
 
@@ -4789,6 +5119,7 @@
         defaultSnack.checked = true;
         defaultSnack.closest(".combo").classList.add("selected");
       }
+      mountSheets();
       applyPlace("all");
       setMode("control");
       var activityConnect = document.getElementById("activityConnect");
@@ -4821,6 +5152,7 @@
       try {
         mountDayPicker();
         mountLogButtons();
+        paintPicks();
         renderToday();
         renderMenu();
         renderCatalog();
