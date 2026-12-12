@@ -34,6 +34,7 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x gradlew
 
+      # assembleDebug signs with signing/debug.keystore from this checkout.
       - name: Build debug APK
         run: ./gradlew assembleDebug
 
