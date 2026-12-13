@@ -122,16 +122,29 @@ public class MainActivity extends AppCompatActivity {
                   block.className = "share-status";
                   block.id = "shareStatus";
                   block.setAttribute("aria-live", "polite");
-                  block.style.cssText = "display:flex;align-items:center;gap:8px;margin:0 0 8px;";
-                  block.innerHTML = '<div class="share-copy" style="flex:1;min-width:0;"><p id="shareSent" style="margin:0;font-size:0.75rem;line-height:1.25;">No meal sent</p><p id="shareAck" style="margin:0;font-size:0.75rem;line-height:1.25;">Not received yet</p></div><button type="button" class="share-check" id="checkShare" style="appearance:none;border:0;border-radius:999px;min-height:28px;padding:2px 10px;font:inherit;font-size:0.75rem;font-weight:700;">Check share</button>';
+                  block.innerHTML = '<div class="share-copy" style="flex:1;min-width:0;"><p id="shareSent" style="margin:0;font-size:0.75rem;line-height:1.25;">No meal sent</p><p id="shareAck" style="margin:0;font-size:0.75rem;line-height:1.25;">Not received yet</p></div>';
                 }
+                if (!block.querySelector("#checkShare")) {
+                  var created = document.createElement("button");
+                  created.type = "button";
+                  created.className = "share-check";
+                  created.id = "checkShare";
+                  created.textContent = "Check share";
+                  block.appendChild(created);
+                }
+                block.style.cssText = "display:flex;align-items:center;gap:8px;margin:0 0 8px;";
+                var button = block.querySelector("#checkShare");
+                button.textContent = "Check share";
+                button.style.cssText = "appearance:none;border:0;background:#0381FE;color:#fff;border-radius:999px;min-height:32px;padding:6px 12px;font:inherit;font-size:0.78rem;font-weight:700;flex:0 0 auto;white-space:nowrap;";
                 if (!today.contains(block)) {
                   var title = today.querySelector(".section-title");
-                  if (title && title.nextSibling) title.parentNode.insertBefore(block, title.nextSibling);
+                  if (title && title.parentNode) title.parentNode.insertBefore(block, title.nextSibling);
                   else today.insertBefore(block, today.firstChild);
                 }
-                var oldSync = document.getElementById("syncShiftIron");
-                if (oldSync) oldSync.remove();
+                if (today.contains(button)) {
+                  var oldSync = document.getElementById("syncShiftIron");
+                  if (oldSync) oldSync.remove();
+                }
               }
               var button = document.getElementById("checkShare");
               if (button && button.dataset.shareBound !== "1") {
