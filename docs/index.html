@@ -1622,22 +1622,22 @@
       </div>
       <div class="modes" role="radiogroup" aria-label="Shift activity mode">
         <button type="button" class="mode active" data-mode="control" role="radio" aria-checked="true">
-          <div class="label">1. Control Center Day (Seated)</div>
+          <div class="label">1. Control Center (Seated, ~2,000–4,000 steps)</div>
           <div class="kcal">2,000 kcal</div>
           <div class="note">Light portions. Avoid heavy grease while seated.</div>
         </button>
         <button type="button" class="mode" data-mode="tour" role="radio" aria-checked="false">
-          <div class="label">2. 7:30 PM Tour Day (~5,000 Steps)</div>
+          <div class="label">2. Single Big Building Interior Tour (~5,000 steps)</div>
           <div class="kcal">2,000 – 2,300 kcal</div>
           <div class="note">Finish eating by 7:00 PM before the 7:30 PM interior walk.</div>
         </button>
         <button type="button" class="mode" data-mode="patrol" role="radio" aria-checked="false">
-          <div class="label">3. Multi-Building Car Day (~10,000 Steps)</div>
+          <div class="label">3. Multi-Building Patrol (~10,000+ steps)</div>
           <div class="kcal">~2,150 – 2,350 kcal</div>
           <div class="note">Patrol sweet spot. Hydrate with Gatorade Zero / water in the car.</div>
         </button>
         <button type="button" class="mode" data-mode="dayoff" role="radio" aria-checked="false">
-          <div class="label">4. Days Off at Home</div>
+          <div class="label">4. Days Off (Mostly seated, ~1,500–3,500 steps)</div>
           <div class="kcal">2,000 kcal</div>
           <div class="note">Same meals as Control Center. Sitting or walking both fit.</div>
         </button>
@@ -2667,27 +2667,27 @@
         control: {
           min: 2000,
           max: 2000,
-          label: "Control Center Day",
-          note: "Seated day. Daily goal 2,000 kcal. Protein 130g (110–140). Carbs 212g (165–220). Fat 70g (55–75). Yellow from 75g through 85g. Red only above 85g."
+          label: "Control Center",
+          note: "Seated day, about 2,000–4,000 steps. Daily goal 2,000 kcal. Protein 130g (110–140). Carbs 212g (165–220). Fat 70g (55–75). Yellow from 75g through 85g. Red only above 85g."
         },
         tour: {
           min: 2000,
           max: 2300,
-          label: "7:30 PM Tour Day",
-          note: "Finish eating by 7:00 PM before the 7:30 PM interior walk (~5,000 steps). The readout shows calories before and after the 6:30 meal against 2,000–2,300."
+          label: "Single Big Building Interior Tour",
+          note: "Single big building interior tour, about 5,000 steps. Finish eating by 7:00 PM before the 7:30 PM walk. The readout shows calories before and after the 6:30 meal against 2,000–2,300."
         },
         patrol: {
           min: 2150,
           max: 2350,
-          label: "Multi-Building Car Day",
-          note: "Multi-building day (~10,000 steps). Keep Gatorade Zero / water in the car. The readout compares this 2,150–2,350 band with the 7:30 PM tour."
+          label: "Multi-Building Patrol",
+          note: "Multi-building patrol, about 10,000+ steps. Keep Gatorade Zero / water in the car. The readout compares this 2,150–2,350 band with the interior tour."
         },
         dayoff: {
           min: 1750,
           max: 2050,
-          label: "Days Off at Home",
+          label: "Days Off",
           stepsAreReading: true,
-          note: "Days off at home. Same meals and 2,000 kcal goal as Control Center. Protein 130g, carbs 212g, fat 70g. Yellow from 75g through 85g. Red only above 85g. Steps are a Health Connect reading, not a goal."
+          note: "Days off, mostly seated, about 1,500–3,500 steps. Same meals and 2,000 kcal goal as Control Center. Protein 130g, carbs 212g, fat 70g. Yellow from 75g through 85g. Red only above 85g. Steps are a Health Connect reading, not a goal."
         }
       };
 
@@ -2716,6 +2716,19 @@
       var STEP_REFERENCE = 10000;
 
       var activeMode = "control";
+      var SHIFT_BY_TYPE = {
+        DAY_OFF: "dayoff",
+        CONTROL_CENTER: "control",
+        INTERIOR_TOUR: "tour",
+        VEHICLE_PATROL: "patrol"
+      };
+      var SHIFT_BY_MODE = {
+        dayoff: "DAY_OFF",
+        control: "CONTROL_CENTER",
+        tour: "INTERIOR_TOUR",
+        patrol: "VEHICLE_PATROL"
+      };
+      var SHIFT_STORAGE_KEY = "shiftfuel-shift-type";
       var activeFilter = "all";
       var activePlace = "all";
 
@@ -3745,7 +3758,9 @@
 
       modeButtons.forEach(function (btn) {
         btn.addEventListener("click", function () {
-          setMode(btn.getAttribute("data-mode"));
+          var mode = btn.getAttribute("data-mode");
+          setMode(mode);
+          if (SHIFT_BY_MODE[mode]) saveShift(selectedLogDate(), SHIFT_BY_MODE[mode]);
         });
       });
 
@@ -3836,10 +3851,90 @@
         return key;
       }
 
+      /**
+       * Fri/Sat control center, Sun multi-building patrol, Mon/Tue interior tour,
+       * Wed/Thu day off. A saved tap replaces this for that date only.
+       */
+      function weekdayShift(key) {
+        var parts = String(key || "").split("-");
+        var date = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        if (isNaN(date.getTime())) return "DAY_OFF";
+        var day = date.getDay();
+        if (day === 5 || day === 6) return "CONTROL_CENTER";
+        if (day === 0) return "VEHICLE_PATROL";
+        if (day === 1 || day === 2) return "INTERIOR_TOUR";
+        return "DAY_OFF";
+      }
+
+      function readShiftOverrides() {
+        try {
+          var raw = localStorage.getItem(SHIFT_STORAGE_KEY);
+          var parsed = raw ? JSON.parse(raw) : {};
+          if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+          return parsed;
+        } catch (err) {
+          return {};
+        }
+      }
+
+      function writeShiftOverride(date, type) {
+        try {
+          var saved = readShiftOverrides();
+          saved[date] = type;
+          localStorage.setItem(SHIFT_STORAGE_KEY, JSON.stringify(saved));
+        } catch (err) {
+          /* The choice still shows, and the app keeps its own copy. */
+        }
+      }
+
+      function resolvedShift(date) {
+        var stored = readShiftOverrides()[date];
+        var nativeType = "";
+        var nativeOverride = false;
+        if (window.ShiftFuel && typeof window.ShiftFuel.getShiftType === "function") {
+          try {
+            var raw = window.ShiftFuel.getShiftType(date);
+            var parsed = typeof raw === "string" ? JSON.parse(raw) : raw;
+            if (parsed && SHIFT_BY_TYPE[parsed.shift_type]) {
+              nativeType = parsed.shift_type;
+              nativeOverride = parsed.override === true;
+            }
+          } catch (err) {
+            /* Use the choice saved in the page, then the weekday default. */
+          }
+        }
+        if (nativeOverride) {
+          if (stored !== nativeType) writeShiftOverride(date, nativeType);
+          return nativeType;
+        }
+        if (SHIFT_BY_TYPE[stored]) {
+          if (nativeType !== stored && window.ShiftFuel && typeof window.ShiftFuel.setShiftType === "function") {
+            try { window.ShiftFuel.setShiftType(date, stored); } catch (err) { /* Next sync sends the stored shift. */ }
+          }
+          return stored;
+        }
+        return weekdayShift(date);
+      }
+
+      function saveShift(date, type) {
+        if (!SHIFT_BY_TYPE[type]) return;
+        writeShiftOverride(date, type);
+        if (window.ShiftFuel && typeof window.ShiftFuel.setShiftType === "function") {
+          try { window.ShiftFuel.setShiftType(date, type); } catch (err) { /* The next meal or step sync sends the stored shift. */ }
+        }
+      }
+
+      function applyShiftForDate(date) {
+        var type = resolvedShift(date);
+        var mode = SHIFT_BY_TYPE[type] || "dayoff";
+        setMode(mode);
+      }
+
       function setLogDate(key) {
         selectedDate = clampLogDate(key);
         paintDayPicker();
         refreshLogLabels();
+        applyShiftForDate(selectedLogDate());
         renderToday();
         renderActivity();
       }
@@ -5784,7 +5879,7 @@
       }
       mountSheets();
       applyPlace("all");
-      setMode("control");
+      applyShiftForDate(selectedLogDate());
       var activityConnect = document.getElementById("activityConnect");
       if (activityConnect) {
         activityConnect.addEventListener("click", function () {

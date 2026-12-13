@@ -109,6 +109,31 @@ final class ShiftFuelBridge {
         }
     }
 
+    /** Stores the manual shift for one date. Today's broadcast picks up the same value. */
+    @JavascriptInterface
+    public void setShiftType(String date, String shiftType) {
+        try {
+            ShiftIronSyncBroadcaster.rememberShift(appContext, date, shiftType);
+            String today = MealLogDb.today();
+            if (today.equals(date)) {
+                ShiftIronSyncBroadcaster.resendToday(appContext, today, db.getLog(today));
+            }
+        } catch (RuntimeException ex) {
+            Log.w(TAG, "Shift type was not stored", ex);
+        }
+    }
+
+    /** `{ok, shift_type, override}` for one date. Override is false on the weekday default. */
+    @JavascriptInterface
+    public String getShiftType(String date) {
+        try {
+            return ShiftIronSyncBroadcaster.describeShift(appContext, date);
+        } catch (RuntimeException ex) {
+            Log.w(TAG, "Shift type was not read", ex);
+            return "{\"ok\":false}";
+        }
+    }
+
     /** Re-sends today's stored totals and the latest known step count to ShiftIron. */
     @JavascriptInterface
     public void syncShiftIron() {
