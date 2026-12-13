@@ -785,6 +785,14 @@
 
     .luxe-name { overflow-wrap: break-word; }
 
+    .luxe-rotating {
+      display: block;
+      margin-top: 1px;
+      font-size: 0.6875rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
     .luxe-macros {
       color: var(--text-muted);
       font-size: 0.75rem;
@@ -2382,6 +2390,15 @@
 
       <div class="meal-block" data-restaurant="tacobell" data-slot="break" data-zones='["work"]'>
         <h3><span class="dot"></span> 6:30 PM · Taco Bell</h3>
+        <label class="combo" data-slot="break" data-kcal="1090" data-p="41" data-c="106" data-f="57">
+          <input type="radio" name="break" value="tb-discovery-luxe" />
+          <div class="body">
+            <p class="name">Discovery Luxe Box</p>
+            <p class="desc">Rotating item: Birria Dipping Quesadilla, served with savory beef broth. The published quesadilla includes onion, cilantro, and creamy jalapeño. Beef Chalupa Supreme, no lettuce, tomato, or sour cream. Chips and nacho cheese. Medium Pepsi Zero Sugar.</p>
+            <p class="line">1,090 kcal | 41g protein | 106g carbs | 57g fat</p>
+            <div class="luxe"></div>
+          </div>
+        </label>
         <label class="combo" data-slot="break" data-kcal="830" data-p="26" data-c="105" data-f="33">
           <input type="radio" name="break" value="tb-classic-luxe" />
           <div class="body">
@@ -2824,7 +2841,35 @@
         { name: "Steak", kcal: 55, p: 8, c: 1, f: 2 }
       ];
 
+      /* Swap LUXE_ROTATING.discovery to change the Discovery Luxe Box feature.
+         The chalupa, chips, drink, and add-ons stay put. */
+      var LUXE_ROTATING = {
+        discovery: {
+          name: "Birria Dipping Quesadilla",
+          kcal: 520,
+          p: 26,
+          c: 50,
+          f: 24,
+          extras: true
+        }
+      };
+
       var LUXE_BOXES = {
+        "tb-discovery-luxe": {
+          pieces: [
+            { slot: "discovery" },
+            { name: "Beef Chalupa Supreme", kcal: 350, p: 12, c: 32, f: 20, extras: true },
+            { name: "Chips and Nacho Cheese Sauce", kcal: 220, p: 3, c: 24, f: 13 },
+            { name: "Pepsi Zero Sugar 20 oz", kcal: 0, p: 0, c: 0, f: 0 }
+          ],
+          addons: [
+            { name: "Cheesy Roll Up", kcal: 170, p: 8, c: 18, f: 8 },
+            { name: "Extra Cinnamon Twists", kcal: 170, p: 2, c: 27, f: 6 },
+            { name: "Baja Blast Zero 20 oz", kcal: 10, p: 0, c: 0, f: 0 },
+            { name: "Fire Sauce", kcal: 0, p: 0, c: 0, f: 0 },
+            { name: "Chips and Nacho Cheese Sauce", kcal: 220, p: 3, c: 24, f: 13 }
+          ]
+        },
         "tb-classic-luxe": {
           pieces: [
             { name: "Beefy 5-Layer Burrito", kcal: 490, p: 17, c: 65, f: 18, extras: true },
@@ -2873,6 +2918,21 @@
         }
       };
 
+      function resolveLuxePiece(piece) {
+        if (!piece || !piece.slot) return piece;
+        var rotating = LUXE_ROTATING[piece.slot];
+        if (!rotating || !rotating.name) return null;
+        return {
+          name: rotating.name,
+          kcal: rotating.kcal,
+          p: rotating.p,
+          c: rotating.c,
+          f: rotating.f,
+          extras: rotating.extras === true,
+          rotating: true
+        };
+      }
+
       function luxePieceText(piece) {
         return piece.kcal + " kcal · " + piece.p + "g P · " + piece.c + "g C · " + piece.f + "g F";
       }
@@ -2893,6 +2953,12 @@
         var name = document.createElement("span");
         name.className = "luxe-name";
         name.textContent = piece.name;
+        if (piece.rotating) {
+          var tag = document.createElement("span");
+          tag.className = "luxe-rotating";
+          tag.textContent = "Rotating item";
+          name.appendChild(tag);
+        }
         var macros = document.createElement("span");
         macros.className = "luxe-macros";
         macros.textContent = luxePieceText(piece);
@@ -3039,7 +3105,10 @@
           included.className = "luxe-add";
           included.textContent = "In the box";
           body.appendChild(included);
-          spec.pieces.forEach(function (piece) { addLuxePiece(body, piece, false); });
+          spec.pieces.forEach(function (piece) {
+            var resolved = resolveLuxePiece(piece);
+            if (resolved) addLuxePiece(body, resolved, false);
+          });
           var added = document.createElement("p");
           added.className = "luxe-add";
           added.textContent = "Add";
