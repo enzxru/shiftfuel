@@ -96,7 +96,9 @@ public class MainActivity extends AppCompatActivity {
         configureWebView();
         configureBackNavigation();
 
-        // Pull-to-refresh is off. Opening the app loads the current page.
+        // Pull-to-refresh is off. A downward swipe must not reload the page,
+        // including while a sheet is open. Opening the app loads the current page.
+        disablePullToRefresh();
         webView.clearCache(true);
         if (isNetworkAvailable()) {
             webView.loadUrl(LIVE_URL);
@@ -154,6 +156,23 @@ public class MainActivity extends AppCompatActivity {
         controller.setAppearanceLightNavigationBars(!dark);
     }
 
+    /**
+     * The 1.12 removal dropped SwipeRefreshLayout. This also turns off the
+     * WebView's own pull-to-refresh, which otherwise reloads when a sheet
+     * pins the page at the top.
+     */
+    private void disablePullToRefresh() {
+        if (webView == null) {
+            return;
+        }
+        webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        webView.evaluateJavascript(
+                "document.documentElement.style.overscrollBehavior='none';"
+                        + "if(document.body)document.body.style.overscrollBehavior='none';",
+                null
+        );
+    }
+
     private void publishScreenInsets() {
         if (webView == null) {
             return;
@@ -182,6 +201,7 @@ public class MainActivity extends AppCompatActivity {
             settings.setForceDark(WebSettings.FORCE_DARK_OFF);
         }
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        webView.setNestedScrollingEnabled(false);
 
         shiftFuelBridge = new ShiftFuelBridge(
                 getApplicationContext(),
@@ -206,6 +226,7 @@ public class MainActivity extends AppCompatActivity {
 
             @Override
             public void onPageFinished(WebView view, String url) {
+                disablePullToRefresh();
                 publishScreenInsets();
             }
 
