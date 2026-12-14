@@ -80,5 +80,13 @@
                 <category android:name="android.intent.category.HEALTH_PERMISSIONS" />
             </intent-filter>
         </activity-alias>
+
+        <receiver
+            android:name=".ShiftFuelAckReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.vesperasoftworks.ACTION_SHIFT_FUEL_ACK" />
+            </intent-filter>
+        </receiver>
     </application>
 </manifest>

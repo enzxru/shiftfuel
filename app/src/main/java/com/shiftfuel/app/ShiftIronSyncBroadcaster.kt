@@ -9,6 +9,8 @@ import org.json.JSONObject
 import java.util.Calendar
 import java.util.Locale
 import java.util.TimeZone
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /**
  * Sends today's stored meal totals, the latest on-screen step count, and the
@@ -20,7 +22,12 @@ object ShiftIronSyncBroadcaster {
 
     private const val TAG = "ShiftFuel"
     private const val ACTION = "com.vesperasoftworks.ACTION_SHIFT_FUEL_UPDATE"
+    const val ACK_ACTION = "com.vesperasoftworks.ACTION_SHIFT_FUEL_ACK"
     private const val TARGET_PACKAGE = "com.vesperasoftworks.shiftiron"
+    private const val SHARE_PREFS = "shiftfuel-share"
+    private const val KEY_SENT_DATE = "sent_date"
+    private const val KEY_SENT_EPOCH = "sent_epoch"
+    private const val KEY_ACK_EPOCH = "ack_epoch"
     private const val CALORIE_CEILING = 2000
     private const val FAT_HARD_CAP_G = 85f
     private const val FOOD_COALESCE_MS = 200L
@@ -37,6 +44,8 @@ object ShiftIronSyncBroadcaster {
     private var shiftsLoaded = false
 
     private val main = Handler(Looper.getMainLooper())
+    @Volatile
+    private var shareListener: Runnable? = null
     private var pendingFood: Runnable? = null
     private var pendingLog: String? = null
     private var pendingToday: String? = null
@@ -56,7 +65,7 @@ object ShiftIronSyncBroadcaster {
                 pendingFood = null
                 val log = pendingLog ?: return@Runnable
                 val date = pendingToday ?: return@Runnable
-                deliver(app, date, log)
+                deliver(app, date, log, true)
             }
             pendingFood = send
             main.postDelayed(send, FOOD_COALESCE_MS)
@@ -71,7 +80,7 @@ object ShiftIronSyncBroadcaster {
             if (stepsDate == today && knownSteps == steps) return@post
             stepsDate = today
             knownSteps = steps
-            deliver(app, today, todayLogJson)
+            deliver(app, today, todayLogJson, false)
         }
     }
 
@@ -81,11 +90,84 @@ object ShiftIronSyncBroadcaster {
         main.post {
             pendingFood?.let { main.removeCallbacks(it) }
             pendingFood = null
-            deliver(app, today, todayLogJson)
+            deliver(app, today, todayLogJson, true)
         }
     }
 
-    private fun deliver(app: Context, today: String, todayLogJson: String) {
+    /**
+     * Sends today's log now and returns the share status. The send stays
+     * unreceived until ShiftIron acks that same date.
+     */
+    @JvmStatic
+    fun checkShare(context: Context, today: String, todayLogJson: String): String {
+        val app = context.applicationContext
+        val send = Runnable {
+            pendingFood?.let { main.removeCallbacks(it) }
+            pendingFood = null
+            deliver(app, today, todayLogJson, true)
+        }
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            send.run()
+        } else {
+            val done = CountDownLatch(1)
+            main.post {
+                try {
+                    send.run()
+                } finally {
+                    done.countDown()
+                }
+            }
+            try {
+                done.await(2, TimeUnit.SECONDS)
+            } catch (ex: InterruptedException) {
+                Thread.currentThread().interrupt()
+            }
+        }
+        return describeShare(app)
+    }
+
+    /** Page-facing status. {@code received} is true only after a matching ack. */
+    @JvmStatic
+    fun describeShare(context: Context): String {
+        return try {
+            val prefs = context.applicationContext.getSharedPreferences(SHARE_PREFS, Context.MODE_PRIVATE)
+            val sentDate = prefs.getString(KEY_SENT_DATE, "") ?: ""
+            val sentEpoch = prefs.getLong(KEY_SENT_EPOCH, 0L)
+            val ackEpoch = prefs.getLong(KEY_ACK_EPOCH, 0L)
+            val sent = sentDate.isNotEmpty() && sentEpoch > 0L
+            val received = sent && ackEpoch > 0L
+            JSONObject()
+                .put("ok", true)
+                .put("sent", sent)
+                .put("sent_date", if (sent) sentDate else "")
+                .put("sent_epoch", if (sent) sentEpoch else 0L)
+                .put("received", received)
+                .put("received_epoch", if (received) ackEpoch else 0L)
+                .toString()
+        } catch (ex: Exception) {
+            "{\"ok\":false,\"sent\":false,\"received\":false}"
+        }
+    }
+
+    /** Stores ShiftIron's ack when it names the date of the latest meal send. */
+    @JvmStatic
+    fun noteAck(context: Context, date: String, receivedAtEpoch: Long) {
+        if (dayOfWeek(date) == null || receivedAtEpoch <= 0L) return
+        val prefs = context.applicationContext.getSharedPreferences(SHARE_PREFS, Context.MODE_PRIVATE)
+        val sentDate = prefs.getString(KEY_SENT_DATE, "") ?: ""
+        val sentEpoch = prefs.getLong(KEY_SENT_EPOCH, 0L)
+        if (sentDate.isEmpty() || date != sentDate || sentEpoch <= 0L) return
+        if (receivedAtEpoch < sentEpoch) return
+        prefs.edit().putLong(KEY_ACK_EPOCH, receivedAtEpoch).commit()
+        notifyShare()
+    }
+
+    @JvmStatic
+    fun setShareListener(listener: Runnable?) {
+        shareListener = listener
+    }
+
+    private fun deliver(app: Context, today: String, todayLogJson: String, trackShare: Boolean) {
         val totals = readTotals(todayLogJson) ?: return
         val steps = if (stepsDate == today && knownSteps != null) knownSteps ?: 0 else 0
         val intent = Intent(ACTION)
@@ -105,6 +187,31 @@ object ShiftIronSyncBroadcaster {
             app.sendBroadcast(intent)
         } catch (ex: RuntimeException) {
             Log.w(TAG, "ShiftIron update was not sent", ex)
+            return
+        }
+        if (trackShare) {
+            markSent(app, today)
+        }
+    }
+
+    /** A new meal send clears any previous ack. Sending alone is not receipt. */
+    private fun markSent(context: Context, date: String) {
+        context.applicationContext
+            .getSharedPreferences(SHARE_PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_SENT_DATE, date)
+            .putLong(KEY_SENT_EPOCH, System.currentTimeMillis())
+            .remove(KEY_ACK_EPOCH)
+            .commit()
+        notifyShare()
+    }
+
+    private fun notifyShare() {
+        val listener = shareListener ?: return
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            listener.run()
+        } else {
+            main.post(listener)
         }
     }
 

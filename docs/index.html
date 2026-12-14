@@ -241,6 +241,46 @@
       color: #fff;
     }
 
+    .share-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 8px;
+    }
+
+    .share-copy {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .share-status p {
+      margin: 0;
+      color: var(--text-dim);
+      font-size: 0.75rem;
+      line-height: 1.25;
+    }
+
+    .share-status .received {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .share-check {
+      appearance: none;
+      border: 0;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 999px;
+      min-height: 32px;
+      padding: 6px 12px;
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      flex: 0 0 auto;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
     .modes { display: grid; gap: 10px; }
 
     .mode {
@@ -1473,7 +1513,8 @@
     .luxe-done,
     .log-btn,
     .remove-btn,
-    .sync-iron {
+    .sync-iron,
+    .share-check {
       transition:
         background 0.18s ease,
         color 0.18s ease,
@@ -1498,6 +1539,7 @@
     .log-btn:active,
     .remove-btn:active,
     .sync-iron:active,
+    .share-check:active,
     .tab:active {
       transform: scale(0.97);
     }
@@ -2627,6 +2669,13 @@
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-13.7 5.6"/><path d="M4 12a8 8 0 0 1 13.7-5.6"/><path d="M16 4h2.5v2.5"/><path d="M8 20H5.5v-2.5"/></svg>
             </button>
           </span>
+        </div>
+        <div class="share-status" id="shareStatus" aria-live="polite">
+          <div class="share-copy">
+            <p id="shareSent">No meal sent</p>
+            <p id="shareAck">Not received yet</p>
+          </div>
+          <button type="button" class="share-check" id="checkShare">Check share</button>
         </div>
         <div class="today-card" id="todayCard" aria-live="polite">
           <p class="hint">Meal logging needs the latest ShiftFuel app. This guide still works.</p>
@@ -5970,6 +6019,75 @@
           window.ShiftFuel.requestActivityAccess();
         });
       }
+      function shareClock(epoch) {
+        var n = Number(epoch) || 0;
+        if (!n) return "";
+        try {
+          return new Date(n).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+        } catch (err) {
+          return "";
+        }
+      }
+
+      function shareWhen(epoch, date) {
+        var time = shareClock(epoch);
+        if (!date || date === todayKey()) return time;
+        return formatDay(date) + " " + time;
+      }
+
+      function paintShare(status) {
+        var sentEl = document.getElementById("shareSent");
+        var ackEl = document.getElementById("shareAck");
+        if (!sentEl || !ackEl) return;
+        ackEl.classList.remove("received");
+        if (!status || status.sent !== true) {
+          sentEl.textContent = "No meal sent";
+          ackEl.textContent = "Not received yet";
+          return;
+        }
+        var sentWhen = shareWhen(status.sent_epoch, status.sent_date);
+        sentEl.textContent = sentWhen ? "Last meal sent " + sentWhen : "Last meal sent";
+        if (status.received === true) {
+          var gotWhen = shareWhen(status.received_epoch, status.sent_date);
+          ackEl.textContent = gotWhen ? "ShiftIron received it " + gotWhen : "ShiftIron received it";
+          ackEl.classList.add("received");
+        } else {
+          ackEl.textContent = "Not received yet";
+        }
+      }
+
+      function checkShare() {
+        var status = null;
+        if (window.ShiftFuel && typeof window.ShiftFuel.checkShare === "function") {
+          try {
+            status = JSON.parse(window.ShiftFuel.checkShare());
+          } catch (err) {
+            status = null;
+          }
+        }
+        paintShare(status);
+      }
+
+      window.ShiftFuelPaintShare = function () {
+        var status = null;
+        if (window.ShiftFuel && typeof window.ShiftFuel.getShareStatus === "function") {
+          try {
+            status = JSON.parse(window.ShiftFuel.getShareStatus());
+          } catch (err) {
+            status = null;
+          }
+        }
+        paintShare(status);
+      };
+
+      var checkShareButton = document.getElementById("checkShare");
+      if (checkShareButton && checkShareButton.dataset.shareBound !== "1") {
+        checkShareButton.dataset.shareBound = "1";
+        checkShareButton.addEventListener("click", function () {
+          checkShare();
+        });
+      }
+      window.ShiftFuelPaintShare();
       var syncShiftIron = document.getElementById("syncShiftIron");
       if (syncShiftIron) {
         syncShiftIron.addEventListener("click", function () {
