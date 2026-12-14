@@ -172,6 +172,7 @@ object ShiftIronSyncBroadcaster {
         val steps = if (stepsDate == today && knownSteps != null) knownSteps ?: 0 else 0
         val intent = Intent(ACTION)
         intent.setPackage(TARGET_PACKAGE)
+        intent.setClassName(TARGET_PACKAGE, "com.shiftiron.app.fuel.ShiftFuelUpdateReceiver")
         intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)
         intent.putExtra("date", today)
         intent.putExtra("calories_consumed", totals.calories)
