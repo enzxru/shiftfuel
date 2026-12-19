@@ -764,6 +764,71 @@
     .shift-open:active,
     .log-btn:active { opacity: 0.86; }
 
+    .macro-live {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin: 12px 0 4px;
+    }
+
+    .macro-live div {
+      background: var(--bg);
+      border-radius: 16px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+
+    .macro-live strong {
+      display: block;
+      font-size: 1.05rem;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .macro-live span {
+      display: block;
+      margin-top: 2px;
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .qty {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .qty button {
+      appearance: none;
+      border: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font: inherit;
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .qty-value {
+      min-width: 3.5rem;
+      text-align: center;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .meal-foot {
+      display: grid;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
     .luxe-sheet-line {
       margin: 8px 0 0;
       font-size: 0.875rem;
@@ -3177,6 +3242,12 @@
           var sheetLine = document.createElement("p");
           sheetLine.className = "luxe-sheet-line";
           body.appendChild(sheetLine);
+          body.appendChild(makeMacroLive());
+          body.appendChild(makeQty(combo));
+          var foot = document.createElement("div");
+          foot.className = "meal-foot";
+          foot.appendChild(makeLogButton(combo, mealName));
+          body.appendChild(foot);
           dialog.appendChild(bar);
           dialog.appendChild(body);
           document.body.appendChild(dialog);
@@ -3630,7 +3701,7 @@
         details.textContent = "Details";
         details.addEventListener("click", function () {
           var combo = selectedCombo(slot);
-          if (combo && combo.detailSheet) combo.detailSheet.open();
+          if (combo) openMealBuilder(combo);
           else openChooser();
         });
         var custom = document.createElement("button");
@@ -3934,10 +4005,26 @@
         updateTotals();
       }
 
+      function openMealBuilder(combo) {
+        if (!combo) return;
+        if (typeof combo.syncDetailLine === "function") combo.syncDetailLine();
+        else paintMacroLive(combo);
+        if (combo.luxeSheet) {
+          if (typeof combo.luxeSheet.showModal === "function") combo.luxeSheet.showModal();
+          else combo.luxeSheet.setAttribute("open", "");
+          lockPageScroll();
+          var toggle = combo.querySelector(".luxe .luxe-toggle");
+          if (toggle) toggle.setAttribute("aria-expanded", "true");
+          return;
+        }
+        if (combo.detailSheet) combo.detailSheet.open();
+      }
+
       combos.forEach(function (combo) {
         combo.addEventListener("click", function (event) {
           if (event.target.closest && event.target.closest(".luxe")) return;
           selectCombo(combo);
+          openMealBuilder(combo);
         });
       });
 
@@ -5940,6 +6027,103 @@
         });
       }
 
+      function paintMacroLive(combo) {
+        var macros = readMacros(combo);
+        if (!macros) return;
+        var roots = [];
+        if (combo.detailSheet && combo.detailSheet.dialog) roots.push(combo.detailSheet.dialog);
+        if (combo.luxeSheet) roots.push(combo.luxeSheet);
+        roots.forEach(function (root) {
+          var sheetLine = root.querySelector(".luxe-sheet-line");
+          var source = combo.querySelector(".line");
+          if (sheetLine && source) sheetLine.textContent = source.textContent;
+          var grid = root.querySelector(".macro-live");
+          if (!grid) return;
+          var kcal = grid.querySelector("[data-macro='kcal']");
+          var protein = grid.querySelector("[data-macro='p']");
+          var carbs = grid.querySelector("[data-macro='c']");
+          var fat = grid.querySelector("[data-macro='f']");
+          if (kcal) kcal.textContent = fmt(macros.kcal);
+          if (protein) protein.textContent = fmtGrams(macros.p) + "g";
+          if (carbs) carbs.textContent = fmtGrams(macros.c) + "g";
+          if (fat) fat.textContent = fmtGrams(macros.f) + "g";
+          var qty = root.querySelector(".qty-value");
+          if (qty) qty.textContent = formatScale(comboScale(combo)) + "×";
+        });
+      }
+
+      function makeMacroLive() {
+        var grid = document.createElement("div");
+        grid.className = "macro-live";
+        grid.setAttribute("aria-live", "polite");
+        [["kcal", "kcal"], ["p", "protein"], ["c", "carbs"], ["f", "fat"]].forEach(function (pair) {
+          var cell = document.createElement("div");
+          var value = document.createElement("strong");
+          value.setAttribute("data-macro", pair[0]);
+          var label = document.createElement("span");
+          label.textContent = pair[1];
+          cell.appendChild(value);
+          cell.appendChild(label);
+          grid.appendChild(cell);
+        });
+        return grid;
+      }
+
+      function setComboScale(combo, scale) {
+        if (!isFinite(scale) || scale <= 0 || scale > 8) return;
+        scale = Math.round(scale * 100) / 100;
+        combo.setAttribute("data-scale", String(scale));
+        paintComboLine(combo);
+        if (combo.classList.contains("selected")) updateTotals();
+      }
+
+      function makeQty(combo) {
+        var wrap = document.createElement("div");
+        wrap.className = "qty";
+        var minus = document.createElement("button");
+        minus.type = "button";
+        minus.textContent = "−";
+        minus.setAttribute("aria-label", "Smaller portion");
+        var value = document.createElement("span");
+        value.className = "qty-value";
+        value.textContent = "1×";
+        var plus = document.createElement("button");
+        plus.type = "button";
+        plus.textContent = "+";
+        plus.setAttribute("aria-label", "Larger portion");
+        function step(delta) {
+          setComboScale(combo, comboScale(combo) + delta);
+        }
+        minus.addEventListener("click", function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+          step(-0.5);
+        });
+        plus.addEventListener("click", function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+          step(0.5);
+        });
+        wrap.appendChild(minus);
+        wrap.appendChild(value);
+        wrap.appendChild(plus);
+        return wrap;
+      }
+
+      function makeLogButton(combo, title) {
+        var button = document.createElement("button");
+        button.type = "button";
+        button.className = "log-btn";
+        button.textContent = hasMealBridge() ? logTargetLabel("Log this") : "Needs app update";
+        button.setAttribute("aria-label", (hasMealBridge() ? "Log " : "Logging unavailable for ") + title);
+        button.addEventListener("click", function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+          logCombo(combo, button);
+        });
+        return button;
+      }
+
       function mountLogButtons() {
         mountLuxe();
         combos.forEach(function (combo) {
@@ -5957,27 +6141,22 @@
           var line = document.createElement("p");
           line.className = "luxe-sheet-line";
           sheet.body.appendChild(line);
+          sheet.body.appendChild(makeMacroLive());
+          sheet.body.appendChild(makeQty(combo));
+          combo.detailSheet = sheet;
           combo.syncDetailLine = function () {
             var source = combo.querySelector(".line");
             line.textContent = source ? source.textContent : "";
+            paintMacroLive(combo);
           };
           combo.syncDetailLine();
           sheet.body.appendChild(makeServingBar(function (scale) {
-            combo.setAttribute("data-scale", String(scale));
-            paintComboLine(combo);
-            if (combo.classList.contains("selected")) updateTotals();
+            setComboScale(combo, scale);
           }));
-          var button = document.createElement("button");
-          button.type = "button";
-          button.className = "log-btn";
-          button.textContent = hasMealBridge() ? logTargetLabel("Log this") : "Needs app update";
-          button.setAttribute("aria-label", (hasMealBridge() ? "Log " : "Logging unavailable for ") + title);
-          button.addEventListener("click", function (event) {
-            event.preventDefault();
-            event.stopPropagation();
-            logCombo(combo, button);
-          });
-          sheet.body.appendChild(button);
+          var foot = document.createElement("div");
+          foot.className = "meal-foot";
+          foot.appendChild(makeLogButton(combo, title));
+          sheet.body.appendChild(foot);
           var openBtn = document.createElement("button");
           openBtn.type = "button";
           openBtn.className = "sheet-btn";
@@ -5987,11 +6166,10 @@
             event.stopPropagation();
             selectCombo(combo);
             combo.syncDetailLine();
-            sheet.open();
+            openMealBuilder(combo);
           });
           var body = combo.querySelector(".body");
           if (body) body.appendChild(openBtn);
-          combo.detailSheet = sheet;
         });
       }
 
