@@ -629,6 +629,7 @@
 
     .foods-restaurants {
       grid-template-columns: 1fr 1fr;
+      gap: 12px;
       margin-top: 8px;
     }
 
@@ -646,10 +647,12 @@
     }
 
     .foods-restaurants button {
-      border-color: transparent;
-      background: transparent;
+      border-color: var(--border-strong);
+      background: var(--bg-card);
       color: var(--text-muted);
       font-weight: 650;
+      overflow-wrap: anywhere;
+      white-space: normal;
     }
 
     .foods-restaurants button.active {
