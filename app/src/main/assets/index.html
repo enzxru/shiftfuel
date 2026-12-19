@@ -627,6 +627,33 @@
       gap: 8px;
     }
 
+    .menu-cats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0;
+    }
+
+    .menu-cat {
+      appearance: none;
+      white-space: nowrap;
+      border: 1.5px solid var(--border-strong);
+      background: var(--chip-bg);
+      color: var(--text);
+      border-radius: 999px;
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .menu-cat.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
     .foods-restaurants {
       grid-template-columns: 1fr 1fr;
       gap: 12px;
@@ -5683,6 +5710,7 @@
       var foodsRestaurant = "";
       var foodsTray = [];
       var foodsQuery = "";
+      var foodsCategory = "";
 
 
       var SIZE_FAMILIES = {
@@ -6254,6 +6282,7 @@
               foodsRestaurant = shop.id;
               foodsTray = [];
               foodsQuery = "";
+              foodsCategory = "";
             }
             paintFoodsBuilder();
           });
@@ -6275,6 +6304,14 @@
           paintFoodsMenu();
         });
         card.appendChild(search);
+
+        var cats = document.createElement("div");
+        cats.className = "menu-cats";
+        cats.id = "foodsCats";
+        cats.setAttribute("role", "group");
+        cats.setAttribute("aria-label", "Menu categories");
+        card.appendChild(cats);
+        paintFoodsCats();
 
         var menu = document.createElement("div");
         menu.className = "foods-menu";
@@ -6314,6 +6351,70 @@
         paintFoodsTray();
       }
 
+      function menuCategory(item) {
+        var name = String(item && item.name || "");
+        var text = name.toLowerCase();
+        if (item && item.drink || isDrinkName(name)) return "Drinks";
+        var prefix = "";
+        var comma = name.indexOf(",");
+        if (comma > 1 && comma <= 42) prefix = name.slice(0, comma).toLowerCase();
+        var blob = prefix + " " + text;
+        if (/beverage|drink|mccafe|coffee|fountain|dirty soda|cantina beer|live mas cafe/.test(prefix)) return "Drinks";
+        if (/burger|charburger/.test(blob)) return "Burgers";
+        if (/chicken|nugget|tender|wing|mcnugget|mccrispy|popcorn chicken/.test(blob)) return "Chicken";
+        if (/pizza/.test(blob)) return "Pizza";
+        if (/\btaco|burrito|quesadilla|enchilada|fajita|tostada|tamale|nacho|chimichanga/.test(blob)) return "Mexican";
+        if (/salad/.test(blob)) return "Salads";
+        if (/breakfast|mcmuffin|mcgriddle|bagel|biscuit/.test(blob)) return "Breakfast";
+        if (/sandwich|wrap|hoagie|\bsub\b|slider|cemita|torta|panini|cheesesteak/.test(blob)) return "Sandwiches";
+        if (/dessert|sweet|cookie|shake|sundae|churro|flan|cake|brownie|mcflurry|donut|waffle/.test(blob)) return "Desserts";
+        if (/side|fries|fry|hash brown|chips|pretzel|rice|beans|condiment|topping|sauce|bread|vegetable|seasoning|protein/.test(blob)) return "Sides";
+        if (prefix) return name.slice(0, comma).trim();
+        return "Other";
+      }
+
+      function foodsCategories() {
+        var seen = {};
+        var list = [];
+        foodsMenu(foodsRestaurant).forEach(function (item) {
+          var cat = menuCategory(item);
+          if (seen[cat]) return;
+          seen[cat] = true;
+          list.push(cat);
+        });
+        var order = ["Chicken", "Burgers", "Sandwiches", "Mexican", "Pizza", "Salads", "Breakfast", "Sides", "Desserts", "Drinks", "Other"];
+        list.sort(function (a, b) {
+          var ia = order.indexOf(a);
+          var ib = order.indexOf(b);
+          if (ia === -1) ia = 50;
+          if (ib === -1) ib = 50;
+          if (ia !== ib) return ia - ib;
+          return a.localeCompare(b);
+        });
+        return list;
+      }
+
+      function paintFoodsCats() {
+        var cats = document.getElementById("foodsCats");
+        if (!cats) return;
+        cats.textContent = "";
+        var options = ["All"].concat(foodsCategories());
+        if (foodsCategory && options.indexOf(foodsCategory) === -1) foodsCategory = "";
+        options.forEach(function (cat) {
+          var button = document.createElement("button");
+          button.type = "button";
+          button.className = "menu-cat" + ((cat === "All" ? !foodsCategory : foodsCategory === cat) ? " active" : "");
+          button.textContent = cat;
+          button.setAttribute("aria-pressed", (cat === "All" ? !foodsCategory : foodsCategory === cat) ? "true" : "false");
+          button.addEventListener("click", function () {
+            foodsCategory = cat === "All" ? "" : cat;
+            paintFoodsCats();
+            paintFoodsMenu();
+          });
+          cats.appendChild(button);
+        });
+      }
+
       function paintFoodsMenu() {
         var menu = document.getElementById("foodsMenu");
         if (!menu) return;
@@ -6321,6 +6422,7 @@
         var needle = foodsQuery.trim().toLowerCase();
         var shown = 0;
         foodsMenu(foodsRestaurant).forEach(function (item) {
+          if (foodsCategory && menuCategory(item) !== foodsCategory) return;
           if (needle && item.name.toLowerCase().indexOf(needle) === -1 && String(item.note || "").toLowerCase().indexOf(needle) === -1) return;
           shown += 1;
           var row = document.createElement("button");
@@ -6375,7 +6477,7 @@
           });
           menu.appendChild(row);
         });
-        setCatalogStatus(shown ? "Showing this restaurant’s menu." : "Nothing on this menu matched.");
+        setCatalogStatus(shown ? (foodsCategory ? "Showing " + foodsCategory + " on this restaurant’s menu." : "Showing this restaurant’s menu.") : "Nothing on this menu matched.");
       }
 
       function paintFoodsTray() {
