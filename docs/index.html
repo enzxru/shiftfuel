@@ -655,12 +655,136 @@
       white-space: normal;
     }
 
+
+    .foods-zone-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 0;
+    }
+
+    .foods-zone-legend span {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+      font-size: 0.75rem;
+      font-weight: 800;
+    }
+
+    .foods-restaurants button.zone-home,
+    .foods-zone-legend .zone-home {
+      background: #E5F6EC;
+      border-color: #0E8A4F;
+      color: #0B5A34;
+    }
+
+    .foods-restaurants button.zone-work,
+    .foods-zone-legend .zone-work {
+      background: #FFF1D6;
+      border-color: #B86E00;
+      color: #7A4A00;
+    }
+
+    .foods-restaurants button.zone-both,
+    .foods-zone-legend .zone-both {
+      background: #EDE7FF;
+      border-color: #5B4B8A;
+      color: #3B2F6B;
+    }
+
+    .foods-restaurants button .zone-tag {
+      display: block;
+      margin-top: 2px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+    }
+
     .foods-restaurants button.active {
       background: var(--accent);
       color: #fff;
       border-color: var(--accent);
       font-weight: 800;
     }
+
+    .foods-restaurants button.active .zone-tag {
+      color: #fff;
+    }
+
+    .size-row,
+    .part-actions,
+    .add-menu {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .size-row button,
+    .part-actions button,
+    .add-menu button {
+      min-height: 40px;
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      background: var(--bg-card);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.8125rem;
+      font-weight: 700;
+      padding: 6px 12px;
+    }
+
+    .size-row button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .meal-swap {
+      grid-column: 1 / -1;
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      background: var(--bg);
+      color: var(--text);
+      font: inherit;
+      font-weight: 650;
+      padding: 6px 10px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .foods-restaurants button.zone-home,
+      .foods-zone-legend .zone-home {
+        background: rgba(48, 209, 88, 0.16);
+        border-color: #30D158;
+        color: #B8F5C8;
+      }
+
+      .foods-restaurants button.zone-work,
+      .foods-zone-legend .zone-work {
+        background: rgba(255, 179, 64, 0.16);
+        border-color: #FFB340;
+        color: #FFD89A;
+      }
+
+      .foods-restaurants button.zone-both,
+      .foods-zone-legend .zone-both {
+        background: rgba(167, 139, 250, 0.18);
+        border-color: #A78BFA;
+        color: #DDD6FE;
+      }
+
+      .foods-restaurants button.active {
+        background: var(--accent);
+        color: #fff;
+        border-color: var(--accent);
+      }
+    }
+
 
     .foods-live {
       margin-top: 12px;
@@ -3359,6 +3483,13 @@
           added.textContent = "Add";
           body.appendChild(added);
           spec.addons.forEach(function (piece) { addLuxePiece(body, piece, true); });
+          foodsMenu("tacobell").forEach(function (item) {
+            var already = spec.pieces.concat(spec.addons).some(function (piece) {
+              return piece.name === item.name;
+            });
+            if (already || item.name.indexOf("+") >= 0 || /luxe/i.test(item.name)) return;
+            addLuxePiece(body, { name: item.name, kcal: item.kcal, p: item.p, c: item.c, f: item.f }, true);
+          });
           var sheetLine = document.createElement("p");
           sheetLine.className = "luxe-sheet-line";
           body.appendChild(sheetLine);
@@ -5221,6 +5352,7 @@
       var searchSerial = 0;
 
       var FOODS_EXTRAS = {
+
         cfa: [
           { name: "8 ct Nuggets", kcal: 250, p: 27, c: 11, f: 11 },
           { name: "12 ct Nuggets", kcal: 380, p: 40, c: 16, f: 17 },
@@ -5228,12 +5360,15 @@
           { name: "8 ct Grilled Nuggets", kcal: 130, p: 25, c: 1, f: 3 },
           { name: "12 ct Grilled Nuggets", kcal: 200, p: 38, c: 2, f: 4.5 },
           { name: "30 ct Grilled Nuggets", kcal: 510, p: 98, c: 4, f: 11 },
+          { name: "2 ct Chick-n-Strips", kcal: 200, p: 19, c: 11, f: 9 },
+          { name: "3 ct Chick-n-Strips", kcal: 310, p: 29, c: 16, f: 14 },
           { name: "4 ct Chick-n-Strips", kcal: 410, p: 39, c: 22, f: 19 },
           { name: "10 ct Chick-n-Strips", kcal: 1020, p: 96, c: 54, f: 46 },
           { name: "Small Mac & Cheese", kcal: 270, p: 12, c: 17, f: 17 },
           { name: "Medium Mac & Cheese", kcal: 450, p: 20, c: 28, f: 29 },
           { name: "Small Waffle Fries", kcal: 320, p: 4, c: 35, f: 19 },
           { name: "Medium Waffle Fries", kcal: 420, p: 5, c: 45, f: 24 },
+          { name: "Large Waffle Fries", kcal: 600, p: 7, c: 65, f: 35 },
           { name: "American cheese", kcal: 50, p: 3, c: 1, f: 4.5 },
           { name: "Bacon", kcal: 50, p: 3, c: 0, f: 3.5 },
           { name: "Grilled filet", kcal: 110, p: 21, c: 1, f: 2 }
@@ -5250,7 +5385,9 @@
           { name: "Shorti roll", kcal: 220, p: 7, c: 40, f: 3 }
         ],
         dominos: [
-          { name: "Large hand-tossed cheese slice", kcal: 285, p: 11, c: 34, f: 10.5, build: "dominos-cheese" }
+          { name: "Medium hand-tossed cheese slice", kcal: 200, p: 8, c: 24, f: 7.5, build: "dominos-cheese", pizzaSize: "medium" },
+          { name: "Large hand-tossed cheese slice", kcal: 285, p: 11, c: 34, f: 10.5, build: "dominos-cheese", pizzaSize: "large" },
+          { name: "Extra large hand-tossed cheese slice", kcal: 380, p: 16, c: 45, f: 14.5, build: "dominos-cheese", pizzaSize: "xl" }
         ],
         pizzahut: [
           { name: "Large hand-tossed cheese slice", kcal: 310, p: 14, c: 36, f: 12, pepperoni: { kcal: 20, p: -1, c: 0, f: 2 } },
@@ -5276,7 +5413,10 @@
           { name: "Mini patty", kcal: 163, p: 9, c: 0, f: 9 },
           { name: "Hamburger bun", kcal: 240, p: 7, c: 35, f: 8 },
           { name: "Mini bun", kcal: 120, p: 3, c: 20, f: 3 },
+          { name: "Mini fries", kcal: 405, p: 6, c: 55, f: 17 },
           { name: "Little fries", kcal: 526, p: 8, c: 72, f: 23 },
+          { name: "Regular fries", kcal: 953, p: 15, c: 131, f: 41 },
+          { name: "Large fries", kcal: 1314, p: 20, c: 181, f: 57 },
           { name: "Hot sauce", kcal: 0, p: 0, c: 0, f: 0 }
         ],
         shakeshack: [
@@ -5288,6 +5428,7 @@
         ],
         habit: [
           { name: "Charburger with cheese", kcal: 540, p: 24, c: 45, f: 29 },
+          { name: "Kids fries", kcal: 190, p: 2, c: 26, f: 12 },
           { name: "French fries", kcal: 440, p: 4, c: 60, f: 27 },
           { name: "American cheese", kcal: 60, p: 3, c: 2, f: 5 },
           { name: "Bacon", kcal: 100, p: 7, c: 0, f: 7 }
@@ -5309,12 +5450,256 @@
       var foodsTray = [];
       var foodsQuery = "";
 
+
+      var SIZE_FAMILIES = {
+        cfa: [
+          { match: /grilled nugget/i, sizes: [
+            { name: "8 ct Grilled Nuggets", kcal: 130, p: 25, c: 1, f: 3 },
+            { name: "12 ct Grilled Nuggets", kcal: 200, p: 38, c: 2, f: 4.5 },
+            { name: "30 ct Grilled Nuggets", kcal: 510, p: 98, c: 4, f: 11 }
+          ] },
+          { match: /nugget/i, exclude: /grilled/i, sizes: [
+            { name: "8 ct Nuggets", kcal: 250, p: 27, c: 11, f: 11 },
+            { name: "12 ct Nuggets", kcal: 380, p: 40, c: 16, f: 17 },
+            { name: "30 ct Nuggets", kcal: 950, p: 100, c: 41, f: 43 }
+          ] },
+          { match: /strip/i, exclude: /meal|roasted/i, sizes: [
+            { name: "2 ct Chick-n-Strips", kcal: 200, p: 19, c: 11, f: 9 },
+            { name: "3 ct Chick-n-Strips", kcal: 310, p: 29, c: 16, f: 14 },
+            { name: "4 ct Chick-n-Strips", kcal: 410, p: 39, c: 22, f: 19 },
+            { name: "10 ct Chick-n-Strips", kcal: 1020, p: 96, c: 54, f: 46 }
+          ] },
+          { match: /mac/i, sizes: [
+            { name: "Small Mac & Cheese", kcal: 270, p: 12, c: 17, f: 17 },
+            { name: "Medium Mac & Cheese", kcal: 450, p: 20, c: 28, f: 29 }
+          ] },
+          { match: /waffle fries|fries/i, sizes: [
+            { name: "Small Waffle Fries", kcal: 320, p: 4, c: 35, f: 19 },
+            { name: "Medium Waffle Fries", kcal: 420, p: 5, c: 45, f: 24 },
+            { name: "Large Waffle Fries", kcal: 600, p: 7, c: 65, f: 35 }
+          ] }
+        ],
+        mcdonalds: [
+          { match: /nugget/i, sizes: [
+            { name: "4 pc Nuggets", kcal: 170, p: 9, c: 10, f: 10 },
+            { name: "6 pc Nuggets", kcal: 250, p: 14, c: 15, f: 15 },
+            { name: "10 pc Nuggets", kcal: 410, p: 23, c: 26, f: 24 }
+          ] },
+          { match: /fries/i, sizes: [
+            { name: "Small Fries", kcal: 230, p: 3, c: 31, f: 11 },
+            { name: "Medium Fries", kcal: 320, p: 5, c: 43, f: 15 },
+            { name: "Large Fries", kcal: 480, p: 7, c: 65, f: 23 }
+          ] }
+        ],
+        fiveguys: [
+          { match: /fries/i, sizes: [
+            { name: "Mini fries", kcal: 405, p: 6, c: 55, f: 17 },
+            { name: "Little fries", kcal: 526, p: 8, c: 72, f: 23 },
+            { name: "Regular fries", kcal: 953, p: 15, c: 131, f: 41 },
+            { name: "Large fries", kcal: 1314, p: 20, c: 181, f: 57 }
+          ] }
+        ],
+        popeyes: [
+          { match: /cajun fries|fries/i, sizes: [
+            { name: "Regular Cajun Fries", kcal: 270, p: 3, c: 31, f: 15 },
+            { name: "Large Cajun Fries", kcal: 740, p: 9, c: 86, f: 41 }
+          ] },
+          { match: /tender/i, sizes: [
+            { name: "3 pc Tenders", kcal: 390, p: 35, c: 25, f: 19 },
+            { name: "5 pc Tenders", kcal: 650, p: 58, c: 41, f: 32 }
+          ] }
+        ],
+        habit: [
+          { match: /fries/i, sizes: [
+            { name: "Kids fries", kcal: 190, p: 2, c: 26, f: 12 },
+            { name: "French fries", kcal: 440, p: 4, c: 60, f: 27 }
+          ] }
+        ],
+        wingstop: [
+          { match: /fries/i, sizes: [
+            { name: "Regular Seasoned Fries", kcal: 500, p: 8, c: 69, f: 21 },
+            { name: "Large Seasoned Fries", kcal: 900, p: 14, c: 126, f: 37 }
+          ] }
+        ],
+        wawa: [
+          { match: /chicken strips/i, exclude: /roasted/i, sizes: [
+            { name: "Chicken strips, 3", kcal: 240, p: 15, c: 18, f: 11 },
+            { name: "Chicken strips, 5", kcal: 400, p: 25, c: 30, f: 18 }
+          ] }
+        ],
+        dominos: [
+          { match: /hand-tossed cheese slice/i, sizes: [
+            { name: "Medium hand-tossed cheese slice", kcal: 200, p: 8, c: 24, f: 7.5, pizzaSize: "medium" },
+            { name: "Large hand-tossed cheese slice", kcal: 285, p: 11, c: 34, f: 10.5, pizzaSize: "large" },
+            { name: "Extra large hand-tossed cheese slice", kcal: 380, p: 16, c: 45, f: 14.5, pizzaSize: "xl" }
+          ] }
+        ]
+      };
+
+      var DOMINOS_BUILDS = {
+        medium: {
+          crust: { kcal: 110, p: 4, c: 21, f: 1.5 },
+          oil: { kcal: 10, p: 0, c: 0, f: 1 },
+          sauce: { kcal: 10, p: 0, c: 2, f: 0 },
+          cheese: {
+            regular: { plain: { kcal: 70, p: 4, c: 1, f: 5 }, topped: { kcal: 50, p: 3, c: 1, f: 3.5 } },
+            light: { plain: { kcal: 50, p: 3, c: 1, f: 4 }, topped: { kcal: 35, p: 2, c: 1, f: 2.5 } },
+            extra: { plain: { kcal: 100, p: 6, c: 2, f: 7 }, topped: { kcal: 70, p: 4, c: 1, f: 5 } }
+          },
+          tops: {
+            pepperoni: { kcal: 30, p: 1, c: 0, f: 2.5 },
+            bacon: { kcal: 45, p: 3, c: 0, f: 3.5 },
+            ham: { kcal: 10, p: 1, c: 0, f: 0.5 },
+            beef: { kcal: 40, p: 2, c: 0, f: 3.5 },
+            chicken: { kcal: 20, p: 2, c: 0, f: 0.5 },
+            sausage: { kcal: 50, p: 2, c: 0, f: 4.5 },
+            steak: { kcal: 15, p: 1, c: 0, f: 0.5 }
+          }
+        },
+        large: {
+          crust: { kcal: 160, p: 5, c: 30, f: 2 },
+          oil: { kcal: 15, p: 0, c: 0, f: 1.5 },
+          sauce: { kcal: 10, p: 0, c: 2, f: 0 },
+          cheese: {
+            regular: { plain: { kcal: 100, p: 6, c: 2, f: 7 }, topped: { kcal: 70, p: 4, c: 1, f: 5 } },
+            light: { plain: { kcal: 80, p: 4, c: 1, f: 6 }, topped: { kcal: 50, p: 3, c: 1, f: 3.5 } },
+            extra: { plain: { kcal: 140, p: 8, c: 3, f: 10 }, topped: { kcal: 100, p: 6, c: 2, f: 7 } }
+          },
+          tops: {
+            pepperoni: { kcal: 40, p: 2, c: 0, f: 3.5 },
+            bacon: { kcal: 70, p: 4, c: 0, f: 5 },
+            ham: { kcal: 15, p: 2, c: 0, f: 0.5 },
+            beef: { kcal: 60, p: 3, c: 0, f: 5 },
+            chicken: { kcal: 25, p: 4, c: 1, f: 1 },
+            sausage: { kcal: 70, p: 2, c: 0, f: 7 },
+            steak: { kcal: 20, p: 2, c: 1, f: 1 }
+          }
+        },
+        xl: {
+          crust: { kcal: 220, p: 7, c: 39, f: 3 },
+          oil: { kcal: 15, p: 0, c: 0, f: 1.5 },
+          sauce: { kcal: 15, p: 1, c: 3, f: 0 },
+          cheese: {
+            regular: { plain: { kcal: 130, p: 8, c: 3, f: 10 }, topped: { kcal: 90, p: 5, c: 2, f: 6 } },
+            light: { plain: { kcal: 100, p: 6, c: 2, f: 7 }, topped: { kcal: 60, p: 4, c: 1, f: 4.5 } },
+            extra: { plain: { kcal: 180, p: 10, c: 3, f: 13 }, topped: { kcal: 130, p: 8, c: 3, f: 10 } }
+          },
+          tops: {
+            pepperoni: { kcal: 50, p: 2, c: 0, f: 5 },
+            bacon: { kcal: 90, p: 5, c: 1, f: 7 },
+            ham: { kcal: 20, p: 2, c: 0, f: 1 },
+            beef: { kcal: 70, p: 4, c: 0, f: 6 },
+            chicken: { kcal: 35, p: 5, c: 1, f: 1 },
+            sausage: { kcal: 90, p: 3, c: 0, f: 9 },
+            steak: { kcal: 25, p: 3, c: 1, f: 1.5 }
+          }
+        }
+      };
+
+      function comboRestaurant(combo) {
+        var block = combo && combo.closest ? combo.closest(".meal-block") : null;
+        return block ? (block.getAttribute("data-restaurant") || "") : "";
+      }
+
+      function publishedSizeFamily(restaurant, name) {
+        if (!name || String(name).indexOf("+") >= 0) return null;
+        var families = SIZE_FAMILIES[restaurant] || [];
+        for (var i = 0; i < families.length; i++) {
+          var family = families[i];
+          if (family.exclude && family.exclude.test(name)) continue;
+          if (family.match.test(name) && family.sizes.length > 1) return family;
+        }
+        return null;
+      }
+
+      function sizeMatchesItem(size, item) {
+        return roundish(size.kcal) === roundish(item.kcal || item.baseKcal) &&
+          roundish(size.p) === roundish(item.p || item.baseP) &&
+          roundish(size.c) === roundish(item.c || item.baseC) &&
+          roundish(size.f) === roundish(item.f || item.baseF);
+      }
+
+      function roundish(value) {
+        return Math.round((Number(value) || 0) * 10) / 10;
+      }
+
+      function currentSize(family, item) {
+        if (!family) return null;
+        for (var i = 0; i < family.sizes.length; i++) {
+          if (family.sizes[i].name === item.name || sizeMatchesItem(family.sizes[i], item)) return family.sizes[i];
+        }
+        return null;
+      }
+
+      function applyPublishedSize(item, size) {
+        item.name = size.name;
+        if (item.baseKcal != null) {
+          item.baseKcal = size.kcal;
+          item.baseP = size.p;
+          item.baseC = size.c;
+          item.baseF = size.f;
+          item.baseQty = 1;
+          if (!item.qty) item.qty = 1;
+        } else {
+          item.kcal = size.kcal;
+          item.p = size.p;
+          item.c = size.c;
+          item.f = size.f;
+        }
+        if (size.pizzaSize) {
+          item.pizzaSize = size.pizzaSize;
+          item.build = "dominos-cheese";
+        }
+      }
+
+      function makeSizeRow(restaurant, item, onPick) {
+        var family = publishedSizeFamily(restaurant, item.name);
+        if (!family) return null;
+        var row = document.createElement("div");
+        row.className = "size-row";
+        var current = currentSize(family, item);
+        family.sizes.forEach(function (size) {
+          var button = document.createElement("button");
+          button.type = "button";
+          button.textContent = size.name;
+          if (current && current.name === size.name) button.className = "active";
+          button.addEventListener("click", function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            applyPublishedSize(item, size);
+            onPick();
+          });
+          row.appendChild(button);
+        });
+        return row;
+      }
+
+      function zoneClass(zones) {
+        var home = zones.indexOf("home") >= 0;
+        var work = zones.indexOf("work") >= 0;
+        if (home && work) return "zone-both";
+        if (home) return "zone-home";
+        if (work) return "zone-work";
+        return "";
+      }
+
+      function zoneLabel(zones) {
+        var home = zones.indexOf("home") >= 0;
+        var work = zones.indexOf("work") >= 0;
+        if (home && work) return "Home and work";
+        if (home) return "At Home";
+        if (work) return "At Work";
+        return "";
+      }
+
       function foodsRestaurants() {
         var list = [];
         document.querySelectorAll('.filter[data-filter]').forEach(function (btn) {
           var id = btn.getAttribute("data-filter");
           if (!id || id === "all") return;
-          list.push({ id: id, name: btn.textContent.replace(/\s+/g, " ").trim() });
+          var zones = [];
+          try { zones = JSON.parse(btn.getAttribute("data-zones") || "[]"); } catch (err) { zones = []; }
+          list.push({ id: id, name: btn.textContent.replace(/\s+/g, " ").trim(), zones: zones });
         });
         return list;
       }
@@ -5344,6 +5729,13 @@
           if (seen[extra.name]) return;
           seen[extra.name] = true;
           items.push(extra);
+        });
+        (SIZE_FAMILIES[id] || []).forEach(function (family) {
+          family.sizes.forEach(function (size) {
+            if (seen[size.name]) return;
+            seen[size.name] = true;
+            items.push(size);
+          });
         });
         return items;
       }
@@ -5428,13 +5820,30 @@
         intro.textContent = "Pick a restaurant. Search only finds that restaurant’s menu. Add items and the meal total updates.";
         card.appendChild(intro);
 
+        var legend = document.createElement("div");
+        legend.className = "foods-zone-legend";
+        [["zone-home", "At Home"], ["zone-work", "At Work"], ["zone-both", "Home and work"]].forEach(function (pair) {
+          var chip = document.createElement("span");
+          chip.className = pair[0];
+          chip.textContent = pair[1];
+          legend.appendChild(chip);
+        });
+        card.appendChild(legend);
+
         var shops = document.createElement("div");
         shops.className = "foods-restaurants";
         foodsRestaurants().forEach(function (shop) {
           var button = document.createElement("button");
           button.type = "button";
-          button.textContent = shop.name;
-          button.className = shop.id === foodsRestaurant ? "active" : "";
+          var zone = zoneClass(shop.zones || []);
+          button.className = (zone ? zone + " " : "") + (shop.id === foodsRestaurant ? "active" : "");
+          var label = document.createElement("span");
+          label.textContent = shop.name;
+          button.appendChild(label);
+          var tag = document.createElement("span");
+          tag.className = "zone-tag";
+          tag.textContent = zoneLabel(shop.zones || []);
+          button.appendChild(tag);
           button.addEventListener("click", function () {
             if (foodsRestaurant !== shop.id) {
               foodsRestaurant = shop.id;
@@ -5527,6 +5936,7 @@
               qty: 1,
               estimate: !!item.estimate,
               build: item.build || "",
+              pizzaSize: item.pizzaSize || (item.build === "dominos-cheese" ? "large" : ""),
               cheese: item.build === "dominos-cheese" ? "regular" : "",
               whole: item.whole || null,
               pepperoniWhole: item.pepperoniWhole || null,
@@ -5605,6 +6015,8 @@
           qty.appendChild(plus);
           row.appendChild(copy);
           row.appendChild(qty);
+          var sizeRow = makeSizeRow(foodsRestaurant, line, paintFoodsTray);
+          if (sizeRow) row.appendChild(sizeRow);
           if (line.build === "dominos-cheese") {
             ["regular", "light", "extra", "none"].forEach(function (choice) {
               var cheeseRow = document.createElement("label");
@@ -6740,6 +7152,11 @@
           if (drink) parts.push(drink);
         }
         attachMealOptions(combo, parts, value);
+        parts.forEach(function (part) {
+          part.originName = part.name;
+          part.originQty = part.qty;
+          if (part.build === "dominos-cheese" && !part.pizzaSize) part.pizzaSize = "large";
+        });
         return parts;
       }
 
@@ -6754,6 +7171,7 @@
           if (/diet coke|zero-sugar|fairlife/i.test(part.name)) return;
           if (value === "dom-cheese-2" || value === "dom-cheese-3") {
             part.build = "dominos-cheese";
+            part.pizzaSize = "large";
             part.cheese = "regular";
             part.options = [
               { id: "crust", name: "Hand-tossed crust", kind: "keep", on: true },
@@ -6823,28 +7241,15 @@
         var total = { kcal: 0, p: 0, c: 0, f: 0 };
         var on = {};
         (part.options || []).forEach(function (opt) { on[opt.id] = opt.on; });
-        if (on.crust !== false) addMacros(total, { kcal: 160, p: 5, c: 30, f: 2 }, 1);
-        if (on.oil !== false) addMacros(total, { kcal: 15, p: 0, c: 0, f: 1.5 }, 1);
-        if (on.sauce !== false) addMacros(total, { kcal: 10, p: 0, c: 2, f: 0 }, 1);
+        var build = DOMINOS_BUILDS[part.pizzaSize || "large"] || DOMINOS_BUILDS.large;
+        if (on.crust !== false) addMacros(total, build.crust, 1);
+        if (on.oil !== false) addMacros(total, build.oil, 1);
+        if (on.sauce !== false) addMacros(total, build.sauce, 1);
         var topped = !!(on.pepperoni || on.bacon || on.ham || on.beef || on.chicken || on.sausage || on.steak);
-        var cheese = {
-          regular: topped ? { kcal: 70, p: 4, c: 1, f: 5 } : { kcal: 100, p: 6, c: 2, f: 7 },
-          light: topped ? { kcal: 50, p: 3, c: 1, f: 3.5 } : { kcal: 80, p: 4, c: 1, f: 6 },
-          extra: topped ? { kcal: 100, p: 6, c: 2, f: 7 } : { kcal: 140, p: 8, c: 3, f: 10 },
-          none: { kcal: 0, p: 0, c: 0, f: 0 }
-        };
-        addMacros(total, cheese[part.cheese || "regular"] || cheese.regular, 1);
-        var tops = {
-          pepperoni: { kcal: 40, p: 2, c: 0, f: 3.5 },
-          bacon: { kcal: 70, p: 4, c: 0, f: 5 },
-          ham: { kcal: 15, p: 2, c: 0, f: 0.5 },
-          beef: { kcal: 60, p: 3, c: 0, f: 5 },
-          chicken: { kcal: 25, p: 4, c: 1, f: 1 },
-          sausage: { kcal: 70, p: 2, c: 0, f: 7 },
-          steak: { kcal: 20, p: 2, c: 1, f: 1 }
-        };
-        Object.keys(tops).forEach(function (id) {
-          if (on[id]) addMacros(total, tops[id], 1);
+        var choice = build.cheese[part.cheese || "regular"] || build.cheese.regular;
+        addMacros(total, part.cheese === "none" ? { kcal: 0, p: 0, c: 0, f: 0 } : (topped ? choice.topped : choice.plain), 1);
+        Object.keys(build.tops).forEach(function (id) {
+          if (on[id]) addMacros(total, build.tops[id], 1);
         });
         return total;
       }
@@ -6913,7 +7318,9 @@
         var name = nameEl ? nameEl.textContent.replace(/\s+/g, " ").trim() : "Meal";
         var notes = [];
         combo.mealParts.forEach(function (part) {
-          if (!part.qty) notes.push("no " + part.name);
+          if (part.added && part.qty) notes.push("added " + part.qty + " " + part.name);
+          else if (!part.qty) notes.push("no " + (part.originName || part.name));
+          else if (part.originName && part.name !== part.originName) notes.push(part.name);
           else if (part.qty !== part.baseQty) notes.push(part.qty + " " + part.name);
           if (part.build === "dominos-cheese" && part.cheese && part.cheese !== "regular") {
             notes.push(part.cheese === "none" ? "no cheese" : part.cheese + " cheese");
@@ -6941,6 +7348,62 @@
         if (combo.classList.contains("selected")) updateTotals();
       }
 
+      function menuItemPart(item) {
+        var part = piece(item.name, item.kcal || 0, item.p || 0, item.c || 0, item.f || 0, 1, 8);
+        part.added = true;
+        part.originName = "";
+        part.originQty = 0;
+        part.estimate = !!item.estimate;
+        if (item.build === "dominos-cheese") {
+          part.build = "dominos-cheese";
+          part.pizzaSize = item.pizzaSize || "large";
+          part.cheese = "regular";
+          part.options = [
+            { id: "crust", name: "Hand-tossed crust", kind: "keep", on: true },
+            { id: "oil", name: "Garlic oil blend", kind: "keep", on: true },
+            { id: "sauce", name: "Pizza sauce", kind: "keep", on: true },
+            { id: "pepperoni", name: "Pepperoni", kind: "keep", on: false },
+            { id: "bacon", name: "Bacon", kind: "keep", on: false },
+            { id: "ham", name: "Ham", kind: "keep", on: false },
+            { id: "beef", name: "Beef", kind: "keep", on: false },
+            { id: "chicken", name: "Premium chicken", kind: "keep", on: false },
+            { id: "sausage", name: "Italian sausage", kind: "keep", on: false },
+            { id: "steak", name: "Philly steak", kind: "keep", on: false }
+          ];
+        } else if (item.pepperoni) {
+          part.options = [addOption("Pepperoni", item.pepperoni.kcal, item.pepperoni.p, item.pepperoni.c, item.pepperoni.f)];
+        } else if (item.whole) {
+          part.pepperoniSwap = true;
+          part.options = [{ name: "Pepperoni", kind: "swap", on: false }];
+          var share = function (value) { return Math.round(value / 8); };
+          part.baseKcal = share(item.whole[0]);
+          part.baseP = share(item.whole[1]);
+          part.baseC = share(item.whole[2]);
+          part.baseF = share(item.whole[3]);
+        }
+        return part;
+      }
+
+      function swapMealPart(combo, part, item) {
+        var next = menuItemPart(item);
+        part.name = next.name;
+        part.baseKcal = next.baseKcal;
+        part.baseP = next.baseP;
+        part.baseC = next.baseC;
+        part.baseF = next.baseF;
+        part.baseQty = 1;
+        part.qty = part.qty || 1;
+        part.max = Math.max(part.max || 8, 8);
+        part.build = next.build || "";
+        part.pizzaSize = next.pizzaSize || "";
+        part.cheese = next.cheese || "";
+        part.options = next.options || null;
+        part.pepperoniSwap = !!next.pepperoniSwap;
+        part.estimate = !!next.estimate;
+        applyMealParts(combo);
+        if (typeof combo.paintDetail === "function") combo.paintDetail();
+      }
+
       function mountMealParts() {
         combos.forEach(function (combo) {
           if (combo.luxeSheet || combo.detailSheet) return;
@@ -6953,131 +7416,193 @@
           var sheet = makeSheet(title);
           var desc = combo.querySelector(".desc");
           var estimate = desc && /^estimate/i.test(desc.textContent.trim());
-          var heading = document.createElement("p");
-          heading.className = "luxe-add";
-          heading.textContent = "What’s included";
-          sheet.body.appendChild(heading);
-          if (estimate) {
-            var note = document.createElement("p");
-            note.className = "luxe-note";
-            note.textContent = "Estimate. Changing the count scales that estimate.";
-            sheet.body.appendChild(note);
-          }
-          var canChange = parts.some(function (part) {
-            return part.build === "dominos-cheese" || (part.options && part.options.length);
-          });
-          if (!canChange) {
-            var locked = document.createElement("p");
-            locked.className = "luxe-note";
-            locked.textContent = estimate
-              ? "This restaurant does not publish protein, carbs, and fat for changing what is on the item."
-              : "This restaurant does not publish protein, carbs, and fat for changing what is on this item.";
-            sheet.body.appendChild(locked);
-          }
-          parts.forEach(function (part) {
-            var row = document.createElement("div");
-            row.className = "meal-part";
-            var copy = document.createElement("div");
-            var label = document.createElement("span");
-            label.className = "meal-part-name";
-            label.textContent = part.name;
-            var macros = document.createElement("span");
-            macros.className = "meal-part-macros";
-            function paintPart() {
+          var restaurant = comboRestaurant(combo);
+          combo.detailSheet = sheet;
+          combo.paintDetail = function () {
+            sheet.body.textContent = "";
+            var heading = document.createElement("p");
+            heading.className = "luxe-add";
+            heading.textContent = "What’s included";
+            sheet.body.appendChild(heading);
+            if (estimate) {
+              var note = document.createElement("p");
+              note.className = "luxe-note";
+              note.textContent = "Estimate. Changing the count scales that estimate.";
+              sheet.body.appendChild(note);
+            }
+            var canChange = combo.mealParts.some(function (part) {
+              return part.build === "dominos-cheese" || (part.options && part.options.length) || publishedSizeFamily(restaurant, part.name);
+            });
+            if (!canChange) {
+              var locked = document.createElement("p");
+              locked.className = "luxe-note";
+              locked.textContent = estimate
+                ? "This restaurant does not publish protein, carbs, and fat for changing what is on the item."
+                : "This restaurant does not publish protein, carbs, and fat for changing what is on this item.";
+              sheet.body.appendChild(locked);
+            }
+            combo.mealParts.forEach(function (part, index) {
+              var row = document.createElement("div");
+              row.className = "meal-part";
+              var copy = document.createElement("div");
+              var label = document.createElement("span");
+              label.className = "meal-part-name";
+              label.textContent = part.qty ? part.name : "Removed · " + part.name;
+              var macros = document.createElement("span");
+              macros.className = "meal-part-macros";
               var current = partMacros(part);
               macros.textContent = current.kcal + " kcal | " + fmtGrams(current.p) + "g protein | " +
                 fmtGrams(current.c) + "g carbs | " + fmtGrams(current.f) + "g fat";
-            }
-            paintPart();
-            copy.appendChild(label);
-            copy.appendChild(macros);
-            var qty = document.createElement("div");
-            qty.className = "qty";
-            var minus = document.createElement("button");
-            minus.type = "button";
-            minus.textContent = "−";
-            minus.setAttribute("aria-label", "Less " + part.name);
-            var value = document.createElement("span");
-            value.className = "qty-value";
-            value.textContent = String(part.qty);
-            var plus = document.createElement("button");
-            plus.type = "button";
-            plus.textContent = "+";
-            plus.setAttribute("aria-label", "More " + part.name);
-            function step(delta) {
-              var next = part.qty + delta;
-              if (next < 0 || next > part.max) return;
-              part.qty = next;
+              copy.appendChild(label);
+              copy.appendChild(macros);
+              var qty = document.createElement("div");
+              qty.className = "qty";
+              var minus = document.createElement("button");
+              minus.type = "button";
+              minus.textContent = "−";
+              minus.setAttribute("aria-label", "Less " + part.name);
+              var value = document.createElement("span");
+              value.className = "qty-value";
               value.textContent = String(part.qty);
-              paintPart();
-              applyMealParts(combo);
-            }
-            minus.addEventListener("click", function (event) {
-              event.preventDefault();
-              event.stopPropagation();
-              step(-1);
-            });
-            plus.addEventListener("click", function (event) {
-              event.preventDefault();
-              event.stopPropagation();
-              step(1);
-            });
-            qty.appendChild(minus);
-            qty.appendChild(value);
-            qty.appendChild(plus);
-            row.appendChild(copy);
-            row.appendChild(qty);
-            if (part.build === "dominos-cheese") {
-              ["regular", "light", "extra", "none"].forEach(function (choice) {
-                var cheeseRow = document.createElement("label");
-                cheeseRow.className = "meal-option";
-                var cheeseBox = document.createElement("input");
-                cheeseBox.type = "radio";
-                cheeseBox.name = "cheese-" + title + "-" + part.name;
-                cheeseBox.checked = (part.cheese || "regular") === choice;
-                cheeseBox.addEventListener("change", function () {
-                  part.cheese = choice;
-                  paintPart();
-                  applyMealParts(combo);
-                });
-                cheeseRow.appendChild(cheeseBox);
-                cheeseRow.appendChild(document.createTextNode(
-                  choice === "none" ? "No cheese" : choice.charAt(0).toUpperCase() + choice.slice(1) + " cheese"
-                ));
-                row.appendChild(cheeseRow);
-              });
-            }
-            (part.options || []).forEach(function (opt) {
-              var optRow = document.createElement("label");
-              optRow.className = "meal-option";
-              var box = document.createElement("input");
-              box.type = "checkbox";
-              box.checked = !!opt.on;
-              box.addEventListener("change", function () {
-                opt.on = box.checked;
-                paintPart();
+              var plus = document.createElement("button");
+              plus.type = "button";
+              plus.textContent = "+";
+              plus.setAttribute("aria-label", "More " + part.name);
+              function step(delta) {
+                var next = part.qty + delta;
+                if (next < 0 || next > part.max) return;
+                part.qty = next;
                 applyMealParts(combo);
-              });
-              optRow.appendChild(box);
-              var text = opt.name;
-              if (opt.kind === "add") {
-                text += " · " + opt.kcal + " kcal | " + fmtGrams(opt.p) + "g protein | " + fmtGrams(opt.c) + "g carbs | " + fmtGrams(opt.f) + "g fat";
+                combo.paintDetail();
               }
-              optRow.appendChild(document.createTextNode(text));
-              row.appendChild(optRow);
+              minus.addEventListener("click", function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                step(-1);
+              });
+              plus.addEventListener("click", function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                step(1);
+              });
+              qty.appendChild(minus);
+              qty.appendChild(value);
+              qty.appendChild(plus);
+              row.appendChild(copy);
+              row.appendChild(qty);
+              var actions = document.createElement("div");
+              actions.className = "part-actions";
+              var remove = document.createElement("button");
+              remove.type = "button";
+              remove.textContent = part.qty ? "Remove" : "Put back";
+              remove.addEventListener("click", function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                part.qty = part.qty ? 0 : (part.originQty || 1);
+                applyMealParts(combo);
+                combo.paintDetail();
+              });
+              actions.appendChild(remove);
+              row.appendChild(actions);
+              var sizeRow = makeSizeRow(restaurant, part, function () {
+                applyMealParts(combo);
+                combo.paintDetail();
+              });
+              if (sizeRow) row.appendChild(sizeRow);
+              var swap = document.createElement("select");
+              swap.className = "meal-swap";
+              swap.setAttribute("aria-label", "Swap " + part.name);
+              var keep = document.createElement("option");
+              keep.value = "";
+              keep.textContent = "Swap this item";
+              swap.appendChild(keep);
+              foodsMenu(restaurant).forEach(function (item) {
+                if (item.name === part.name) return;
+                var option = document.createElement("option");
+                option.value = item.name;
+                option.textContent = item.name;
+                swap.appendChild(option);
+              });
+              swap.addEventListener("change", function () {
+                var chosen = null;
+                foodsMenu(restaurant).forEach(function (item) {
+                  if (item.name === swap.value) chosen = item;
+                });
+                if (chosen) swapMealPart(combo, part, chosen);
+              });
+              row.appendChild(swap);
+              if (part.build === "dominos-cheese") {
+                ["regular", "light", "extra", "none"].forEach(function (choice) {
+                  var cheeseRow = document.createElement("label");
+                  cheeseRow.className = "meal-option";
+                  var cheeseBox = document.createElement("input");
+                  cheeseBox.type = "radio";
+                  cheeseBox.name = "cheese-" + title + "-" + index;
+                  cheeseBox.checked = (part.cheese || "regular") === choice;
+                  cheeseBox.addEventListener("change", function () {
+                    part.cheese = choice;
+                    applyMealParts(combo);
+                    combo.paintDetail();
+                  });
+                  cheeseRow.appendChild(cheeseBox);
+                  cheeseRow.appendChild(document.createTextNode(
+                    choice === "none" ? "No cheese" : choice.charAt(0).toUpperCase() + choice.slice(1) + " cheese"
+                  ));
+                  row.appendChild(cheeseRow);
+                });
+              }
+              (part.options || []).forEach(function (opt) {
+                var optRow = document.createElement("label");
+                optRow.className = "meal-option";
+                var box = document.createElement("input");
+                box.type = "checkbox";
+                box.checked = !!opt.on;
+                box.addEventListener("change", function () {
+                  opt.on = box.checked;
+                  applyMealParts(combo);
+                  combo.paintDetail();
+                });
+                optRow.appendChild(box);
+                var text = opt.name;
+                if (opt.kind === "add") {
+                  text += " · " + opt.kcal + " kcal | " + fmtGrams(opt.p) + "g protein | " + fmtGrams(opt.c) + "g carbs | " + fmtGrams(opt.f) + "g fat";
+                }
+                optRow.appendChild(document.createTextNode(text));
+                row.appendChild(optRow);
+              });
+              sheet.body.appendChild(row);
             });
-            sheet.body.appendChild(row);
-          });
-          sheet.body.appendChild(makeMacroLive());
-          var foot = document.createElement("div");
-          foot.className = "meal-foot";
-          foot.appendChild(makeLogButton(combo, title));
-          sheet.body.appendChild(foot);
-          combo.detailSheet = sheet;
+            var addHead = document.createElement("p");
+            addHead.className = "luxe-add";
+            addHead.textContent = "Add an item";
+            sheet.body.appendChild(addHead);
+            var addMenu = document.createElement("div");
+            addMenu.className = "add-menu";
+            foodsMenu(restaurant).forEach(function (item) {
+              var button = document.createElement("button");
+              button.type = "button";
+              button.textContent = item.name;
+              button.addEventListener("click", function (event) {
+                event.preventDefault();
+                event.stopPropagation();
+                combo.mealParts.push(menuItemPart(item));
+                applyMealParts(combo);
+                combo.paintDetail();
+              });
+              addMenu.appendChild(button);
+            });
+            sheet.body.appendChild(addMenu);
+            sheet.body.appendChild(makeMacroLive());
+            var foot = document.createElement("div");
+            foot.className = "meal-foot";
+            foot.appendChild(makeLogButton(combo, title));
+            sheet.body.appendChild(foot);
+            paintMacroLive(combo);
+          };
           combo.syncDetailLine = function () {
             paintMacroLive(combo);
           };
-          combo.syncDetailLine();
+          combo.paintDetail();
         });
       }
 
