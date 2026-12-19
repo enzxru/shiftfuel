@@ -743,8 +743,13 @@
       color: #fff;
     }
 
-    .meal-swap {
+    .choice-menu {
       grid-column: 1 / -1;
+      position: relative;
+      width: 100%;
+    }
+
+    .choice-toggle {
       width: 100%;
       min-height: 40px;
       border: 1px solid var(--border-strong);
@@ -753,7 +758,56 @@
       color: var(--text);
       font: inherit;
       font-weight: 650;
-      padding: 6px 10px;
+      padding: 6px 12px;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .choice-toggle::after {
+      content: "";
+      width: 0;
+      height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+      border-top: 6px solid currentColor;
+      flex: 0 0 auto;
+    }
+
+    .choice-toggle[aria-expanded="true"] {
+      border-color: var(--accent);
+    }
+
+    .choice-list {
+      margin-top: 6px;
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      background: var(--bg-card);
+      max-height: 220px;
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+
+    .choice-list button {
+      display: block;
+      width: 100%;
+      min-height: 40px;
+      border: 0;
+      border-bottom: 1px solid var(--border-strong);
+      border-radius: 0;
+      background: transparent;
+      color: var(--text);
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 650;
+      text-align: left;
+      padding: 8px 12px;
+    }
+
+    .choice-list button:last-child {
+      border-bottom: 0;
     }
 
     @media (prefers-color-scheme: dark) {
@@ -2460,12 +2514,12 @@
 
       <div class="meal-block" data-restaurant="habit" data-slot="break" data-zones='["work"]'>
         <h3><span class="dot"></span> 6:30 PM · Habit Burger</h3>
-        <label class="combo" data-slot="break" data-kcal="810" data-p="29" data-c="88" data-f="38">
+        <label class="combo" data-slot="break" data-kcal="980" data-p="28" data-c="105" data-f="56">
           <input type="radio" name="break" value="hb-char-fries" />
           <div class="body">
-            <p class="name">Charburger with Cheese + Small Fries</p>
-            <p class="desc">Plain: Beef, Cheese, Bun Only. No Veggies or Mayo. Diet Coke.</p>
-            <p class="line">810 kcal | 29g protein | 88g carbs | 38g fat</p>
+            <p class="name">Charburger with Cheese + French Fries</p>
+            <p class="desc">Published Charburger with Cheese: caramelized onions, lettuce, tomato, pickles, mayo, and cheese. French fries. Diet Coke.</p>
+            <p class="line">980 kcal | 28g protein | 105g carbs | 56g fat</p>
           </div>
         </label>
         <label class="combo" data-slot="break" data-kcal="630" data-p="44" data-c="42" data-f="35">
@@ -2664,20 +2718,20 @@
 
       <div class="meal-block" data-restaurant="popeyes" data-slot="break" data-zones='["work"]'>
         <h3><span class="dot"></span> 6:30 PM · Popeyes</h3>
-        <label class="combo" data-slot="break" data-kcal="690" data-p="35" data-c="56" data-f="35">
+        <label class="combo" data-slot="break" data-kcal="660" data-p="38" data-c="56" data-f="34">
           <input type="radio" name="break" value="pop-tenders" />
           <div class="body">
-            <p class="name">3-pc Spicy Tenders + Small Cajun Fries</p>
+            <p class="name">3-pc Spicy Tenders + Regular Cajun Fries</p>
             <p class="desc">No dips. Zero-sugar drink.</p>
-            <p class="line">690 kcal | 35g protein | 56g carbs | 35g fat</p>
+            <p class="line">660 kcal | 38g protein | 56g carbs | 34g fat</p>
           </div>
         </label>
-        <label class="combo" data-slot="break" data-kcal="800" data-p="31" data-c="85" data-f="36">
+        <label class="combo" data-slot="break" data-kcal="970" data-p="31" data-c="81" data-f="57">
           <input type="radio" name="break" value="pop-sandwich" />
           <div class="body">
-            <p class="name">Spicy Sandwich + Small Cajun Fries</p>
-            <p class="desc">No pickles, no spicy mayo. Zero-sugar drink.</p>
-            <p class="line">800 kcal | 31g protein | 85g carbs | 36g fat</p>
+            <p class="name">Spicy Sandwich + Regular Cajun Fries</p>
+            <p class="desc">Published spicy sandwich with pickles and spicy mayo. Regular Cajun fries. Zero-sugar drink.</p>
+            <p class="line">970 kcal | 31g protein | 81g carbs | 57g fat</p>
           </div>
         </label>
       </div>
@@ -2712,12 +2766,12 @@
 
       <div class="meal-block" data-restaurant="shakeshack" data-slot="break" data-zones='["work"]'>
         <h3><span class="dot"></span> 6:30 PM · Shake Shack</h3>
-        <label class="combo" data-slot="break" data-kcal="790" data-p="34" data-c="73" data-f="41">
+        <label class="combo" data-slot="break" data-kcal="904" data-p="35" data-c="88" data-f="46">
           <input type="radio" name="break" value="ss-single-fries" />
           <div class="body">
-            <p class="name">Single ShackBurger + Small Fries</p>
+            <p class="name">Single ShackBurger + Regular Fries</p>
             <p class="desc">Plain: Beef, Cheese, Bun Only. No Lettuce, Tomato, or ShackSauce. Diet Coke.</p>
-            <p class="line">790 kcal | 34g protein | 73g carbs | 41g fat</p>
+            <p class="line">904 kcal | 35g protein | 88g carbs | 46g fat</p>
           </div>
         </label>
         <label class="combo" data-slot="break" data-kcal="840" data-p="58" data-c="52" data-f="46">
@@ -2904,12 +2958,12 @@
 
       <div class="meal-block" data-restaurant="wingstop" data-slot="break" data-zones='["work"]'>
         <h3><span class="dot"></span> 6:30 PM · Wingstop</h3>
-        <label class="combo" data-slot="break" data-kcal="1140" data-p="64" data-c="52" data-f="74">
+        <label class="combo" data-slot="break" data-kcal="1160" data-p="68" data-c="69" data-f="63">
           <input type="radio" name="break" value="ws-6classic-fries" />
           <div class="body">
-            <p class="name">6 Classic Wings + Small Fries</p>
-            <p class="desc">Hot Honey or Louisiana rub only. No ranch or blue cheese.</p>
-            <p class="line">1,140 kcal | 64g protein | 52g carbs | 74g fat</p>
+            <p class="name">6 Classic Wings + Regular Seasoned Fries</p>
+            <p class="desc">Louisiana rub only. No ranch or blue cheese.</p>
+            <p class="line">1,160 kcal | 68g protein | 69g carbs | 63g fat</p>
           </div>
         </label>
         <label class="combo" data-slot="break" data-kcal="920" data-p="80" data-c="4" data-f="60">
@@ -2920,12 +2974,12 @@
             <p class="line">920 kcal | 80g protein | 4g carbs | 60g fat</p>
           </div>
         </label>
-        <label class="combo" data-slot="break" data-kcal="1020" data-p="28" data-c="88" data-f="60">
+        <label class="combo" data-slot="break" data-kcal="1100" data-p="32" data-c="105" data-f="57">
           <input type="radio" name="break" value="ws-6boneless-fries" />
           <div class="body">
-            <p class="name">6 Boneless Wings + Small Fries</p>
+            <p class="name">6 Boneless Wings + Regular Seasoned Fries</p>
             <p class="desc">Louisiana rub only. No ranch or blue cheese.</p>
-            <p class="line">1,020 kcal | 28g protein | 88g carbs | 60g fat</p>
+            <p class="line">1,100 kcal | 32g protein | 105g carbs | 57g fat</p>
           </div>
         </label>
       </div>
@@ -7384,6 +7438,74 @@
         return part;
       }
 
+      function isDrinkName(name) {
+        return /diet coke|zero-sugar drink|fairlife|caffeine-free/i.test(String(name || ""));
+      }
+
+      function drinkChoices(restaurant) {
+        var drinks = [
+          { name: "Diet Coke", kcal: 0, p: 0, c: 0, f: 0 },
+          { name: "Caffeine-free Diet Coke", kcal: 0, p: 0, c: 0, f: 0 },
+          { name: "Zero-sugar drink", kcal: 0, p: 0, c: 0, f: 0 }
+        ];
+        if (restaurant === "wawa") {
+          drinks.unshift({ name: "42g Fairlife Core Power Elite", kcal: 230, p: 42, c: 9, f: 3.5 });
+        }
+        return drinks;
+      }
+
+      function swapChoices(restaurant, part) {
+        var drink = isDrinkName(part.name);
+        var source = drink ? drinkChoices(restaurant) : foodsMenu(restaurant);
+        return source.filter(function (item) {
+          if (!item || item.name === part.name) return false;
+          return drink ? isDrinkName(item.name) : !isDrinkName(item.name);
+        });
+      }
+
+      function makeChoiceMenu(label, choices, onPick) {
+        var wrap = document.createElement("div");
+        wrap.className = "choice-menu";
+        var toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "choice-toggle";
+        toggle.setAttribute("aria-haspopup", "listbox");
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.textContent = label;
+        var list = document.createElement("div");
+        list.className = "choice-list";
+        list.setAttribute("role", "listbox");
+        list.hidden = true;
+        choices.forEach(function (item) {
+          var option = document.createElement("button");
+          option.type = "button";
+          option.setAttribute("role", "option");
+          option.textContent = item.name;
+          option.addEventListener("click", function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            onPick(item);
+          });
+          list.appendChild(option);
+        });
+        toggle.addEventListener("click", function (event) {
+          event.preventDefault();
+          event.stopPropagation();
+          var open = list.hidden;
+          document.querySelectorAll(".choice-list").forEach(function (other) {
+            other.hidden = true;
+          });
+          document.querySelectorAll(".choice-toggle").forEach(function (other) {
+            other.setAttribute("aria-expanded", "false");
+          });
+          list.hidden = !open;
+          toggle.setAttribute("aria-expanded", open ? "true" : "false");
+        });
+        wrap.appendChild(toggle);
+        wrap.appendChild(list);
+        return wrap;
+      }
+
       function swapMealPart(combo, part, item) {
         var next = menuItemPart(item);
         part.name = next.name;
@@ -7509,28 +7631,12 @@
                 combo.paintDetail();
               });
               if (sizeRow) row.appendChild(sizeRow);
-              var swap = document.createElement("select");
-              swap.className = "meal-swap";
-              swap.setAttribute("aria-label", "Swap " + part.name);
-              var keep = document.createElement("option");
-              keep.value = "";
-              keep.textContent = "Swap this item";
-              swap.appendChild(keep);
-              foodsMenu(restaurant).forEach(function (item) {
-                if (item.name === part.name) return;
-                var option = document.createElement("option");
-                option.value = item.name;
-                option.textContent = item.name;
-                swap.appendChild(option);
-              });
-              swap.addEventListener("change", function () {
-                var chosen = null;
-                foodsMenu(restaurant).forEach(function (item) {
-                  if (item.name === swap.value) chosen = item;
-                });
-                if (chosen) swapMealPart(combo, part, chosen);
-              });
-              row.appendChild(swap);
+              var swapItems = swapChoices(restaurant, part);
+              if (swapItems.length) {
+                row.appendChild(makeChoiceMenu("Swap this item", swapItems, function (item) {
+                  swapMealPart(combo, part, item);
+                }));
+              }
               if (part.build === "dominos-cheese") {
                 ["regular", "light", "extra", "none"].forEach(function (choice) {
                   var cheeseRow = document.createElement("label");
@@ -7572,26 +7678,14 @@
               });
               sheet.body.appendChild(row);
             });
-            var addHead = document.createElement("p");
-            addHead.className = "luxe-add";
-            addHead.textContent = "Add an item";
-            sheet.body.appendChild(addHead);
-            var addMenu = document.createElement("div");
-            addMenu.className = "add-menu";
-            foodsMenu(restaurant).forEach(function (item) {
-              var button = document.createElement("button");
-              button.type = "button";
-              button.textContent = item.name;
-              button.addEventListener("click", function (event) {
-                event.preventDefault();
-                event.stopPropagation();
+            var addItems = foodsMenu(restaurant);
+            if (addItems.length) {
+              sheet.body.appendChild(makeChoiceMenu("Add an item", addItems, function (item) {
                 combo.mealParts.push(menuItemPart(item));
                 applyMealParts(combo);
                 combo.paintDetail();
-              });
-              addMenu.appendChild(button);
-            });
-            sheet.body.appendChild(addMenu);
+              }));
+            }
             sheet.body.appendChild(makeMacroLive());
             var foot = document.createElement("div");
             foot.className = "meal-foot";
