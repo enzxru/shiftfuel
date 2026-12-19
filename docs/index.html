@@ -5425,7 +5425,20 @@
           { name: "Large Waffle Fries", kcal: 600, p: 7, c: 65, f: 35 },
           { name: "American cheese", kcal: 50, p: 3, c: 1, f: 4.5 },
           { name: "Bacon", kcal: 50, p: 3, c: 0, f: 3.5 },
-          { name: "Grilled filet", kcal: 110, p: 21, c: 1, f: 2 }
+          { name: "Grilled filet", kcal: 110, p: 21, c: 1, f: 2 },
+          { name: "5 ct Nuggets", kcal: 160, p: 17, c: 7, f: 7 },
+          { name: "5 ct Grilled Nuggets", kcal: 80, p: 16, c: 1, f: 2 },
+          { name: "Chick-fil-A Filet", kcal: 250, p: 24, c: 12, f: 12 },
+          { name: "Spicy Filet", kcal: 280, p: 23, c: 16, f: 13 },
+          { name: "Grilled Chicken Sandwich", kcal: 390, p: 28, c: 45, f: 11 },
+          { name: "Chick-fil-A Chicken Sandwich", kcal: 420, p: 29, c: 41, f: 16 },
+          { name: "Spicy Chicken Sandwich", kcal: 450, p: 28, c: 44, f: 18 },
+          { name: "Small Hash Browns", kcal: 270, p: 3, c: 23, f: 18 },
+          { name: "Large Hash Browns", kcal: 420, p: 4, c: 35, f: 29 },
+          { name: "Original Waffle Potato Chips", kcal: 220, p: 3, c: 25, f: 13 },
+          { name: "Buttery Biscuit", kcal: 350, p: 4, c: 53, f: 15 },
+          { name: "Chick-fil-A Chicken Biscuit", kcal: 460, p: 19, c: 45, f: 23 },
+          { name: "Buttery White Bun", kcal: 180, p: 5, c: 29, f: 6 }
         ],
         wawa: [
           { name: "42g Fairlife Core Power Elite", kcal: 230, p: 42, c: 9, f: 3.5 },
@@ -5436,23 +5449,75 @@
           { name: "Fries", kcal: 260, p: 3, c: 34, f: 12 },
           { name: "Cheese personal pizza", kcal: 650, p: 26, c: 74, f: 28 },
           { name: "Pepperoni personal pizza", kcal: 750, p: 30, c: 74, f: 36 },
-          { name: "Shorti roll", kcal: 220, p: 7, c: 40, f: 3 }
+          { name: "Shorti roll", kcal: 220, p: 7, c: 40, f: 3 },
+          { name: "No-Bun Burger", kcal: 360, p: 20, c: 0, f: 31 },
+          { name: "No-Bun Burger, Double", kcal: 720, p: 40, c: 0, f: 62 },
+          { name: "Kids Mac & Cheese", kcal: 360, p: 15, c: 35, f: 18 },
+          { name: "Kids Grilled Cheese", kcal: 350, p: 17, c: 31, f: 17 },
+          { name: "Cheese Quesadilla", kcal: 600, p: 30, c: 42, f: 33 },
+          { name: "Kids Cheese Quesadilla", kcal: 310, p: 15, c: 21, f: 17 },
+          { name: "Cheese 14-Inch Pizza", kcal: 1700, p: 74, c: 226, f: 52 },
+          { name: "Pepperoni 14-Inch Pizza", kcal: 1990, p: 86, c: 226, f: 79 },
+          { name: "Kids Breaded Chicken Strips, 2", kcal: 160, p: 10, c: 12, f: 7 },
+          { name: "Kids Plain Bagel", kcal: 270, p: 10, c: 55, f: 1 }
         ],
         dominos: [
           { name: "Medium hand-tossed cheese slice", kcal: 200, p: 8, c: 24, f: 7.5, build: "dominos-cheese", pizzaSize: "medium" },
           { name: "Large hand-tossed cheese slice", kcal: 285, p: 11, c: 34, f: 10.5, build: "dominos-cheese", pizzaSize: "large" },
-          { name: "Extra large hand-tossed cheese slice", kcal: 380, p: 16, c: 45, f: 14.5, build: "dominos-cheese", pizzaSize: "xl" }
+          { name: "Extra large hand-tossed cheese slice", kcal: 380, p: 16, c: 45, f: 14.5, build: "dominos-cheese", pizzaSize: "xl" },
+          { name: "Medium hand-tossed pepperoni slice", kcal: 210, p: 8, c: 24, f: 8.5 },
+          { name: "Large hand-tossed pepperoni slice", kcal: 295, p: 11, c: 33, f: 12 },
+          { name: "Extra large hand-tossed pepperoni slice", kcal: 390, p: 15, c: 44, f: 15.5 },
+          { name: "Boneless Chicken, 3 pieces", kcal: 170, p: 9, c: 18, f: 7 },
+          { name: "Plain Wings, 4 pieces", kcal: 250, p: 14, c: 8, f: 20 },
+          { name: "Hot Buffalo Wings, 4 pieces", kcal: 260, p: 15, c: 9, f: 20 },
+          { name: "Stuffed Cheesy Bread, 1 piece", kcal: 150, p: 6, c: 16, f: 7 },
+          { name: "Pepperoni Stuffed Cheesy Bread, 1 piece", kcal: 170, p: 7, c: 16, f: 8 },
+          { name: "Parmesan Bread Bites, 4 pieces", kcal: 220, p: 5, c: 27, f: 10 }
         ],
         pizzahut: [
           { name: "Large hand-tossed cheese slice", kcal: 310, p: 14, c: 36, f: 12, pepperoni: { kcal: 20, p: -1, c: 0, f: 2 } },
-          { name: "Large hand-tossed pepperoni slice", kcal: 330, p: 13, c: 36, f: 14 }
+          { name: "Large hand-tossed pepperoni slice", kcal: 330, p: 13, c: 36, f: 14 },
+          { name: "Personal Pan cheese slice", kcal: 160, p: 6, c: 19, f: 6 },
+          { name: "Personal Pan pepperoni slice", kcal: 160, p: 6, c: 19, f: 6 },
+          { name: "Small hand-tossed cheese slice", kcal: 140, p: 6, c: 17, f: 5 },
+          { name: "Small hand-tossed pepperoni slice", kcal: 140, p: 5, c: 16, f: 6 },
+          { name: "Medium hand-tossed cheese slice", kcal: 220, p: 10, c: 26, f: 9 },
+          { name: "Medium hand-tossed pepperoni slice", kcal: 240, p: 9, c: 26, f: 10 },
+          { name: "Breadstick", kcal: 150, p: 4, c: 19, f: 7 },
+          { name: "Cheese breadstick", kcal: 100, p: 4, c: 10, f: 5 },
+          { name: "Traditional Wings, 6 pieces", kcal: 400, p: 38, c: 0, f: 28 },
+          { name: "Baked Bone-In Wings, 6 pieces", kcal: 680, p: 64, c: 5, f: 45 },
+          { name: "Boneless Wings, 8 pieces", kcal: 720, p: 36, c: 48, f: 43 },
+          { name: "Baked Boneless Wings, 8 pieces", kcal: 490, p: 33, c: 35, f: 24 }
         ],
         papajohns: [
           { name: "Large original cheese slice", kcal: 290, p: 11, c: 38, f: 10, pepperoni: { kcal: 30, p: 1, c: 0, f: 3 } },
-          { name: "Large original pepperoni slice", kcal: 320, p: 12, c: 38, f: 13 }
+          { name: "Large original pepperoni slice", kcal: 320, p: 12, c: 38, f: 13 },
+          { name: "Pizza for One original cheese slice", kcal: 200, p: 8, c: 25, f: 7 },
+          { name: "Small original cheese slice", kcal: 180, p: 7, c: 25, f: 6 },
+          { name: "Medium original cheese slice", kcal: 210, p: 8, c: 27, f: 7 },
+          { name: "Extra large original cheese slice", kcal: 300, p: 11, c: 40, f: 10 },
+          { name: "Pizza for One original pepperoni slice", kcal: 220, p: 8, c: 25, f: 10 },
+          { name: "Small original pepperoni slice", kcal: 210, p: 8, c: 25, f: 8 },
+          { name: "Medium original pepperoni slice", kcal: 230, p: 8, c: 26, f: 9 },
+          { name: "Extra large original pepperoni slice", kcal: 330, p: 12, c: 40, f: 13 },
+          { name: "Breadstick, 12 inch", kcal: 130, p: 4, c: 24, f: 2 },
+          { name: "Breadstick, 14 inch", kcal: 150, p: 4, c: 27, f: 2 },
+          { name: "Cheesestick, 10 inch", kcal: 90, p: 3, c: 10, f: 4 },
+          { name: "Cheesestick, 12 inch", kcal: 110, p: 4, c: 13, f: 5 },
+          { name: "Garlic Knot", kcal: 110, p: 2, c: 14, f: 4.5 },
+          { name: "Unsauced Roasted Wings, 8 pieces", kcal: 810, p: 66, c: 4, f: 57 },
+          { name: "Unsauced Roasted Wings, 16 pieces", kcal: 1620, p: 133, c: 8, f: 113 },
+          { name: "Unsauced Boneless Wings, 10 pieces", kcal: 590, p: 49, c: 41, f: 26 },
+          { name: "Unsauced Boneless Wings, 15 pieces", kcal: 890, p: 74, c: 62, f: 38 }
         ],
         littlecaesars: [
-          { name: "Large classic cheese slice", whole: [1950, 95, 248, 65], pepperoniWhole: [2300, 109, 250, 97] }
+          { name: "Large classic cheese slice", whole: [1950, 95, 248, 65], pepperoniWhole: [2300, 109, 250, 97] },
+          { name: "Crazy Bread", kcal: 800, p: 25, c: 128, f: 22 },
+          { name: "Italian Cheese Bread", kcal: 1340, p: 59, c: 156, f: 54 },
+          { name: "Oven Roasted Caesar Wings", kcal: 510, p: 47, c: 3, f: 35 },
+          { name: "Buffalo Caesar Wings", kcal: 520, p: 47, c: 7, f: 35 }
         ],
         subway: [
           { name: "6\" Artisan Italian bread", kcal: 210, p: 8, c: 39, f: 2 },
@@ -5460,7 +5525,13 @@
           { name: "American cheese", kcal: 80, p: 4, c: 1, f: 7 },
           { name: "Provolone", kcal: 90, p: 6, c: 1, f: 7 },
           { name: "Bacon", kcal: 80, p: 5, c: 1, f: 6 },
-          { name: "Pepperoni", kcal: 80, p: 3, c: 1, f: 7 }
+          { name: "Pepperoni", kcal: 80, p: 3, c: 1, f: 7 },
+          { name: "Black Forest Ham", kcal: 70, p: 10, c: 2, f: 2 },
+          { name: "Oven-Roasted Turkey", kcal: 50, p: 11, c: 1, f: 0 },
+          { name: "Grilled Chicken", kcal: 80, p: 16, c: 1, f: 2 },
+          { name: "Roast Beef", kcal: 80, p: 15, c: 2, f: 2 },
+          { name: "Steak", kcal: 110, p: 17, c: 2, f: 5 },
+          { name: "Meatballs", kcal: 250, p: 12, c: 13, f: 17 }
         ],
         fiveguys: [
           { name: "Hamburger patty", kcal: 302, p: 16, c: 0, f: 17 },
@@ -5471,21 +5542,35 @@
           { name: "Little fries", kcal: 526, p: 8, c: 72, f: 23 },
           { name: "Regular fries", kcal: 953, p: 15, c: 131, f: 41 },
           { name: "Large fries", kcal: 1314, p: 20, c: 181, f: 57 },
-          { name: "Hot sauce", kcal: 0, p: 0, c: 0, f: 0 }
+          { name: "Hot sauce", kcal: 0, p: 0, c: 0, f: 0 },
+          { name: "Cheese, 1 slice", kcal: 70, p: 3, c: 1, f: 6 },
+          { name: "Bacon, 2 pieces", kcal: 70, p: 5, c: 0, f: 6 },
+          { name: "Hot Dog", kcal: 280, p: 11, c: 1, f: 26 },
+          { name: "Hot Dog Bun", kcal: 220, p: 6, c: 33, f: 7 }
         ],
         shakeshack: [
           { name: "Single cheeseburger", kcal: 440, p: 29, c: 25, f: 24 },
           { name: "Burger patty", kcal: 190, p: 19, c: 0, f: 12 },
           { name: "American cheese", kcal: 70, p: 4, c: 1, f: 6 },
           { name: "Bacon", kcal: 90, p: 6, c: 0, f: 7 },
-          { name: "Regular fries", kcal: 470, p: 6, c: 63, f: 22 }
+          { name: "Regular fries", kcal: 470, p: 6, c: 63, f: 22 },
+          { name: "Single Hamburger", kcal: 370, p: 25, c: 24, f: 18 },
+          { name: "Double Hamburger", kcal: 560, p: 44, c: 24, f: 30 },
+          { name: "Grilled Cheese", kcal: 320, p: 14, c: 25, f: 18 },
+          { name: "Hot Dog", kcal: 350, p: 16, c: 25, f: 22 },
+          { name: "Cheese Fries", kcal: 710, p: 12, c: 64, f: 44 }
         ],
         habit: [
           { name: "Charburger with cheese", kcal: 540, p: 24, c: 45, f: 29 },
           { name: "Kids fries", kcal: 190, p: 2, c: 26, f: 12 },
           { name: "French fries", kcal: 440, p: 4, c: 60, f: 27 },
           { name: "American cheese", kcal: 60, p: 3, c: 2, f: 5 },
-          { name: "Bacon", kcal: 100, p: 7, c: 0, f: 7 }
+          { name: "Bacon", kcal: 100, p: 7, c: 0, f: 7 },
+          { name: "Charburger", kcal: 480, p: 21, c: 43, f: 24 },
+          { name: "Double Charburger", kcal: 630, p: 34, c: 44, f: 33 },
+          { name: "Double Char with Cheese", kcal: 750, p: 41, c: 47, f: 43 },
+          { name: "Crispy Chicken Bites, 5 pc", kcal: 240, p: 21, c: 23, f: 8 },
+          { name: "Crispy Chicken Bites, 10 pc", kcal: 480, p: 43, c: 45, f: 15 }
         ],
         tacobell: [
           { name: "Fire Sauce", kcal: 0, p: 0, c: 0, f: 0 },
@@ -5496,7 +5581,75 @@
           { name: "Chicken", kcal: 44, p: 8, c: 1, f: 1 },
           { name: "Steak", kcal: 55, p: 8, c: 1, f: 2 },
           { name: "Seasoned Rice", kcal: 53, p: 1, c: 9, f: 2 },
-          { name: "Fiesta Strips", kcal: 75, p: 1, c: 9, f: 4 }
+          { name: "Fiesta Strips", kcal: 75, p: 1, c: 9, f: 4 },
+          { name: "Cheese Quesadilla", kcal: 440, p: 18, c: 43, f: 22 },
+          { name: "Chicken Quesadilla", kcal: 490, p: 26, c: 44, f: 23 },
+          { name: "Steak Quesadilla", kcal: 500, p: 26, c: 44, f: 24 },
+          { name: "3-Cheese Chicken Flatbread Melt", kcal: 320, p: 20, c: 30, f: 14 }
+        ],
+        mcdonalds: [
+          { name: "4 pc Nuggets", kcal: 170, p: 9, c: 10, f: 10 },
+          { name: "6 pc Nuggets", kcal: 250, p: 14, c: 15, f: 15 },
+          { name: "10 pc Nuggets", kcal: 410, p: 23, c: 26, f: 24 },
+          { name: "20 pc Nuggets", kcal: 830, p: 46, c: 51, f: 49 },
+          { name: "Small Fries", kcal: 230, p: 3, c: 31, f: 11 },
+          { name: "Medium Fries", kcal: 320, p: 5, c: 43, f: 15 },
+          { name: "Large Fries", kcal: 480, p: 7, c: 65, f: 23 },
+          { name: "McDouble", kcal: 390, p: 22, c: 32, f: 20 },
+          { name: "McCrispy", kcal: 470, p: 26, c: 46, f: 20 },
+          { name: "Hamburger", kcal: 250, p: 12, c: 30, f: 9 },
+          { name: "Cheeseburger", kcal: 300, p: 15, c: 31, f: 13 },
+          { name: "Quarter Pounder with Cheese", kcal: 520, p: 30, c: 42, f: 26 }
+        ],
+        bk: [
+          { name: "4 pc Chicken Nuggets", kcal: 210, p: 11, c: 12, f: 13 },
+          { name: "6 pc Chicken Nuggets", kcal: 310, p: 16, c: 19, f: 19 },
+          { name: "10 pc Chicken Nuggets", kcal: 520, p: 26, c: 31, f: 32 },
+          { name: "20 pc Chicken Nuggets", kcal: 1030, p: 53, c: 62, f: 64 },
+          { name: "4 pc Chicken Fries", kcal: 110, p: 7, c: 8, f: 6 },
+          { name: "8 pc Chicken Fries", kcal: 220, p: 13, c: 16, f: 12 },
+          { name: "12 pc Chicken Fries", kcal: 340, p: 20, c: 25, f: 18 },
+          { name: "Small French Fries", kcal: 300, p: 4, c: 40, f: 13 },
+          { name: "Medium French Fries", kcal: 370, p: 5, c: 50, f: 17 },
+          { name: "Large French Fries", kcal: 440, p: 6, c: 60, f: 20 }
+        ],
+        wendys: [
+          { name: "4 pc Chicken Nuggets", kcal: 170, p: 9, c: 9, f: 11 },
+          { name: "6 pc Chicken Nuggets", kcal: 260, p: 14, c: 13, f: 16 },
+          { name: "10 pc Chicken Nuggets", kcal: 430, p: 23, c: 22, f: 27 },
+          { name: "4 pc Spicy Chicken Nuggets", kcal: 190, p: 10, c: 9, f: 12 },
+          { name: "6 pc Spicy Chicken Nuggets", kcal: 280, p: 15, c: 13, f: 18 },
+          { name: "10 pc Spicy Chicken Nuggets", kcal: 470, p: 26, c: 22, f: 31 },
+          { name: "Jr. Natural-Cut Fries", kcal: 260, p: 4, c: 35, f: 12 },
+          { name: "Medium Natural-Cut Fries", kcal: 350, p: 5, c: 47, f: 16 },
+          { name: "Large Natural-Cut Fries", kcal: 470, p: 7, c: 63, f: 21 }
+        ],
+        popeyes: [
+          { name: "3 pc Tenders", kcal: 390, p: 35, c: 25, f: 19 },
+          { name: "5 pc Tenders", kcal: 650, p: 58, c: 41, f: 32 },
+          { name: "3 pc Blackened Tenders", kcal: 170, p: 28, c: 2, f: 6 },
+          { name: "5 pc Blackened Tenders", kcal: 280, p: 47, c: 4, f: 9 },
+          { name: "Regular Cajun Fries", kcal: 270, p: 3, c: 31, f: 15 },
+          { name: "Large Cajun Fries", kcal: 740, p: 9, c: 86, f: 41 },
+          { name: "Biscuit", kcal: 230, p: 3, c: 24, f: 14 },
+          { name: "Homestyle Mac & Cheese, Regular", kcal: 280, p: 11, c: 16, f: 20 },
+          { name: "Homestyle Mac & Cheese, Large", kcal: 850, p: 33, c: 48, f: 63 },
+          { name: "Classic Bone-In Wings, 6 pieces", kcal: 640, p: 35, c: 40, f: 38 },
+          { name: "Chicken Wing", kcal: 220, p: 14, c: 11, f: 15 },
+          { name: "Chicken Leg", kcal: 200, p: 15, c: 9, f: 12 },
+          { name: "Chicken Thigh", kcal: 490, p: 25, c: 18, f: 34 },
+          { name: "Chicken Breast", kcal: 620, p: 52, c: 17, f: 30 },
+          { name: "Spicy Chicken Sandwich", kcal: 700, p: 28, c: 50, f: 42 }
+        ],
+        wingstop: [
+          { name: "6 Classic Wings, Louisiana Rub", kcal: 660, p: 60, c: 0, f: 42 },
+          { name: "8 Classic Wings, Louisiana Rub", kcal: 880, p: 80, c: 0, f: 56 },
+          { name: "10 Classic Wings, Louisiana Rub", kcal: 1100, p: 100, c: 0, f: 70 },
+          { name: "6 Boneless Wings, Louisiana Rub", kcal: 600, p: 24, c: 36, f: 36 },
+          { name: "8 Boneless Wings, Louisiana Rub", kcal: 800, p: 32, c: 48, f: 48 },
+          { name: "10 Boneless Wings, Louisiana Rub", kcal: 1000, p: 40, c: 60, f: 60 },
+          { name: "Regular Seasoned Fries", kcal: 500, p: 8, c: 69, f: 21 },
+          { name: "Large Seasoned Fries", kcal: 900, p: 14, c: 126, f: 37 }
         ]
       };
 
@@ -5508,14 +5661,20 @@
       var SIZE_FAMILIES = {
         cfa: [
           { match: /grilled nugget/i, sizes: [
+            { name: "5 ct Grilled Nuggets", kcal: 80, p: 16, c: 1, f: 2 },
             { name: "8 ct Grilled Nuggets", kcal: 130, p: 25, c: 1, f: 3 },
             { name: "12 ct Grilled Nuggets", kcal: 200, p: 38, c: 2, f: 4.5 },
             { name: "30 ct Grilled Nuggets", kcal: 510, p: 98, c: 4, f: 11 }
           ] },
           { match: /nugget/i, exclude: /grilled/i, sizes: [
+            { name: "5 ct Nuggets", kcal: 160, p: 17, c: 7, f: 7 },
             { name: "8 ct Nuggets", kcal: 250, p: 27, c: 11, f: 11 },
             { name: "12 ct Nuggets", kcal: 380, p: 40, c: 16, f: 17 },
             { name: "30 ct Nuggets", kcal: 950, p: 100, c: 41, f: 43 }
+          ] },
+          { match: /hash brown/i, sizes: [
+            { name: "Small Hash Browns", kcal: 270, p: 3, c: 23, f: 18 },
+            { name: "Large Hash Browns", kcal: 420, p: 4, c: 35, f: 29 }
           ] },
           { match: /strip/i, exclude: /meal|roasted/i, sizes: [
             { name: "2 ct Chick-n-Strips", kcal: 200, p: 19, c: 11, f: 9 },
@@ -5537,7 +5696,8 @@
           { match: /nugget/i, sizes: [
             { name: "4 pc Nuggets", kcal: 170, p: 9, c: 10, f: 10 },
             { name: "6 pc Nuggets", kcal: 250, p: 14, c: 15, f: 15 },
-            { name: "10 pc Nuggets", kcal: 410, p: 23, c: 26, f: 24 }
+            { name: "10 pc Nuggets", kcal: 410, p: 23, c: 26, f: 24 },
+            { name: "20 pc Nuggets", kcal: 830, p: 46, c: 51, f: 49 }
           ] },
           { match: /fries/i, sizes: [
             { name: "Small Fries", kcal: 230, p: 3, c: 31, f: 11 },
@@ -5558,21 +5718,43 @@
             { name: "Regular Cajun Fries", kcal: 270, p: 3, c: 31, f: 15 },
             { name: "Large Cajun Fries", kcal: 740, p: 9, c: 86, f: 41 }
           ] },
-          { match: /tender/i, sizes: [
+          { match: /blackened tender/i, sizes: [
+            { name: "3 pc Blackened Tenders", kcal: 170, p: 28, c: 2, f: 6 },
+            { name: "5 pc Blackened Tenders", kcal: 280, p: 47, c: 4, f: 9 }
+          ] },
+          { match: /tender/i, exclude: /blackened/i, sizes: [
             { name: "3 pc Tenders", kcal: 390, p: 35, c: 25, f: 19 },
             { name: "5 pc Tenders", kcal: 650, p: 58, c: 41, f: 32 }
+          ] },
+          { match: /mac/i, sizes: [
+            { name: "Homestyle Mac & Cheese, Regular", kcal: 280, p: 11, c: 16, f: 20 },
+            { name: "Homestyle Mac & Cheese, Large", kcal: 850, p: 33, c: 48, f: 63 }
           ] }
         ],
         habit: [
           { match: /fries/i, sizes: [
             { name: "Kids fries", kcal: 190, p: 2, c: 26, f: 12 },
             { name: "French fries", kcal: 440, p: 4, c: 60, f: 27 }
+          ] },
+          { match: /chicken bites/i, sizes: [
+            { name: "Crispy Chicken Bites, 5 pc", kcal: 240, p: 21, c: 23, f: 8 },
+            { name: "Crispy Chicken Bites, 10 pc", kcal: 480, p: 43, c: 45, f: 15 }
           ] }
         ],
         wingstop: [
           { match: /fries/i, sizes: [
             { name: "Regular Seasoned Fries", kcal: 500, p: 8, c: 69, f: 21 },
             { name: "Large Seasoned Fries", kcal: 900, p: 14, c: 126, f: 37 }
+          ] },
+          { match: /classic wings/i, sizes: [
+            { name: "6 Classic Wings, Louisiana Rub", kcal: 660, p: 60, c: 0, f: 42 },
+            { name: "8 Classic Wings, Louisiana Rub", kcal: 880, p: 80, c: 0, f: 56 },
+            { name: "10 Classic Wings, Louisiana Rub", kcal: 1100, p: 100, c: 0, f: 70 }
+          ] },
+          { match: /boneless/i, sizes: [
+            { name: "6 Boneless Wings, Louisiana Rub", kcal: 600, p: 24, c: 36, f: 36 },
+            { name: "8 Boneless Wings, Louisiana Rub", kcal: 800, p: 32, c: 48, f: 48 },
+            { name: "10 Boneless Wings, Louisiana Rub", kcal: 1000, p: 40, c: 60, f: 60 }
           ] }
         ],
         wawa: [
@@ -5586,6 +5768,90 @@
             { name: "Medium hand-tossed cheese slice", kcal: 200, p: 8, c: 24, f: 7.5, pizzaSize: "medium" },
             { name: "Large hand-tossed cheese slice", kcal: 285, p: 11, c: 34, f: 10.5, pizzaSize: "large" },
             { name: "Extra large hand-tossed cheese slice", kcal: 380, p: 16, c: 45, f: 14.5, pizzaSize: "xl" }
+          ] },
+          { match: /hand-tossed pepperoni slice/i, sizes: [
+            { name: "Medium hand-tossed pepperoni slice", kcal: 210, p: 8, c: 24, f: 8.5 },
+            { name: "Large hand-tossed pepperoni slice", kcal: 295, p: 11, c: 33, f: 12 },
+            { name: "Extra large hand-tossed pepperoni slice", kcal: 390, p: 15, c: 44, f: 15.5 }
+          ] }
+        ],
+        papajohns: [
+          { match: /original cheese slice/i, sizes: [
+            { name: "Pizza for One original cheese slice", kcal: 200, p: 8, c: 25, f: 7 },
+            { name: "Small original cheese slice", kcal: 180, p: 7, c: 25, f: 6 },
+            { name: "Medium original cheese slice", kcal: 210, p: 8, c: 27, f: 7 },
+            { name: "Large original cheese slice", kcal: 290, p: 11, c: 38, f: 10, pepperoni: { kcal: 30, p: 1, c: 0, f: 3 } },
+            { name: "Extra large original cheese slice", kcal: 300, p: 11, c: 40, f: 10 }
+          ] },
+          { match: /original pepperoni slice/i, sizes: [
+            { name: "Pizza for One original pepperoni slice", kcal: 220, p: 8, c: 25, f: 10 },
+            { name: "Small original pepperoni slice", kcal: 210, p: 8, c: 25, f: 8 },
+            { name: "Medium original pepperoni slice", kcal: 230, p: 8, c: 26, f: 9 },
+            { name: "Large original pepperoni slice", kcal: 320, p: 12, c: 38, f: 13 },
+            { name: "Extra large original pepperoni slice", kcal: 330, p: 12, c: 40, f: 13 }
+          ] },
+          { match: /breadstick/i, sizes: [
+            { name: "Breadstick, 12 inch", kcal: 130, p: 4, c: 24, f: 2 },
+            { name: "Breadstick, 14 inch", kcal: 150, p: 4, c: 27, f: 2 }
+          ] },
+          { match: /cheesestick/i, sizes: [
+            { name: "Cheesestick, 10 inch", kcal: 90, p: 3, c: 10, f: 4 },
+            { name: "Cheesestick, 12 inch", kcal: 110, p: 4, c: 13, f: 5 }
+          ] },
+          { match: /unsauced roasted wings/i, sizes: [
+            { name: "Unsauced Roasted Wings, 8 pieces", kcal: 810, p: 66, c: 4, f: 57 },
+            { name: "Unsauced Roasted Wings, 16 pieces", kcal: 1620, p: 133, c: 8, f: 113 }
+          ] },
+          { match: /unsauced boneless wings/i, sizes: [
+            { name: "Unsauced Boneless Wings, 10 pieces", kcal: 590, p: 49, c: 41, f: 26 },
+            { name: "Unsauced Boneless Wings, 15 pieces", kcal: 890, p: 74, c: 62, f: 38 }
+          ] }
+        ],
+        pizzahut: [
+          { match: /hand-tossed cheese slice/i, sizes: [
+            { name: "Small hand-tossed cheese slice", kcal: 140, p: 6, c: 17, f: 5 },
+            { name: "Medium hand-tossed cheese slice", kcal: 220, p: 10, c: 26, f: 9 },
+            { name: "Large hand-tossed cheese slice", kcal: 310, p: 14, c: 36, f: 12, pepperoni: { kcal: 20, p: -1, c: 0, f: 2 } }
+          ] },
+          { match: /hand-tossed pepperoni slice/i, sizes: [
+            { name: "Small hand-tossed pepperoni slice", kcal: 140, p: 5, c: 16, f: 6 },
+            { name: "Medium hand-tossed pepperoni slice", kcal: 240, p: 9, c: 26, f: 10 },
+            { name: "Large hand-tossed pepperoni slice", kcal: 330, p: 13, c: 36, f: 14 }
+          ] }
+        ],
+        bk: [
+          { match: /chicken nugget/i, sizes: [
+            { name: "4 pc Chicken Nuggets", kcal: 210, p: 11, c: 12, f: 13 },
+            { name: "6 pc Chicken Nuggets", kcal: 310, p: 16, c: 19, f: 19 },
+            { name: "10 pc Chicken Nuggets", kcal: 520, p: 26, c: 31, f: 32 },
+            { name: "20 pc Chicken Nuggets", kcal: 1030, p: 53, c: 62, f: 64 }
+          ] },
+          { match: /chicken fries/i, sizes: [
+            { name: "4 pc Chicken Fries", kcal: 110, p: 7, c: 8, f: 6 },
+            { name: "8 pc Chicken Fries", kcal: 220, p: 13, c: 16, f: 12 },
+            { name: "12 pc Chicken Fries", kcal: 340, p: 20, c: 25, f: 18 }
+          ] },
+          { match: /french fries|fries/i, exclude: /chicken fries/i, sizes: [
+            { name: "Small French Fries", kcal: 300, p: 4, c: 40, f: 13 },
+            { name: "Medium French Fries", kcal: 370, p: 5, c: 50, f: 17 },
+            { name: "Large French Fries", kcal: 440, p: 6, c: 60, f: 20 }
+          ] }
+        ],
+        wendys: [
+          { match: /spicy chicken nugget|spicy nugget/i, sizes: [
+            { name: "4 pc Spicy Chicken Nuggets", kcal: 190, p: 10, c: 9, f: 12 },
+            { name: "6 pc Spicy Chicken Nuggets", kcal: 280, p: 15, c: 13, f: 18 },
+            { name: "10 pc Spicy Chicken Nuggets", kcal: 470, p: 26, c: 22, f: 31 }
+          ] },
+          { match: /chicken nugget|nugget/i, exclude: /spicy/i, sizes: [
+            { name: "4 pc Chicken Nuggets", kcal: 170, p: 9, c: 9, f: 11 },
+            { name: "6 pc Chicken Nuggets", kcal: 260, p: 14, c: 13, f: 16 },
+            { name: "10 pc Chicken Nuggets", kcal: 430, p: 23, c: 22, f: 27 }
+          ] },
+          { match: /natural-cut fries|fries/i, sizes: [
+            { name: "Jr. Natural-Cut Fries", kcal: 260, p: 4, c: 35, f: 12 },
+            { name: "Medium Natural-Cut Fries", kcal: 350, p: 5, c: 47, f: 16 },
+            { name: "Large Natural-Cut Fries", kcal: 470, p: 7, c: 63, f: 21 }
           ] }
         ]
       };
