@@ -543,9 +543,46 @@
     }
 
     .luxe {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 16px;
+      margin-top: 12px;
+    }
+
+    .combo .body > .sheet-btn {
+      margin-top: 12px;
+    }
+
+    .meal-part {
       display: grid;
-      gap: 6px;
-      margin-top: 10px;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px 12px;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .meal-part-name {
+      font-weight: 700;
+      overflow-wrap: break-word;
+    }
+
+    .meal-part-macros {
+      display: block;
+      margin-top: 2px;
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .meal-part .qty {
+      margin-top: 0;
+    }
+
+    .meal-part .qty button {
+      width: 40px;
+      height: 40px;
     }
 
     .luxe-toggle {
@@ -741,7 +778,7 @@
     .sheet-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 12px;
       margin-top: 10px;
     }
 
@@ -4531,10 +4568,7 @@
           return;
         }
         var macros = readMacros(combo);
-        var scale = comboScale(combo);
-        var name = luxeLogName(combo);
-        if (scale !== 1) name = (name + " × " + formatScale(scale)).slice(0, 120).trim();
-        var payload = mealPayload(name, macros.kcal, macros.p, macros.c, macros.f, combo.getAttribute("data-slot"));
+        var payload = mealPayload(mealLogName(combo), macros.kcal, macros.p, macros.c, macros.f, combo.getAttribute("data-slot"));
         var result;
         try {
           result = JSON.parse(window.ShiftFuel.addLog(JSON.stringify(payload)));
@@ -6047,7 +6081,7 @@
           if (protein) protein.textContent = fmtGrams(macros.p) + "g";
           if (carbs) carbs.textContent = fmtGrams(macros.c) + "g";
           if (fat) fat.textContent = fmtGrams(macros.f) + "g";
-          var qty = root.querySelector(".qty-value");
+          var qty = root.querySelector(".meal-scale .qty-value");
           if (qty) qty.textContent = formatScale(comboScale(combo)) + "×";
         });
       }
@@ -6079,7 +6113,7 @@
 
       function makeQty(combo) {
         var wrap = document.createElement("div");
-        wrap.className = "qty";
+        wrap.className = "qty meal-scale";
         var minus = document.createElement("button");
         minus.type = "button";
         minus.textContent = "−";
@@ -6124,9 +6158,291 @@
         return button;
       }
 
+      function piece(name, kcal, p, c, f, qty, max) {
+        return {
+          name: name,
+          baseKcal: kcal,
+          baseP: p,
+          baseC: c,
+          baseF: f,
+          baseQty: qty,
+          qty: qty,
+          max: max
+        };
+      }
+
+      function roundTenth(value) {
+        return Math.round(value * 10) / 10;
+      }
+
+      function slicePiece(name, kcal, p, c, f, qty) {
+        return piece(name, kcal * qty, p * qty, c * qty, f * qty, qty, 8);
+      }
+
+      function wholePizzaPiece(name, kcal, p, c, f, qty) {
+        function share(value) {
+          return Math.round(value * qty / 8);
+        }
+        return piece(name, share(kcal), share(p), share(c), share(f), qty, 8);
+      }
+
+      function drinkPiece(desc) {
+        var text = String(desc || "").toLowerCase();
+        var name = "";
+        if (text.indexOf("caffeine-free diet coke") >= 0) name = "Caffeine-free Diet Coke";
+        else if (text.indexOf("diet coke") >= 0) name = "Diet Coke";
+        else if (text.indexOf("zero-sugar") >= 0) name = "Zero-sugar drink";
+        if (!name) return null;
+        return piece(name, 0, 0, 0, 0, 1, 1);
+      }
+
+      function mealPieces(combo) {
+        var input = combo.querySelector("input");
+        var value = input ? input.value : "";
+        var name = combo.querySelector(".name");
+        var desc = combo.querySelector(".desc");
+        var title = name ? name.textContent.replace(/\s+/g, " ").trim() : "Meal";
+        var detail = desc ? desc.textContent.replace(/\s+/g, " ").trim() : "";
+        var kcal = Number(combo.getAttribute("data-kcal")) || 0;
+        var protein = Number(combo.getAttribute("data-p")) || 0;
+        var carbs = Number(combo.getAttribute("data-c")) || 0;
+        var fat = Number(combo.getAttribute("data-f")) || 0;
+        var known = {
+          "default": [
+            piece("42g Fairlife Core Power Elite", 230, 42, 9, 3.5, 1, 2),
+            piece("4 plain roasted strips", 175, 31, 2.5, 4, 1, 2)
+          ],
+          "ham-regular": [
+            piece("42g Fairlife Core Power Elite", 230, 42, 9, 3.5, 1, 2),
+            piece("Ham & American Shorti, regular mayo", 600, 31, 54, 28, 1, 2)
+          ],
+          "ham-light": [
+            piece("42g Fairlife Core Power Elite", 230, 42, 9, 3.5, 1, 2),
+            piece("Ham & American Shorti, light mayo", 510, 31, 54, 18, 1, 2)
+          ],
+          "cfa-strips-mac": [
+            piece("10-ct Chick-n-Strips", 1020, 96, 54, 46, 1, 2),
+            piece("Small Mac & Cheese", 270, 12, 17, 17, 1, 2),
+            piece("Caffeine-free Diet Coke", 0, 0, 0, 0, 1, 1)
+          ],
+          "cfa-nuggets-30-mac": [
+            piece("30-ct Nuggets", 950, 100, 41, 43, 1, 2),
+            piece("Small Mac & Cheese", 270, 12, 17, 17, 1, 2),
+            piece("Caffeine-free Diet Coke", 0, 0, 0, 0, 1, 1)
+          ],
+          "ph-cheese-2": [slicePiece("Large hand-tossed cheese slice", 310, 14, 36, 12, 2)],
+          "ph-cheese-3": [slicePiece("Large hand-tossed cheese slice", 310, 14, 36, 12, 3)],
+          "ph-pepperoni-2": [slicePiece("Large hand-tossed pepperoni slice", 330, 13, 36, 14, 2)],
+          "dom-cheese-2": [slicePiece("Large hand-tossed cheese slice", 285, 11, 34, 10.5, 2)],
+          "dom-cheese-3": [slicePiece("Large hand-tossed cheese slice", 285, 11, 34, 10.5, 3)],
+          "pj-cheese-2": [slicePiece("Large original crust cheese slice", 290, 11, 38, 10, 2)],
+          "pj-cheese-3": [slicePiece("Large original crust cheese slice", 290, 11, 38, 10, 3)],
+          "lc-cheese-2": [wholePizzaPiece("Large classic cheese slice", 1950, 95, 248, 65, 2)],
+          "lc-cheese-3": [wholePizzaPiece("Large classic cheese slice", 1950, 95, 248, 65, 3)],
+          "lc-pepperoni-2": [wholePizzaPiece("Large classic pepperoni slice", 2300, 109, 250, 97, 2)]
+        };
+        var parts = known[value] ? known[value].map(function (part) {
+          return piece(part.name, part.baseKcal, part.baseP, part.baseC, part.baseF, part.baseQty, part.max);
+        }) : null;
+        if (parts) {
+          var check = { kcal: 0, p: 0, c: 0, f: 0 };
+          parts.forEach(function (part) {
+            var macros = partMacros(part);
+            check.kcal += macros.kcal;
+            check.p += macros.p;
+            check.c += macros.c;
+            check.f += macros.f;
+          });
+          if (roundTenth(check.kcal) !== roundTenth(kcal) ||
+              roundTenth(check.p) !== roundTenth(protein) ||
+              roundTenth(check.c) !== roundTenth(carbs) ||
+              roundTenth(check.f) !== roundTenth(fat)) {
+            parts = null;
+          }
+        }
+        if (!parts && value !== "none") {
+          var count = 1;
+          var counted = title.match(/^(\d+)\s+/);
+          if (counted && title.indexOf("+") < 0) count = Number(counted[1]);
+          parts = [piece(title, kcal, protein, carbs, fat, count, Math.max(count + 4, 8))];
+        }
+        if (!parts) return null;
+        var hasDrink = parts.some(function (part) {
+          return /diet coke|zero-sugar/i.test(part.name);
+        });
+        if (!hasDrink) {
+          var drink = drinkPiece(detail);
+          if (drink) parts.push(drink);
+        }
+        return parts;
+      }
+
+      function partMacros(part) {
+        if (!part.qty) return { kcal: 0, p: 0, c: 0, f: 0 };
+        if (part.qty === part.baseQty) {
+          return { kcal: part.baseKcal, p: part.baseP, c: part.baseC, f: part.baseF };
+        }
+        var ratio = part.qty / part.baseQty;
+        return {
+          kcal: Math.round(part.baseKcal * ratio),
+          p: roundTenth(part.baseP * ratio),
+          c: roundTenth(part.baseC * ratio),
+          f: roundTenth(part.baseF * ratio)
+        };
+      }
+
+      function sumMealParts(parts) {
+        var total = { kcal: 0, p: 0, c: 0, f: 0 };
+        parts.forEach(function (part) {
+          var macros = partMacros(part);
+          total.kcal += macros.kcal;
+          total.p += macros.p;
+          total.c += macros.c;
+          total.f += macros.f;
+        });
+        total.p = roundTenth(total.p);
+        total.c = roundTenth(total.c);
+        total.f = roundTenth(total.f);
+        return total;
+      }
+
+      function mealLogName(combo) {
+        if (!combo.mealParts) return luxeLogName(combo);
+        var nameEl = combo.querySelector(".name");
+        var name = nameEl ? nameEl.textContent.replace(/\s+/g, " ").trim() : "Meal";
+        var notes = [];
+        combo.mealParts.forEach(function (part) {
+          if (!part.qty) notes.push("no " + part.name);
+          else if (part.qty !== part.baseQty) notes.push(part.qty + " " + part.name);
+        });
+        var scale = comboScale(combo);
+        if (scale !== 1) notes.push(formatScale(scale) + "×");
+        if (!notes.length) return name;
+        return (name + " · " + notes.join(" · ")).replace(/\s+/g, " ").trim();
+      }
+
+      function applyMealParts(combo) {
+        var total = sumMealParts(combo.mealParts);
+        combo.setAttribute("data-kcal", String(total.kcal));
+        combo.setAttribute("data-p", String(total.p));
+        combo.setAttribute("data-c", String(total.c));
+        combo.setAttribute("data-f", String(total.f));
+        combo.setAttribute("data-scale", "1");
+        paintComboLine(combo);
+        if (combo.classList.contains("selected")) updateTotals();
+      }
+
+      function mountMealParts() {
+        combos.forEach(function (combo) {
+          if (combo.luxeSheet || combo.detailSheet) return;
+          if (combo.getAttribute("data-slot") === "snack" && combo.querySelector('input[value="none"]')) return;
+          var parts = mealPieces(combo);
+          if (!parts) return;
+          combo.mealParts = parts;
+          var nameEl = combo.querySelector(".name");
+          var title = nameEl ? nameEl.textContent.replace(/\s+/g, " ").trim() : "Meal";
+          var sheet = makeSheet(title);
+          var desc = combo.querySelector(".desc");
+          var estimate = desc && /^estimate/i.test(desc.textContent.trim());
+          var heading = document.createElement("p");
+          heading.className = "luxe-add";
+          heading.textContent = "What’s included";
+          sheet.body.appendChild(heading);
+          if (estimate) {
+            var note = document.createElement("p");
+            note.className = "luxe-note";
+            note.textContent = "Estimate. Changing the count scales that estimate.";
+            sheet.body.appendChild(note);
+          }
+          parts.forEach(function (part) {
+            var row = document.createElement("div");
+            row.className = "meal-part";
+            var copy = document.createElement("div");
+            var label = document.createElement("span");
+            label.className = "meal-part-name";
+            label.textContent = part.name;
+            var macros = document.createElement("span");
+            macros.className = "meal-part-macros";
+            function paintPart() {
+              var current = partMacros(part);
+              macros.textContent = current.kcal + " kcal | " + fmtGrams(current.p) + "g protein | " +
+                fmtGrams(current.c) + "g carbs | " + fmtGrams(current.f) + "g fat";
+            }
+            paintPart();
+            copy.appendChild(label);
+            copy.appendChild(macros);
+            var qty = document.createElement("div");
+            qty.className = "qty";
+            var minus = document.createElement("button");
+            minus.type = "button";
+            minus.textContent = "−";
+            minus.setAttribute("aria-label", "Less " + part.name);
+            var value = document.createElement("span");
+            value.className = "qty-value";
+            value.textContent = String(part.qty);
+            var plus = document.createElement("button");
+            plus.type = "button";
+            plus.textContent = "+";
+            plus.setAttribute("aria-label", "More " + part.name);
+            function step(delta) {
+              var next = part.qty + delta;
+              if (next < 0 || next > part.max) return;
+              part.qty = next;
+              value.textContent = String(part.qty);
+              paintPart();
+              applyMealParts(combo);
+            }
+            minus.addEventListener("click", function (event) {
+              event.preventDefault();
+              event.stopPropagation();
+              step(-1);
+            });
+            plus.addEventListener("click", function (event) {
+              event.preventDefault();
+              event.stopPropagation();
+              step(1);
+            });
+            qty.appendChild(minus);
+            qty.appendChild(value);
+            qty.appendChild(plus);
+            row.appendChild(copy);
+            row.appendChild(qty);
+            sheet.body.appendChild(row);
+          });
+          sheet.body.appendChild(makeMacroLive());
+          var foot = document.createElement("div");
+          foot.className = "meal-foot";
+          foot.appendChild(makeLogButton(combo, title));
+          sheet.body.appendChild(foot);
+          combo.detailSheet = sheet;
+          combo.syncDetailLine = function () {
+            paintMacroLive(combo);
+          };
+          combo.syncDetailLine();
+        });
+      }
+
       function mountLogButtons() {
         mountLuxe();
+        mountMealParts();
         combos.forEach(function (combo) {
+          if (!combo.querySelector(".body > .sheet-btn") && !(combo.querySelector(".luxe .sheet-btn"))) {
+            var openBtn = document.createElement("button");
+            openBtn.type = "button";
+            openBtn.className = "sheet-btn";
+            openBtn.textContent = "Details";
+            openBtn.addEventListener("click", function (event) {
+              event.preventDefault();
+              event.stopPropagation();
+              selectCombo(combo);
+              if (typeof combo.syncDetailLine === "function") combo.syncDetailLine();
+              openMealBuilder(combo);
+            });
+            var luxe = combo.querySelector(".luxe");
+            var body = combo.querySelector(".body");
+            if (luxe) luxe.appendChild(openBtn);
+            else if (body) body.appendChild(openBtn);
+          }
           if (combo.querySelector(".log-btn") || combo.detailSheet) return;
           var nameEl = combo.querySelector(".name");
           var title = nameEl ? nameEl.textContent.trim() : "Details";
@@ -6157,19 +6473,6 @@
           foot.className = "meal-foot";
           foot.appendChild(makeLogButton(combo, title));
           sheet.body.appendChild(foot);
-          var openBtn = document.createElement("button");
-          openBtn.type = "button";
-          openBtn.className = "sheet-btn";
-          openBtn.textContent = "Details";
-          openBtn.addEventListener("click", function (event) {
-            event.preventDefault();
-            event.stopPropagation();
-            selectCombo(combo);
-            combo.syncDetailLine();
-            openMealBuilder(combo);
-          });
-          var body = combo.querySelector(".body");
-          if (body) body.appendChild(openBtn);
         });
       }
 
