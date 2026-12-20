@@ -210,7 +210,7 @@ final class ShiftFuelBridge {
             return result.toString();
         } catch (IllegalArgumentException ex) {
             return error(ex.getMessage() == null ? "Enter a Gemini key." : ex.getMessage());
-        } catch (RuntimeException ex) {
+        } catch (Exception ex) {
             Log.w(TAG, "Gemini key was not stored");
             return error("Could not save the Gemini key.");
         }
@@ -224,7 +224,7 @@ final class ShiftFuelBridge {
             result.put("ok", true);
             result.put("present", false);
             return result.toString();
-        } catch (RuntimeException ex) {
+        } catch (Exception ex) {
             Log.w(TAG, "Gemini key was not cleared");
             return error("Could not remove the Gemini key.");
         }
