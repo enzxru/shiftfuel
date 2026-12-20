@@ -184,14 +184,15 @@ object ShiftIronSyncBroadcaster {
         intent.putExtra("steps_today", steps)
         intent.putExtra("shift_type", resolveShift(app, today))
         intent.putExtra("updated_at_epoch", System.currentTimeMillis())
+        // Record the send before the broadcast. ShiftIron can ack while this
+        // call is still returning, and markSent clears the previous ack.
+        if (trackShare) {
+            markSent(app, today)
+        }
         try {
             app.sendBroadcast(intent)
         } catch (ex: RuntimeException) {
             Log.w(TAG, "ShiftIron update was not sent", ex)
-            return
-        }
-        if (trackShare) {
-            markSent(app, today)
         }
     }
 

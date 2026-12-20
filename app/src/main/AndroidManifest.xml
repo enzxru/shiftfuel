@@ -88,5 +88,11 @@
                 <action android:name="com.vesperasoftworks.ACTION_SHIFT_FUEL_ACK" />
             </intent-filter>
         </receiver>
+
+        <provider
+            android:name=".ShiftFuelShareProvider"
+            android:authorities="com.shiftfuel.app.share"
+            android:exported="true"
+            android:grantUriPermissions="false" />
     </application>
 </manifest>
