@@ -300,7 +300,8 @@ public class MainActivity extends AppCompatActivity {
         shiftFuelBridge = new ShiftFuelBridge(
                 getApplicationContext(),
                 this::requestActivityAccess,
-                this::requestFoodScan
+                this::requestFoodScan,
+                this::deliverGemini
         );
         webView.addJavascriptInterface(shiftFuelBridge, "ShiftFuel");
 
@@ -415,6 +416,22 @@ public class MainActivity extends AppCompatActivity {
             json = "{\"ok\":false,\"error\":\"Scan cancelled.\"}";
         }
         String script = "if (window.ShiftFuelOnScan) window.ShiftFuelOnScan(" + JSONObject.quote(json) + ");";
+        if (webView != null) {
+            webView.post(() -> {
+                if (webView != null) {
+                    webView.evaluateJavascript(script, null);
+                }
+            });
+        }
+    }
+
+    /** Gemini answer for the chat page. Safe to call from a worker thread. */
+    void deliverGemini(String json) {
+        String payload = json == null
+                ? "{\"ok\":false,\"reason\":\"failed\",\"error\":\"Gemini did not answer.\"}"
+                : json;
+        String script = "if (window.ShiftFuelOnGemini) window.ShiftFuelOnGemini("
+                + JSONObject.quote(payload) + ");";
         if (webView != null) {
             webView.post(() -> {
                 if (webView != null) {

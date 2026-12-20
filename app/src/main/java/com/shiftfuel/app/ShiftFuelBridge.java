@@ -21,15 +21,24 @@ final class ShiftFuelBridge {
     private final Context appContext;
     private final MealLogDb db;
     private final ActivityReader activityReader;
+    private final GeminiKeyStore geminiKeys;
     private final Runnable requestAccess;
     private final Consumer<String> requestScan;
+    private final Consumer<String> deliverGemini;
 
-    ShiftFuelBridge(Context context, Runnable requestAccess, Consumer<String> requestScan) {
+    ShiftFuelBridge(
+            Context context,
+            Runnable requestAccess,
+            Consumer<String> requestScan,
+            Consumer<String> deliverGemini
+    ) {
         appContext = context.getApplicationContext();
         db = new MealLogDb(context);
         activityReader = new ActivityReader(context);
+        geminiKeys = new GeminiKeyStore(context);
         this.requestAccess = requestAccess;
         this.requestScan = requestScan;
+        this.deliverGemini = deliverGemini;
         Thread warmer = new Thread(db::warmCatalog, "shiftfuel-catalog");
         warmer.setDaemon(true);
         warmer.start();
@@ -175,6 +184,73 @@ final class ShiftFuelBridge {
         } catch (RuntimeException ex) {
             Log.w(TAG, "ShiftIron food sync skipped", ex);
         }
+    }
+
+    /** `{ok, present}` — never includes the key. */
+    @JavascriptInterface
+    public String hasGeminiKey() {
+        try {
+            JSONObject result = new JSONObject();
+            result.put("ok", true);
+            result.put("present", geminiKeys.present());
+            return result.toString();
+        } catch (Exception ex) {
+            return "{\"ok\":false,\"present\":false}";
+        }
+    }
+
+    /** Saves the key in Android Keystore. The return value never echoes it. */
+    @JavascriptInterface
+    public String setGeminiKey(String key) {
+        try {
+            geminiKeys.save(key);
+            JSONObject result = new JSONObject();
+            result.put("ok", true);
+            result.put("present", true);
+            return result.toString();
+        } catch (IllegalArgumentException ex) {
+            return error(ex.getMessage() == null ? "Enter a Gemini key." : ex.getMessage());
+        } catch (RuntimeException ex) {
+            Log.w(TAG, "Gemini key was not stored");
+            return error("Could not save the Gemini key.");
+        }
+    }
+
+    @JavascriptInterface
+    public String clearGeminiKey() {
+        try {
+            geminiKeys.clear();
+            JSONObject result = new JSONObject();
+            result.put("ok", true);
+            result.put("present", false);
+            return result.toString();
+        } catch (RuntimeException ex) {
+            Log.w(TAG, "Gemini key was not cleared");
+            return error("Could not remove the Gemini key.");
+        }
+    }
+
+    /**
+     * Starts a Gemini call on a worker thread. The page receives the answer
+     * through {@code ShiftFuelOnGemini}. The key stays in native storage.
+     */
+    @JavascriptInterface
+    public void askGemini(String requestJson) {
+        final String payload = requestJson;
+        Thread worker = new Thread(() -> {
+            String result;
+            try {
+                result = GeminiClient.ask(geminiKeys, payload);
+            } catch (RuntimeException ex) {
+                Log.w(TAG, "Gemini chat failed");
+                result = "{\"ok\":false,\"reason\":\"failed\",\"error\":\"Gemini did not answer.\"}";
+            }
+            if (deliverGemini != null) {
+                deliverGemini.accept(result);
+            }
+        }, "shiftfuel-gemini");
+        worker.setDaemon(true);
+        worker.start();
     }
 
     /** Opens the Health Connect permission screen. The page reads again after it closes. */

@@ -1764,6 +1764,13 @@
     .log-btn:active,
     .remove-btn:active { opacity: 0.8; }
 
+    .log-btn:disabled,
+    .remove-btn:disabled,
+    .chat-key input:disabled,
+    .chat-compose textarea:disabled {
+      opacity: 0.45;
+    }
+
     .food-form,
     .food-grid,
     .food-card {
@@ -1902,7 +1909,7 @@
       bottom: 0;
       z-index: 50;
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(5, minmax(0, 1fr));
       background: var(--bg-elevated);
       border-top: 1px solid var(--border);
       padding-bottom: var(--safe-bottom);
@@ -1937,6 +1944,79 @@
     }
 
     .tab.active { color: var(--accent); }
+
+    .tabbar { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .tab { font-size: 0.62rem; }
+
+    .chat-log {
+      display: grid;
+      gap: 10px;
+      max-height: min(52vh, 520px);
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .chat-bubble {
+      margin: 0;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.92rem;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .chat-bubble.user {
+      background: var(--accent-soft);
+      justify-self: end;
+      max-width: 92%;
+    }
+
+    .chat-bubble.model {
+      justify-self: start;
+      max-width: 96%;
+    }
+
+    .chat-compose {
+      display: grid;
+      gap: 8px;
+    }
+
+    .chat-compose textarea,
+    .chat-key input {
+      width: 100%;
+      min-height: 44px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      padding: 10px 12px;
+      font: inherit;
+    }
+
+    .chat-compose textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .chat-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chat-item {
+      display: grid;
+      gap: 6px;
+      padding: 10px 0 0;
+    }
+
+    .chat-item .name {
+      margin: 0;
+      font-weight: 700;
+    }
+
 
     .tab svg,
     .filter,
@@ -3157,6 +3237,35 @@
         </div>
       </section>
     </div>
+
+    <div id="viewChat" class="view">
+      <section aria-labelledby="chat-heading" id="chatSection">
+        <div class="section-title">
+          <h2 id="chat-heading">Chat</h2>
+          <span>Meals and food questions</span>
+        </div>
+        <div class="today-card" id="chatCard">
+          <p class="hint" id="chatHint">Describe what you ate, or ask a food question. Macros come from the catalog.</p>
+          <div class="chat-key" id="chatKeyBox">
+            <p class="hint" id="chatKeyStatus">Gemini chat needs the latest ShiftFuel app so the key stays on this phone. The meal guide still works.</p>
+            <label class="hint" for="chatKeyInput">Gemini key</label>
+            <input id="chatKeyInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" />
+            <div class="chat-actions">
+              <button type="button" class="log-btn" id="chatKeySave">Save key</button>
+              <button type="button" class="remove-btn" id="chatKeyClear" hidden>Remove key</button>
+            </div>
+          </div>
+          <div class="chat-log" id="chatLog" aria-live="polite"></div>
+          <form class="chat-compose" id="chatForm">
+            <label class="hint" for="chatInput">What you ate, or a food question</label>
+            <textarea id="chatInput" maxlength="800" rows="3" placeholder="I ate a Fairlife shake and two roasted strips"></textarea>
+            <div class="chat-actions">
+              <button type="submit" class="log-btn" id="chatSend">Send</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </div>
   </div>
 
   <nav class="tabbar" aria-label="Sections">
@@ -3175,6 +3284,10 @@
     <button type="button" class="tab" data-view="health">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg>
       <span>Health</span>
+    </button>
+    <button type="button" class="tab" data-view="chat">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v9H8l-3 3V6z"/></svg>
+      <span>Chat</span>
     </button>
   </nav>
 
@@ -7309,6 +7422,7 @@
             renderCatalog();
           }
           if (name === "health") renderActivity();
+          if (name === "chat") renderChat();
         } catch (err) {
           /* Switching tabs must not break the guide. */
         }
@@ -8511,9 +8625,587 @@
         renderMenu();
         renderCatalog();
         renderActivity();
+        mountChat();
       } catch (err) {
         /* The guide still works if logging fails to start. */
       }
+
+      var chatTurns = [];
+      var chatBusy = false;
+      var chatWaitId = "";
+      var chatCatalogCache = null;
+
+      function hasGeminiBridge() {
+        return !!(window.ShiftFuel &&
+          typeof window.ShiftFuel.hasGeminiKey === "function" &&
+          typeof window.ShiftFuel.setGeminiKey === "function" &&
+          typeof window.ShiftFuel.askGemini === "function");
+      }
+
+      function geminiKeyPresent() {
+        if (!hasGeminiBridge()) return false;
+        try {
+          var parsed = JSON.parse(window.ShiftFuel.hasGeminiKey());
+          return !!(parsed && parsed.ok === true && parsed.present === true);
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function chatNorm(text) {
+        return String(text || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
+      }
+
+      function chatTokens(text) {
+        return chatNorm(text).split(" ").filter(function (word) {
+          return word.length > 1 && !/^(the|and|with|for|ate|had|from|a|an|of|to|my|i)$/.test(word);
+        });
+      }
+
+      function chatAddFood(list, seen, food) {
+        if (!food || !food.name) return;
+        var key = chatNorm((food.restaurant || "") + " " + food.name);
+        if (!key || seen[key]) return;
+        seen[key] = true;
+        list.push(food);
+      }
+
+      function chatCatalog() {
+        if (chatCatalogCache) return chatCatalogCache;
+        var list = [];
+        var seen = {};
+        document.querySelectorAll(".combo").forEach(function (combo) {
+          var input = combo.querySelector("input");
+          if (input && input.value === "none") return;
+          var nameEl = combo.querySelector(".name");
+          var descEl = combo.querySelector(".desc");
+          var block = combo.closest(".meal-block");
+          chatAddFood(list, seen, {
+            name: nameEl ? nameEl.textContent.replace(/\s+/g, " ").trim() : "Meal",
+            restaurant: block ? (block.getAttribute("data-restaurant") || "") : "",
+            kcal: Number(combo.getAttribute("data-kcal")) || 0,
+            p: Number(combo.getAttribute("data-p")) || 0,
+            c: Number(combo.getAttribute("data-c")) || 0,
+            f: Number(combo.getAttribute("data-f")) || 0,
+            estimate: comboIsEstimate(combo),
+            note: descEl ? descEl.textContent.replace(/\s+/g, " ").trim() : "",
+            guide: true
+          });
+        });
+        foodsRestaurants().forEach(function (shop) {
+          foodsMenu(shop.id).forEach(function (item) {
+            chatAddFood(list, seen, {
+              name: item.name,
+              restaurant: shop.id,
+              kcal: Number(item.kcal) || 0,
+              p: Number(item.p) || 0,
+              c: Number(item.c) || 0,
+              f: Number(item.f) || 0,
+              estimate: !!item.estimate || !!LOCAL_ESTIMATE[shop.id],
+              note: item.note || "",
+              guide: false
+            });
+          });
+        });
+        function addSaved(food) {
+          if (!food) return;
+          chatAddFood(list, seen, {
+            name: food.name,
+            restaurant: "saved",
+            kcal: Number(food.kcal) || 0,
+            p: Number(food.protein != null ? food.protein : food.p) || 0,
+            c: Number(food.carbs != null ? food.carbs : food.c) || 0,
+            f: Number(food.fat != null ? food.fat : food.f) || 0,
+            estimate: false,
+            note: "Saved food",
+            guide: false,
+            foodId: typeof food.id === "number" ? food.id : null
+          });
+        }
+        readPageFoods().forEach(addSaved);
+        if (hasFoodBridge()) {
+          try {
+            var saved = JSON.parse(window.ShiftFuel.listFoods());
+            ((saved && saved.foods) || []).forEach(addSaved);
+          } catch (err) { /* Saved foods stay optional for chat matching. */ }
+        }
+        chatCatalogCache = list;
+        return list;
+      }
+
+      function chatScore(food, query) {
+        var name = chatNorm(food.name);
+        var q = chatNorm(query);
+        if (!name || !q) return 0;
+        if (name === q) return 100;
+        if (name.indexOf(q) >= 0 || q.indexOf(name) >= 0) return 80;
+        var tokens = chatTokens(query);
+        if (!tokens.length) return 0;
+        var hit = 0;
+        tokens.forEach(function (token) {
+          if (name.indexOf(token) >= 0) hit += 1;
+        });
+        return Math.round((hit / tokens.length) * 70);
+      }
+
+      function chatMatch(query) {
+        var best = null;
+        var score = 0;
+        chatCatalog().forEach(function (food) {
+          var next = chatScore(food, query);
+          if (next > score) {
+            score = next;
+            best = food;
+          }
+        });
+        if (!best || score < 42) return null;
+        return { food: best, score: score };
+      }
+
+      function chatShortlist(query) {
+        var ranked = chatCatalog().map(function (food) {
+          return { food: food, score: chatScore(food, query) };
+        }).filter(function (row) {
+          return row.score >= 28;
+        }).sort(function (a, b) {
+          return b.score - a.score;
+        }).slice(0, 24);
+        return ranked.map(function (row) {
+          var food = row.food;
+          return {
+            name: food.name,
+            restaurant: food.restaurant,
+            kcal: food.kcal,
+            protein: food.p,
+            carbs: food.c,
+            fat: food.f,
+            estimate: !!food.estimate
+          };
+        });
+      }
+
+      function chatHasWord(blob, word) {
+        return new RegExp("\\b" + word + "\\b").test(blob);
+      }
+
+      function chatNegated(blob, word) {
+        return new RegExp("\\bno\\s+" + word).test(blob) || new RegExp("\\bwithout\\s+" + word).test(blob);
+      }
+
+      function chatArfidIssue(text) {
+        var blob = chatNorm(text);
+        if (!blob) return "";
+        var checks = [
+          ["lettuce", "veggies"],
+          ["tomato", "veggies"],
+          ["tomatoes", "veggies"],
+          ["onion", "veggies"],
+          ["onions", "veggies"],
+          ["pickle", "veggies"],
+          ["pickles", "veggies"],
+          ["cilantro", "veggies"],
+          ["spinach", "veggies"],
+          ["salad", "veggies"],
+          ["slaw", "veggies"],
+          ["veggie", "veggies"],
+          ["veggies", "veggies"],
+          ["vegetable", "veggies"],
+          ["vegetables", "veggies"],
+          ["bean", "beans"],
+          ["beans", "beans"],
+          ["corn", "corn"],
+          ["fruit", "fruit"],
+          ["apple", "fruit"],
+          ["banana", "fruit"],
+          ["berry", "fruit"],
+          ["berries", "fruit"],
+          ["grape", "fruit"],
+          ["salsa", "unapproved sauce"],
+          ["ranch", "unapproved sauce"],
+          ["guacamole", "unapproved sauce"],
+          ["sour cream", "unapproved sauce"]
+        ];
+        for (var i = 0; i < checks.length; i++) {
+          var word = checks[i][0];
+          if (chatHasWord(blob, word) && !chatNegated(blob, word.split(" ")[0])) {
+            return checks[i][1];
+          }
+        }
+        if (/\bdipping\b/.test(blob) && !/\bno dipping\b/.test(blob)) return "unapproved sauce";
+        if (/\b(honey mustard|bbq sauce|barbecue sauce|buffalo sauce|creamy jalapeno)\b/.test(blob) &&
+            !/\bno (honey mustard|bbq|barbecue|buffalo|creamy jalapeno)\b/.test(blob)) {
+          return "unapproved sauce";
+        }
+        return "";
+      }
+
+      function chatDefaultSlot(text) {
+        var blob = chatNorm(text);
+        if (/\bsnack\b/.test(blob)) return "snack";
+        if (/\b(pre shift|preshift|before work|wawa)\b/.test(blob)) return "preshift";
+        if (/\b(break|lunch|dinner)\b/.test(blob)) return "break";
+        var hour = new Date().getHours();
+        if (hour >= 22) return "snack";
+        if (hour < 15) return "preshift";
+        return "break";
+      }
+
+      function chatDayContext() {
+        var dateKey = selectedLogDate();
+        var log = { entries: [], totals: { kcal: 0, protein: 0, carbs: 0, fat: 0 } };
+        if (hasMealBridge()) {
+          try {
+            var parsed = JSON.parse(window.ShiftFuel.getLog(dateKey));
+            if (parsed && parsed.ok === true) log = parsed;
+          } catch (err) { /* Chat can still answer from targets. */ }
+        }
+        var totals = log.totals || {};
+        var kcal = Number(totals.kcal || 0);
+        var protein = Number(totals.protein || 0);
+        var carbs = Number(totals.carbs || 0);
+        var fat = Number(totals.fat || 0);
+        var fatBand = fat > FAT_MAX ? "red" : (fat >= FAT_TARGET_HIGH ? "yellow" : "ok");
+        return {
+          date: dateKey,
+          targets: {
+            kcal: KCAL_GOAL,
+            protein: PROTEIN_GOAL,
+            carbs: CARB_GOAL,
+            fat: FAT_GOAL,
+            fatYellow: "75-85",
+            fatRedAbove: 85
+          },
+          totals: { kcal: kcal, protein: protein, carbs: carbs, fat: fat, fatBand: fatBand },
+          left: {
+            kcal: KCAL_GOAL - kcal,
+            protein: PROTEIN_GOAL - protein,
+            carbs: CARB_GOAL - carbs,
+            fat: FAT_GOAL - fat
+          },
+          entries: (log.entries || []).map(function (entry) {
+            return {
+              name: entry.name,
+              slot: entry.slot,
+              kcal: entry.kcal,
+              protein: entry.protein,
+              carbs: entry.carbs,
+              fat: entry.fat
+            };
+          })
+        };
+      }
+
+      function chatBubble(role, text) {
+        var log = document.getElementById("chatLog");
+        if (!log) return null;
+        var bubble = document.createElement("p");
+        bubble.className = "chat-bubble " + role;
+        bubble.textContent = text;
+        log.appendChild(bubble);
+        log.scrollTop = log.scrollHeight;
+        return bubble;
+      }
+
+      function paintChatKey() {
+        var status = document.getElementById("chatKeyStatus");
+        var input = document.getElementById("chatKeyInput");
+        var save = document.getElementById("chatKeySave");
+        var clear = document.getElementById("chatKeyClear");
+        var send = document.getElementById("chatSend");
+        if (!status) return;
+        if (!hasGeminiBridge()) {
+          status.textContent = "Gemini chat needs the latest ShiftFuel app so the key stays on this phone. The meal guide still works.";
+          if (input) input.disabled = true;
+          if (save) save.disabled = true;
+          if (clear) clear.hidden = true;
+          if (send) send.disabled = true;
+          return;
+        }
+        if (input) input.disabled = false;
+        if (save) save.disabled = false;
+        if (geminiKeyPresent()) {
+          status.textContent = "Gemini key is saved on this phone.";
+          if (clear) clear.hidden = false;
+          if (send) send.disabled = chatBusy;
+        } else {
+          status.textContent = "Enter your Gemini key once. It stays on this phone and is never shown again.";
+          if (clear) clear.hidden = true;
+          if (send) send.disabled = true;
+        }
+      }
+
+      function renderChat() {
+        paintChatKey();
+      }
+
+      function parseGeminiJson(text) {
+        var raw = String(text || "").trim();
+        if (!raw) return null;
+        try {
+          return JSON.parse(raw);
+        } catch (err) {
+          var start = raw.indexOf("{");
+          var end = raw.lastIndexOf("}");
+          if (start >= 0 && end > start) {
+            try { return JSON.parse(raw.slice(start, end + 1)); } catch (inner) { return null; }
+          }
+          return null;
+        }
+      }
+
+      function chatScale(food, qty) {
+        var factor = Number(qty);
+        if (!isFinite(factor) || factor <= 0) factor = 1;
+        if (factor > 8) factor = 8;
+        factor = Math.round(factor * 100) / 100;
+        if (factor === 1) {
+          return {
+            name: food.name,
+            kcal: food.kcal,
+            protein: food.p,
+            carbs: food.c,
+            fat: food.f
+          };
+        }
+        return scaledMacros({
+          name: food.name,
+          kcal: food.kcal,
+          protein: food.p,
+          carbs: food.c,
+          fat: food.f
+        }, factor);
+      }
+
+      function chatLogItem(item, slot, button) {
+        if (!hasMealBridge()) {
+          if (button) button.textContent = "Needs app update";
+          return false;
+        }
+        var payload = mealPayload(item.name, item.kcal, item.protein, item.carbs, item.fat, slot);
+        if (item.foodId) payload.foodId = item.foodId;
+        var result;
+        try {
+          result = JSON.parse(window.ShiftFuel.addLog(JSON.stringify(payload)));
+        } catch (err) {
+          if (button) button.textContent = "Try again";
+          return false;
+        }
+        if (!result || result.ok !== true) {
+          if (button) button.textContent = "Try again";
+          return false;
+        }
+        if (button) button.textContent = "Logged";
+        renderToday();
+        return true;
+      }
+
+      function chatShowProposal(host, proposal, slot) {
+        var wrap = document.createElement("div");
+        wrap.className = "chat-item";
+        var name = document.createElement("p");
+        name.className = "name";
+        name.textContent = proposal.name;
+        wrap.appendChild(name);
+        if (proposal.blocked) {
+          var ban = document.createElement("p");
+          ban.className = "hint";
+          ban.textContent = "Not logged. ARFID rules skip " + proposal.blocked + ".";
+          wrap.appendChild(ban);
+          host.appendChild(wrap);
+          return;
+        }
+        if (!proposal.matched) {
+          var miss = document.createElement("p");
+          miss.className = "hint";
+          miss.textContent = "Estimate. This food is not in the catalog, so ShiftFuel will not invent macros. Search Foods or save it with official numbers, then log it.";
+          wrap.appendChild(miss);
+          host.appendChild(wrap);
+          return;
+        }
+        var line = document.createElement("p");
+        line.className = "hint";
+        line.textContent = wholeLogged(proposal.kcal) + " kcal | " +
+          wholeLogged(proposal.protein) + "g protein | " +
+          wholeLogged(proposal.carbs) + "g carbs | " +
+          wholeLogged(proposal.fat) + "g fat";
+        wrap.appendChild(line);
+        if (proposal.estimate) wrap.appendChild(estimateTag());
+        var actions = document.createElement("div");
+        actions.className = "chat-actions";
+        var logBtn = document.createElement("button");
+        logBtn.type = "button";
+        logBtn.className = "log-btn";
+        logBtn.textContent = proposal.estimate ? "Confirm and log" : "Log this";
+        logBtn.addEventListener("click", function () {
+          chatLogItem(proposal, slot, logBtn);
+        });
+        actions.appendChild(logBtn);
+        wrap.appendChild(actions);
+        host.appendChild(wrap);
+      }
+
+      function chatResolveItems(parsed, userText) {
+        var slot = parsed && parsed.slot ? parsed.slot : chatDefaultSlot(userText);
+        if (slot !== "preshift" && slot !== "break" && slot !== "snack") slot = chatDefaultSlot(userText);
+        var items = parsed && Array.isArray(parsed.items) ? parsed.items : [];
+        if (!items.length && parsed && parsed.action === "propose_log") {
+          items = [{ name: userText, qty: 1 }];
+        }
+        return items.map(function (item) {
+          var query = String((item && item.name) || "").trim() || userText;
+          var qty = item && item.qty != null ? item.qty : 1;
+          var blocked = chatArfidIssue(query + " " + userText);
+          var match = chatMatch(query);
+          if (!blocked && match) blocked = chatArfidIssue(match.food.name + " " + (match.food.note || ""));
+          if (!match) {
+            return { name: query, matched: false, estimate: true, blocked: blocked };
+          }
+          var scaled = chatScale(match.food, qty);
+          return {
+            name: scaled.name,
+            matched: true,
+            estimate: !!match.food.estimate || match.score < 70,
+            blocked: blocked,
+            kcal: scaled.kcal,
+            protein: scaled.protein,
+            carbs: scaled.carbs,
+            fat: scaled.fat,
+            foodId: match.food.foodId || null
+          };
+        }).map(function (row) {
+          row.slot = slot;
+          return row;
+        });
+      }
+
+      function chatHandleGemini(result) {
+        chatBusy = false;
+        paintChatKey();
+        var send = document.getElementById("chatSend");
+        if (send) send.disabled = !geminiKeyPresent();
+        var logEl = document.getElementById("chatLog");
+        if (logEl && logEl.lastChild && /Checking the catalog/.test(logEl.lastChild.textContent || "")) {
+          logEl.removeChild(logEl.lastChild);
+        }
+        if (!result || result.ok !== true) {
+          chatBubble("model", (result && result.error) || "Gemini did not answer.");
+          return;
+        }
+        var parsed = parseGeminiJson(result.text);
+        var reply = parsed && parsed.reply ? String(parsed.reply) : String(result.text || "I could not read that answer.");
+        var bubble = chatBubble("model", reply);
+        chatTurns.push({ role: "model", text: reply });
+        if (chatTurns.length > 8) chatTurns = chatTurns.slice(-8);
+        var action = parsed && parsed.action ? parsed.action : "answer";
+        if (action !== "propose_log" && action !== "need_confirm") return;
+        var host = document.getElementById("chatLog");
+        if (!host || !bubble) return;
+        var lastUser = "";
+        for (var i = chatTurns.length - 1; i >= 0; i--) {
+          if (chatTurns[i].role === "user") {
+            lastUser = chatTurns[i].text;
+            break;
+          }
+        }
+        chatResolveItems(parsed, lastUser).forEach(function (proposal) {
+          chatShowProposal(host, proposal, proposal.slot);
+        });
+        host.scrollTop = host.scrollHeight;
+      }
+
+      window.ShiftFuelOnGemini = function (payload) {
+        var result = payload;
+        if (typeof payload === "string") {
+          try { result = JSON.parse(payload); } catch (err) { result = { ok: false, error: "Gemini did not answer." }; }
+        }
+        if (chatWaitId && result && result.id && result.id !== chatWaitId) return;
+        chatWaitId = "";
+        chatHandleGemini(result);
+      };
+
+      function sendChat(event) {
+        if (event && event.preventDefault) event.preventDefault();
+        if (chatBusy) return;
+        var input = document.getElementById("chatInput");
+        var text = input ? String(input.value || "").replace(/\s+/g, " ").trim() : "";
+        if (!text) return;
+        if (!hasGeminiBridge()) {
+          chatBubble("model", "Gemini chat needs the latest ShiftFuel app so the key stays on this phone.");
+          return;
+        }
+        if (!geminiKeyPresent()) {
+          chatBubble("model", "Enter your Gemini key once. It stays on this phone.");
+          paintChatKey();
+          return;
+        }
+        chatBubble("user", text);
+        chatTurns.push({ role: "user", text: text });
+        if (input) input.value = "";
+        chatBusy = true;
+        paintChatKey();
+        chatBubble("model", "Checking the catalog and today's log…");
+        var context = {
+          day: chatDayContext(),
+          catalog: chatShortlist(text),
+          arfid: "No veggies, beans, corn, fruit, or unapproved dipping sauces. Fire Sauce and dry rubs only.",
+          rules: "Use official catalog macros only. Do not invent macros. If a food is missing or unpublished, label Estimate and ask to confirm. Slots are preshift, break, or snack."
+        };
+        var request = {
+          id: "c" + Date.now(),
+          system: "You are ShiftFuel chat for Angel. Answer from CONTEXT only for macros, the day's log, and targets. Return JSON only with keys reply, action, slot, items. action is answer, propose_log, or need_confirm. items is [{name, qty}]. Never include an API key.",
+          contents: chatTurns.slice(0, -1).concat([
+            { role: "user", text: "CONTEXT:\n" + JSON.stringify(context) + "\n\nAngel: " + text }
+          ])
+        };
+        chatWaitId = request.id;
+        try {
+          window.ShiftFuel.askGemini(JSON.stringify(request));
+        } catch (err) {
+          chatWaitId = "";
+          chatHandleGemini({ ok: false, error: "Gemini did not answer." });
+        }
+      }
+
+      function saveChatKey() {
+        var input = document.getElementById("chatKeyInput");
+        var status = document.getElementById("chatKeyStatus");
+        if (!hasGeminiBridge()) {
+          paintChatKey();
+          return;
+        }
+        var key = input ? String(input.value || "") : "";
+        if (input) input.value = "";
+        var result;
+        try {
+          result = JSON.parse(window.ShiftFuel.setGeminiKey(key));
+        } catch (err) {
+          if (status) status.textContent = "Could not save the Gemini key.";
+          return;
+        }
+        key = "";
+        if (!result || result.ok !== true) {
+          if (status) status.textContent = (result && result.error) || "Could not save the Gemini key.";
+          return;
+        }
+        paintChatKey();
+      }
+
+      function clearChatKey() {
+        if (!hasGeminiBridge() || typeof window.ShiftFuel.clearGeminiKey !== "function") return;
+        try { window.ShiftFuel.clearGeminiKey(); } catch (err) { /* The next paint shows the missing-key state. */ }
+        paintChatKey();
+      }
+
+      function mountChat() {
+        var form = document.getElementById("chatForm");
+        var save = document.getElementById("chatKeySave");
+        var clear = document.getElementById("chatKeyClear");
+        if (form) form.addEventListener("submit", sendChat);
+        if (save) save.addEventListener("click", saveChatKey);
+        if (clear) clear.addEventListener("click", clearChatKey);
+        paintChatKey();
+      }
+
     })();
   </script>
 </body>
