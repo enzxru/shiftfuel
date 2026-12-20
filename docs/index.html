@@ -4947,6 +4947,14 @@
         return value;
       }
 
+      function foodMacro(raw, max) {
+        var text = String(raw == null ? "" : raw).trim().replace(",", ".");
+        if (!/^\d+(\.\d+)?$/.test(text)) return null;
+        var value = Math.round(Number(text));
+        if (!isFinite(value) || value < 0 || value > max) return null;
+        return value;
+      }
+
       function showMenuMessage(message) {
         var card = document.getElementById("menuCard");
         if (!card) return;
@@ -5013,10 +5021,10 @@
 
       function readFoodForm() {
         var name = document.getElementById("foodName").value.replace(/\s+/g, " ").trim();
-        var kcal = wholeNumber(document.getElementById("foodKcal").value, 20000);
-        var protein = wholeNumber(document.getElementById("foodProtein").value, 2000);
-        var carbs = wholeNumber(document.getElementById("foodCarbs").value, 2000);
-        var fat = wholeNumber(document.getElementById("foodFat").value, 2000);
+        var kcal = foodMacro(document.getElementById("foodKcal").value, 20000);
+        var protein = foodMacro(document.getElementById("foodProtein").value, 2000);
+        var carbs = foodMacro(document.getElementById("foodCarbs").value, 2000);
+        var fat = foodMacro(document.getElementById("foodFat").value, 2000);
         if (!name || name.length > 120 || kcal == null || protein == null || carbs == null || fat == null) {
           return null;
         }
@@ -5332,6 +5340,8 @@
           refreshFoodList();
           if (button && !fromForm) button.textContent = "Saved";
           if (!fromForm) setCatalogStatus("Saved " + food.name + " in this browser.");
+          var pageList = document.getElementById("foodList");
+          if (fromForm && pageList) pageList.scrollIntoView({ block: "nearest" });
           return true;
         }
         var result;
@@ -5369,7 +5379,7 @@
         try {
           var food = readFoodForm();
           if (!food) {
-            showFoodError("Use a name and whole numbers. Kcal up to 20,000. Protein, carbs, and fat up to 2,000g.");
+            showFoodError("Use a name and numbers. Kcal up to 20,000. Protein, carbs, and fat up to 2,000g.");
             return;
           }
           saveCustomFood(food, document.getElementById("foodSave"), true);
@@ -5404,10 +5414,10 @@
         form.appendChild(foodField("Name", "foodName", "text"));
         var grid = document.createElement("div");
         grid.className = "food-grid";
-        grid.appendChild(foodField("kcal", "foodKcal", "number"));
-        grid.appendChild(foodField("Protein g", "foodProtein", "number"));
-        grid.appendChild(foodField("Carbs g", "foodCarbs", "number"));
-        grid.appendChild(foodField("Fat g", "foodFat", "number"));
+        grid.appendChild(foodField("kcal", "foodKcal", "decimal"));
+        grid.appendChild(foodField("Protein g", "foodProtein", "decimal"));
+        grid.appendChild(foodField("Carbs g", "foodCarbs", "decimal"));
+        grid.appendChild(foodField("Fat g", "foodFat", "decimal"));
         form.appendChild(grid);
 
         var hint = document.createElement("p");
@@ -5464,8 +5474,8 @@
         var input = document.createElement("input");
         input.id = id;
         input.type = "text";
-        input.setAttribute("inputmode", type === "number" ? "numeric" : "text");
-        input.maxLength = type === "number" ? 5 : 120;
+        input.setAttribute("inputmode", type === "text" ? "text" : "decimal");
+        input.maxLength = type === "text" ? 120 : 8;
         input.autocomplete = "off";
         label.appendChild(input);
         return label;
