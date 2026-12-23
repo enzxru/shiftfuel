@@ -11,7 +11,9 @@ import android.content.Intent
  */
 class ShiftFuelAckReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
-        if (intent == null || intent.action != ShiftIronSyncBroadcaster.ACK_ACTION) return
+        if (intent == null) return
+        val action = intent.action
+        if (action != null && action != ShiftIronSyncBroadcaster.ACK_ACTION) return
         val date = intent.getStringExtra("date") ?: return
         if (!intent.hasExtra("received_at_epoch")) return
         val receivedAt = intent.getLongExtra("received_at_epoch", 0L)

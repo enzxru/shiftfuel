@@ -6,6 +6,8 @@ import android.webkit.JavascriptInterface;
 
 import org.json.JSONObject;
 
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
 /**
@@ -25,12 +27,19 @@ final class ShiftFuelBridge {
     private final Runnable requestAccess;
     private final Consumer<String> requestScan;
     private final Consumer<String> deliverGemini;
+    private final Consumer<String> deliverGeminiTest;
+    private final ExecutorService geminiExecutor = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "shiftfuel-gemini");
+        t.setDaemon(true);
+        return t;
+    });
 
     ShiftFuelBridge(
             Context context,
             Runnable requestAccess,
             Consumer<String> requestScan,
-            Consumer<String> deliverGemini
+            Consumer<String> deliverGemini,
+            Consumer<String> deliverGeminiTest
     ) {
         appContext = context.getApplicationContext();
         db = new MealLogDb(context);
@@ -39,6 +48,7 @@ final class ShiftFuelBridge {
         this.requestAccess = requestAccess;
         this.requestScan = requestScan;
         this.deliverGemini = deliverGemini;
+        this.deliverGeminiTest = deliverGeminiTest;
         Thread warmer = new Thread(db::warmCatalog, "shiftfuel-catalog");
         warmer.setDaemon(true);
         warmer.start();
@@ -118,14 +128,13 @@ final class ShiftFuelBridge {
         }
     }
 
-    /** Stores the manual shift for one date. Today's broadcast picks up the same value. */
+    /** Stores the manual shift for one date and sends that day's updated summary to ShiftIron. */
     @JavascriptInterface
     public void setShiftType(String date, String shiftType) {
         try {
             ShiftIronSyncBroadcaster.rememberShift(appContext, date, shiftType);
-            String today = MealLogDb.today();
-            if (today.equals(date)) {
-                ShiftIronSyncBroadcaster.resendToday(appContext, today, db.getLog(today));
+            if (ShiftIronSyncBroadcaster.isValidDate(date)) {
+                ShiftIronSyncBroadcaster.resendDate(appContext, date, db.getLog(date));
             }
         } catch (RuntimeException ex) {
             Log.w(TAG, "Shift type was not stored", ex);
@@ -162,7 +171,7 @@ final class ShiftFuelBridge {
             return ShiftIronSyncBroadcaster.describeShare(appContext);
         } catch (RuntimeException ex) {
             Log.w(TAG, "ShiftIron share status skipped", ex);
-            return "{\"ok\":false,\"sent\":false,\"received\":false}";
+            return "{\"ok\":false,\"installed\":false,\"sent\":false,\"received\":false}";
         }
     }
 
@@ -179,8 +188,11 @@ final class ShiftFuelBridge {
 
     private void publishFood(String result) {
         try {
-            String today = MealLogDb.today();
-            ShiftIronSyncBroadcaster.afterFoodResult(appContext, result, today, db.getLog(today));
+            String day = ShiftIronSyncBroadcaster.extractFoodDate(result);
+            if (day == null) {
+                return;
+            }
+            ShiftIronSyncBroadcaster.afterFoodChange(appContext, day, db.getLog(day));
         } catch (RuntimeException ex) {
             Log.w(TAG, "ShiftIron food sync skipped", ex);
         }
@@ -231,13 +243,16 @@ final class ShiftFuelBridge {
     }
 
     /**
-     * Starts a Gemini call on a worker thread. The page receives the answer
+     * Starts a Gemini call on the worker executor. The page receives the answer
      * through {@code ShiftFuelOnGemini}. The key stays in native storage.
      */
     @JavascriptInterface
     public void askGemini(String requestJson) {
         final String payload = requestJson;
-        Thread worker = new Thread(() -> {
+        if (geminiExecutor.isShutdown()) {
+            return;
+        }
+        geminiExecutor.execute(() -> {
             String result;
             try {
                 result = GeminiClient.ask(geminiKeys, payload);
@@ -248,9 +263,30 @@ final class ShiftFuelBridge {
             if (deliverGemini != null) {
                 deliverGemini.accept(result);
             }
-        }, "shiftfuel-gemini");
-        worker.setDaemon(true);
-        worker.start();
+        });
+    }
+
+    /**
+     * Verifies the saved Gemini key against the models endpoint (zero tokens).
+     * Result arrives through {@code ShiftFuelOnGeminiTest}.
+     */
+    @JavascriptInterface
+    public void testGeminiKey() {
+        if (geminiExecutor.isShutdown()) {
+            return;
+        }
+        geminiExecutor.execute(() -> {
+            String result;
+            try {
+                result = GeminiClient.testKey(geminiKeys);
+            } catch (RuntimeException ex) {
+                Log.w(TAG, "Gemini key test failed");
+                result = "{\"ok\":false,\"reason\":\"failed\",\"error\":\"Could not verify the Gemini key.\"}";
+            }
+            if (deliverGeminiTest != null) {
+                deliverGeminiTest.accept(result);
+            }
+        });
     }
 
     /** Opens the Health Connect permission screen. The page reads again after it closes. */
@@ -267,6 +303,7 @@ final class ShiftFuelBridge {
     }
 
     void close() {
+        geminiExecutor.shutdownNow();
         db.close();
     }
 

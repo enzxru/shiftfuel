@@ -11,11 +11,28 @@ android {
         applicationId = "com.shiftfuel.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 18
-        versionName = "1.17"
+        versionCode = 20
+        versionName = "1.19"
+    }
+
+    val debugKeystore = rootProject.file("signing/debug.keystore")
+    if (!debugKeystore.isFile) {
+        error("Missing signing/debug.keystore")
+    }
+
+    signingConfigs {
+        getByName("debug") {
+            storeFile = debugKeystore
+            storePassword = "shiftfuel-debug"
+            keyAlias = "shiftfuel"
+            keyPassword = "shiftfuel-debug"
+        }
     }
 
     buildTypes {
+        debug {
+            signingConfig = signingConfigs.getByName("debug")
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(

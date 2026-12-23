@@ -2,6 +2,8 @@ package com.shiftfuel.app
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
@@ -11,25 +13,30 @@ import java.util.Locale
 import java.util.TimeZone
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import kotlin.math.roundToInt
 
 /**
- * Sends today's stored meal totals, the latest on-screen step count, and the
- * day's shift type to ShiftIron. Totals come from the meal log JSON. Unknown
- * steps go out as 0. The shift type is a manual choice stored for that date,
- * or the weekday default when the day has no choice yet.
+ * Sends stored meal totals, persisted Health Connect step counts, and the day's
+ * shift type to ShiftIron (`com.shiftiron.app`). Unknown steps are omitted from
+ * broadcasts so cold-start updates do not overwrite ShiftIron's step counter.
  */
 object ShiftIronSyncBroadcaster {
 
     private const val TAG = "ShiftFuel"
-    private const val ACTION = "com.vesperasoftworks.ACTION_SHIFT_FUEL_UPDATE"
+    const val ACTION = "com.vesperasoftworks.ACTION_SHIFT_FUEL_UPDATE"
     const val ACK_ACTION = "com.vesperasoftworks.ACTION_SHIFT_FUEL_ACK"
-    private const val TARGET_PACKAGE = "com.vesperasoftworks.shiftiron"
+    const val TARGET_PACKAGE = "com.shiftiron.app"
+    private const val TARGET_RECEIVER = "com.shiftiron.app.fuel.ShiftFuelUpdateReceiver"
     private const val SHARE_PREFS = "shiftfuel-share"
     private const val KEY_SENT_DATE = "sent_date"
     private const val KEY_SENT_EPOCH = "sent_epoch"
     private const val KEY_ACK_EPOCH = "ack_epoch"
-    private const val CALORIE_CEILING = 2000
-    private const val FAT_HARD_CAP_G = 85f
+    private const val KEY_STEPS_DATE = "steps_date"
+    private const val KEY_STEPS_VALUE = "steps_value"
+    private const val KEY_UPDATED_DATE = "updated_date"
+    private const val KEY_UPDATED_EPOCH = "updated_epoch"
+    const val CALORIE_CEILING = 2000
+    const val FAT_HARD_CAP_G = 85f
     private const val FOOD_COALESCE_MS = 200L
     private const val SHIFT_PREFS = "shiftfuel-shift"
     private const val DAY_OFF = "DAY_OFF"
@@ -46,28 +53,33 @@ object ShiftIronSyncBroadcaster {
     private val main = Handler(Looper.getMainLooper())
     @Volatile
     private var shareListener: Runnable? = null
-    private var pendingFood: Runnable? = null
-    private var pendingLog: String? = null
-    private var pendingToday: String? = null
+    private val pendingFoodByDate = HashMap<String, Runnable>()
+    private val pendingLogByDate = HashMap<String, String>()
+    private val stepsLock = Any()
+    private var stepsLoaded = false
     private var stepsDate: String? = null
     private var knownSteps: Int? = null
 
+    /** Extracts the calendar date from a `MealLogDb` add/remove JSON result. */
     @JvmStatic
-    fun afterFoodResult(context: Context, resultJson: String, today: String, todayLogJson: String) {
-        val day = foodDate(resultJson) ?: return
-        if (day != today) return
+    fun extractFoodDate(resultJson: String): String? = foodDate(resultJson)
+
+    @JvmStatic
+    fun isValidDate(date: String): Boolean = dayOfWeek(date) != null
+
+    @JvmStatic
+    fun afterFoodChange(context: Context, date: String, logJson: String) {
+        if (dayOfWeek(date) == null) return
         val app = context.applicationContext
         main.post {
-            pendingToday = today
-            pendingLog = todayLogJson
-            pendingFood?.let { main.removeCallbacks(it) }
+            pendingLogByDate[date] = logJson
+            pendingFoodByDate[date]?.let { main.removeCallbacks(it) }
             val send = Runnable {
-                pendingFood = null
-                val log = pendingLog ?: return@Runnable
-                val date = pendingToday ?: return@Runnable
+                pendingFoodByDate.remove(date)
+                val log = pendingLogByDate.remove(date) ?: return@Runnable
                 deliver(app, date, log, true)
             }
-            pendingFood = send
+            pendingFoodByDate[date] = send
             main.postDelayed(send, FOOD_COALESCE_MS)
         }
     }
@@ -77,21 +89,27 @@ object ShiftIronSyncBroadcaster {
         val steps = todaySteps(activityJson, today) ?: return
         val app = context.applicationContext
         main.post {
-            if (stepsDate == today && knownSteps == steps) return@post
-            stepsDate = today
-            knownSteps = steps
+            val prev = knownStepsFor(app, today)
+            if (prev != null && prev == steps) return@post
+            persistSteps(app, today, steps)
             deliver(app, today, todayLogJson, false)
         }
     }
 
     @JvmStatic
-    fun resendToday(context: Context, today: String, todayLogJson: String) {
+    fun resendDate(context: Context, date: String, logJson: String) {
+        if (dayOfWeek(date) == null) return
         val app = context.applicationContext
         main.post {
-            pendingFood?.let { main.removeCallbacks(it) }
-            pendingFood = null
-            deliver(app, today, todayLogJson, true)
+            pendingFoodByDate.remove(date)?.let { main.removeCallbacks(it) }
+            pendingLogByDate.remove(date)
+            deliver(app, date, logJson, true)
         }
+    }
+
+    @JvmStatic
+    fun resendToday(context: Context, today: String, todayLogJson: String) {
+        resendDate(context, today, todayLogJson)
     }
 
     /**
@@ -102,8 +120,8 @@ object ShiftIronSyncBroadcaster {
     fun checkShare(context: Context, today: String, todayLogJson: String): String {
         val app = context.applicationContext
         val send = Runnable {
-            pendingFood?.let { main.removeCallbacks(it) }
-            pendingFood = null
+            pendingFoodByDate.remove(today)?.let { main.removeCallbacks(it) }
+            pendingLogByDate.remove(today)
             deliver(app, today, todayLogJson, true)
         }
         if (Looper.myLooper() == Looper.getMainLooper()) {
@@ -130,7 +148,9 @@ object ShiftIronSyncBroadcaster {
     @JvmStatic
     fun describeShare(context: Context): String {
         return try {
-            val prefs = context.applicationContext.getSharedPreferences(SHARE_PREFS, Context.MODE_PRIVATE)
+            val app = context.applicationContext
+            val installed = isShiftIronInstalled(app)
+            val prefs = app.getSharedPreferences(SHARE_PREFS, Context.MODE_PRIVATE)
             val sentDate = prefs.getString(KEY_SENT_DATE, "") ?: ""
             val sentEpoch = prefs.getLong(KEY_SENT_EPOCH, 0L)
             val ackEpoch = prefs.getLong(KEY_ACK_EPOCH, 0L)
@@ -138,6 +158,7 @@ object ShiftIronSyncBroadcaster {
             val received = sent && ackEpoch > 0L
             JSONObject()
                 .put("ok", true)
+                .put("installed", installed)
                 .put("sent", sent)
                 .put("sent_date", if (sent) sentDate else "")
                 .put("sent_epoch", if (sent) sentEpoch else 0L)
@@ -145,7 +166,7 @@ object ShiftIronSyncBroadcaster {
                 .put("received_epoch", if (received) ackEpoch else 0L)
                 .toString()
         } catch (ex: Exception) {
-            "{\"ok\":false,\"sent\":false,\"received\":false}"
+            "{\"ok\":false,\"installed\":false,\"sent\":false,\"received\":false}"
         }
     }
 
@@ -167,40 +188,120 @@ object ShiftIronSyncBroadcaster {
         shareListener = listener
     }
 
-    private fun deliver(app: Context, today: String, todayLogJson: String, trackShare: Boolean) {
-        val totals = readTotals(todayLogJson) ?: return
-        val steps = if (stepsDate == today && knownSteps != null) knownSteps ?: 0 else 0
+    @JvmStatic
+    fun knownStepsFor(context: Context, date: String): Int? {
+        synchronized(stepsLock) {
+            if (!stepsLoaded) {
+                val prefs = context.applicationContext.getSharedPreferences(SHARE_PREFS, Context.MODE_PRIVATE)
+                val storedDate = prefs.getString(KEY_STEPS_DATE, null)
+                if (!storedDate.isNullOrEmpty() && prefs.contains(KEY_STEPS_VALUE)) {
+                    stepsDate = storedDate
+                    knownSteps = prefs.getInt(KEY_STEPS_VALUE, 0).coerceAtLeast(0)
+                }
+                stepsLoaded = true
+            }
+            return if (stepsDate == date) knownSteps else null
+        }
+    }
+
+    @JvmStatic
+    fun lastUpdatedEpochFor(context: Context, date: String): Long {
+        val prefs = context.applicationContext.getSharedPreferences(SHARE_PREFS, Context.MODE_PRIVATE)
+        val storedDate = prefs.getString(KEY_UPDATED_DATE, "")
+        val storedEpoch = prefs.getLong(KEY_UPDATED_EPOCH, 0L)
+        return if (storedDate == date && storedEpoch > 0L) storedEpoch else System.currentTimeMillis()
+    }
+
+    @JvmStatic
+    fun resolveShiftFor(context: Context, date: String): String = resolveShift(context, date)
+
+    private fun persistSteps(context: Context, date: String, steps: Int) {
+        val clean = steps.coerceAtLeast(0)
+        synchronized(stepsLock) {
+            stepsDate = date
+            knownSteps = clean
+            stepsLoaded = true
+        }
+        context.applicationContext
+            .getSharedPreferences(SHARE_PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_STEPS_DATE, date)
+            .putInt(KEY_STEPS_VALUE, clean)
+            .commit()
+    }
+
+    private fun recordUpdated(context: Context, date: String, epoch: Long) {
+        context.applicationContext
+            .getSharedPreferences(SHARE_PREFS, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_UPDATED_DATE, date)
+            .putLong(KEY_UPDATED_EPOCH, epoch)
+            .apply()
+    }
+
+    private fun isShiftIronInstalled(context: Context): Boolean {
+        val pm = context.packageManager ?: return false
+        return try {
+            if (Build.VERSION.SDK_INT >= 33) {
+                pm.getPackageInfo(TARGET_PACKAGE, PackageManager.PackageInfoFlags.of(0))
+            } else {
+                @Suppress("DEPRECATION")
+                pm.getPackageInfo(TARGET_PACKAGE, 0)
+            }
+            true
+        } catch (ex: PackageManager.NameNotFoundException) {
+            false
+        } catch (ex: RuntimeException) {
+            false
+        }
+    }
+
+    private fun deliver(app: Context, date: String, logJson: String, trackShare: Boolean) {
+        val totals = readTotals(logJson) ?: return
+        val now = System.currentTimeMillis()
+        recordUpdated(app, date, now)
+        if (!isShiftIronInstalled(app)) {
+            Log.w(TAG, "ShiftIron ($TARGET_PACKAGE) is not installed; skipping broadcast")
+            notifyShare()
+            return
+        }
         val intent = Intent(ACTION)
         intent.setPackage(TARGET_PACKAGE)
+        intent.setClassName(TARGET_PACKAGE, TARGET_RECEIVER)
         intent.addFlags(Intent.FLAG_INCLUDE_STOPPED_PACKAGES)
-        intent.putExtra("date", today)
+        intent.putExtra("date", date)
         intent.putExtra("calories_consumed", totals.calories)
         intent.putExtra("calorie_ceiling", CALORIE_CEILING)
         intent.putExtra("protein_g", totals.protein)
         intent.putExtra("carbs_g", totals.carbs)
         intent.putExtra("fat_g", totals.fat)
         intent.putExtra("fat_hard_cap_g", FAT_HARD_CAP_G)
-        intent.putExtra("steps_today", steps)
-        intent.putExtra("shift_type", resolveShift(app, today))
-        intent.putExtra("updated_at_epoch", System.currentTimeMillis())
+        val steps = knownStepsFor(app, date)
+        if (steps != null) {
+            intent.putExtra("steps_today", steps)
+        }
+        intent.putExtra("shift_type", resolveShift(app, date))
+        intent.putExtra("updated_at_epoch", now)
+
+        // Record the send BEFORE dispatching the broadcast so an immediate ACK
+        // from ShiftIron is never wiped out or rejected for timestamp ordering.
+        if (trackShare) {
+            markSent(app, date, now)
+        }
         try {
             app.sendBroadcast(intent)
         } catch (ex: RuntimeException) {
             Log.w(TAG, "ShiftIron update was not sent", ex)
-            return
-        }
-        if (trackShare) {
-            markSent(app, today)
         }
     }
 
     /** A new meal send clears any previous ack. Sending alone is not receipt. */
-    private fun markSent(context: Context, date: String) {
+    private fun markSent(context: Context, date: String, sentEpoch: Long) {
         context.applicationContext
             .getSharedPreferences(SHARE_PREFS, Context.MODE_PRIVATE)
             .edit()
             .putString(KEY_SENT_DATE, date)
-            .putLong(KEY_SENT_EPOCH, System.currentTimeMillis())
+            .putLong(KEY_SENT_EPOCH, sentEpoch)
             .remove(KEY_ACK_EPOCH)
             .commit()
         notifyShare()
@@ -333,22 +434,22 @@ object ShiftIronSyncBroadcaster {
         }
     }
 
-    private fun readTotals(todayLogJson: String): Totals? {
+    private fun readTotals(logJson: String): Totals? {
         return try {
-            val log = JSONObject(todayLogJson)
+            val log = JSONObject(logJson)
             if (!log.optBoolean("ok") || !log.has("totals") || log.isNull("totals")) return null
             val totals = log.getJSONObject("totals")
             if (!totals.has("kcal") || !totals.has("protein") || !totals.has("carbs") || !totals.has("fat")) {
                 return null
             }
             Totals(
-                totals.getInt("kcal"),
-                totals.getInt("protein").toFloat(),
-                totals.getInt("carbs").toFloat(),
-                totals.getInt("fat").toFloat()
+                totals.getDouble("kcal").roundToInt(),
+                totals.getDouble("protein").roundToInt().toFloat(),
+                totals.getDouble("carbs").roundToInt().toFloat(),
+                totals.getDouble("fat").roundToInt().toFloat(),
             )
         } catch (ex: Exception) {
-            Log.w(TAG, "ShiftIron could not read today's log", ex)
+            Log.w(TAG, "ShiftIron could not read meal log totals", ex)
             null
         }
     }

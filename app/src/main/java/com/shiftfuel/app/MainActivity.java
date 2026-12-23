@@ -83,6 +83,11 @@ public class MainActivity extends AppCompatActivity {
                 var ackEl = document.getElementById("shareAck");
                 if (!sentEl || !ackEl) return;
                 if (ackEl.classList) ackEl.classList.remove("received");
+                if (status && status.installed === false) {
+                  sentEl.textContent = "ShiftIron not installed";
+                  ackEl.textContent = "Install ShiftIron to sync";
+                  return;
+                }
                 if (!status || status.sent !== true) {
                   sentEl.textContent = "No meal sent";
                   ackEl.textContent = "Not received yet";
@@ -301,7 +306,8 @@ public class MainActivity extends AppCompatActivity {
                 getApplicationContext(),
                 this::requestActivityAccess,
                 this::requestFoodScan,
-                this::deliverGemini
+                this::deliverGemini,
+                this::deliverGeminiTest
         );
         webView.addJavascriptInterface(shiftFuelBridge, "ShiftFuel");
 
@@ -333,6 +339,20 @@ public class MainActivity extends AppCompatActivity {
                     WebResourceError error
             ) {
                 if (request != null && request.isForMainFrame()) {
+                    if (!isFallbackUrl(request.getUrl())) {
+                        view.loadUrl(FALLBACK_URL);
+                    }
+                }
+            }
+
+            @Override
+            public void onReceivedHttpError(
+                    WebView view,
+                    WebResourceRequest request,
+                    android.webkit.WebResourceResponse errorResponse
+            ) {
+                if (request != null && request.isForMainFrame()
+                        && errorResponse != null && errorResponse.getStatusCode() >= 400) {
                     if (!isFallbackUrl(request.getUrl())) {
                         view.loadUrl(FALLBACK_URL);
                     }
@@ -431,6 +451,22 @@ public class MainActivity extends AppCompatActivity {
                 ? "{\"ok\":false,\"reason\":\"failed\",\"error\":\"Gemini did not answer.\"}"
                 : json;
         String script = "if (window.ShiftFuelOnGemini) window.ShiftFuelOnGemini("
+                + JSONObject.quote(payload) + ");";
+        if (webView != null) {
+            webView.post(() -> {
+                if (webView != null) {
+                    webView.evaluateJavascript(script, null);
+                }
+            });
+        }
+    }
+
+    /** Gemini key verification result. Safe to call from a worker thread. */
+    void deliverGeminiTest(String json) {
+        String payload = json == null
+                ? "{\"ok\":false,\"reason\":\"failed\",\"error\":\"Could not verify the Gemini key.\"}"
+                : json;
+        String script = "if (window.ShiftFuelOnGeminiTest) window.ShiftFuelOnGeminiTest("
                 + JSONObject.quote(payload) + ");";
         if (webView != null) {
             webView.post(() -> {
