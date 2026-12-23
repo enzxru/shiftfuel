@@ -4,117 +4,141 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="theme-color" content="#F4F6FA" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#010101" media="(prefers-color-scheme: dark)" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230381FE'/%3E%3Cpath d='M17.5 4.5L8 18h7l-1 9.5L24 14h-7l.5-9.5z' fill='%23fff'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#F2F4F8" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#080A0E" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230B7D6E'/%3E%3Cpath d='M17.5 4.5L8 18h7l-1 9.5L24 14h-7l.5-9.5z' fill='%23fff'/%3E%3C/svg%3E" />
   <title>ShiftFuel</title>
   <style>
     :root {
       color-scheme: light;
-      --bg: #F4F6FA;
+      --bg: #F2F4F8;
       --bg-elevated: #FFFFFF;
       --bg-card: #FFFFFF;
-      --bg-subtle: #EEF2F7;
-      --bg-card-hover: #F5F8FC;
-      --border: rgba(15, 23, 42, 0.08);
-      --border-strong: rgba(15, 23, 42, 0.14);
-      --text: #0B1220;
-      --text-muted: #475467;
-      --text-dim: #667085;
-      --accent: #0381FE;
-      --accent-hover: #006FE0;
-      --accent-soft: rgba(3, 129, 254, 0.11);
-      --accent-glow: rgba(3, 129, 254, 0.24);
+      --bg-subtle: #EAEFF5;
+      --bg-card-hover: #F4F7FB;
+      --border: rgba(13, 21, 32, 0.08);
+      --border-strong: rgba(13, 21, 32, 0.14);
+      --text: #0D1520;
+      --text-muted: #465366;
+      --text-dim: #667488;
+      --accent: #0B7D6E;
+      --accent-hover: #08685B;
+      --accent-ink: #FFFFFF;
+      --accent-soft: rgba(11, 125, 110, 0.11);
+      --accent-glow: rgba(11, 125, 110, 0.22);
+      --info: #1769C7;
+      --info-soft: rgba(23, 105, 199, 0.11);
       --ok: #0E8A4F;
       --ok-soft: rgba(14, 138, 79, 0.12);
-      --warn: #A16207;
-      --warn-soft: rgba(202, 138, 4, 0.14);
-      --over: #DC2626;
-      --over-soft: rgba(220, 38, 38, 0.12);
-      --spicy: #C4234E;
-      --chip-bg: #EAF0F7;
+      --warn: #B06A00;
+      --warn-soft: rgba(217, 138, 0, 0.14);
+      --over: #D12F2F;
+      --over-soft: rgba(209, 47, 47, 0.12);
+      --spicy: #C2254E;
+      --chip-bg: #E7EDF4;
       --disabled-bg: #DCE3EC;
-      --disabled-text: #5B6779;
-      --shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 0 0 1px rgba(15, 23, 42, 0.05);
-      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08), 0 0 0 1px rgba(15, 23, 42, 0.06);
+      --disabled-text: #5C697B;
+      --shadow: 0 1px 2px rgba(13, 21, 32, 0.04), 0 4px 12px rgba(13, 21, 32, 0.04), 0 0 0 1px rgba(13, 21, 32, 0.05);
+      --shadow-md: 0 10px 28px rgba(13, 21, 32, 0.10), 0 0 0 1px rgba(13, 21, 32, 0.06);
       --radius: 22px;
       --radius-sm: 14px;
-      --ring-track: rgba(15, 23, 42, 0.09);
-      --ring-fat: #C4892A;
-      --ring-kcal: #0F8B7A;
+      --ring-track: rgba(13, 21, 32, 0.09);
+      --ring-fat: #C87F1E;
+      --ring-kcal: #0B7D6E;
+      --ring-protein: #1769C7;
+      --ring-carbs: #0B7D6E;
+      --water: #0284C7;
+      --water-soft: rgba(2, 132, 199, 0.12);
+      --tab-glass: rgba(255, 255, 255, 0.88);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-right: env(safe-area-inset-right, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-left: env(safe-area-inset-left, 0px);
-      --font: system-ui, -apple-system, "Roboto", "SamsungOne", sans-serif;
+      --font: "Inter", system-ui, -apple-system, "Roboto", "SamsungOne", sans-serif;
     }
 
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) {
         color-scheme: dark;
-        --bg: #010101;
-        --bg-elevated: #16181D;
-        --bg-card: #16181D;
-        --bg-subtle: #22262E;
-        --bg-card-hover: #20242C;
-        --border: rgba(255, 255, 255, 0.09);
-        --border-strong: rgba(255, 255, 255, 0.16);
-        --text: #F8FAFC;
-        --text-muted: #B8C0CC;
-        --text-dim: #8A94A6;
-        --accent: #4DA3FF;
-        --accent-hover: #6BB4FF;
-        --accent-soft: rgba(77, 163, 255, 0.17);
-        --accent-glow: rgba(77, 163, 255, 0.28);
-        --ok: #30D158;
-        --ok-soft: rgba(48, 209, 88, 0.16);
-        --warn: #FACC15;
-        --warn-soft: rgba(250, 204, 21, 0.15);
-        --over: #FF5A52;
-        --over-soft: rgba(255, 90, 82, 0.17);
+        --bg: #080A0E;
+        --bg-elevated: #131720;
+        --bg-card: #131720;
+        --bg-subtle: #1C222E;
+        --bg-card-hover: #1A202B;
+        --border: rgba(255, 255, 255, 0.08);
+        --border-strong: rgba(255, 255, 255, 0.15);
+        --text: #F4F7FB;
+        --text-muted: #B6C0CE;
+        --text-dim: #8894A6;
+        --accent: #2DD4BF;
+        --accent-hover: #5EEAD4;
+        --accent-ink: #042420;
+        --accent-soft: rgba(45, 212, 191, 0.14);
+        --accent-glow: rgba(45, 212, 191, 0.24);
+        --info: #5CAEFF;
+        --info-soft: rgba(92, 174, 255, 0.16);
+        --ok: #34D399;
+        --ok-soft: rgba(52, 211, 153, 0.15);
+        --warn: #FBBF24;
+        --warn-soft: rgba(251, 191, 36, 0.15);
+        --over: #FF6259;
+        --over-soft: rgba(255, 98, 89, 0.16);
         --spicy: #FF7597;
-        --chip-bg: #232730;
-        --disabled-bg: #272B35;
-        --disabled-text: #8A94A6;
-        --shadow: 0 2px 6px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.07);
-        --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.09);
-        --ring-track: rgba(255, 255, 255, 0.12);
-        --ring-fat: #E5B55C;
-        --ring-kcal: #4DD8C3;
+        --chip-bg: #1E2430;
+        --disabled-bg: #232936;
+        --disabled-text: #8591A3;
+        --shadow: 0 2px 8px rgba(0, 0, 0, 0.44), 0 0 0 1px rgba(255, 255, 255, 0.07);
+        --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255, 255, 255, 0.09);
+        --ring-track: rgba(255, 255, 255, 0.11);
+        --ring-fat: #F0B44C;
+        --ring-kcal: #2DD4BF;
+        --ring-protein: #5CAEFF;
+        --ring-carbs: #2DD4BF;
+        --water: #38BDF8;
+        --water-soft: rgba(56, 189, 248, 0.15);
+        --tab-glass: rgba(19, 23, 32, 0.88);
       }
     }
 
     :root[data-theme="dark"] {
       color-scheme: dark;
-      --bg: #010101;
-      --bg-elevated: #16181D;
-      --bg-card: #16181D;
-      --bg-subtle: #22262E;
-      --bg-card-hover: #20242C;
-      --border: rgba(255, 255, 255, 0.09);
-      --border-strong: rgba(255, 255, 255, 0.16);
-      --text: #F8FAFC;
-      --text-muted: #B8C0CC;
-      --text-dim: #8A94A6;
-      --accent: #4DA3FF;
-      --accent-hover: #6BB4FF;
-      --accent-soft: rgba(77, 163, 255, 0.17);
-      --accent-glow: rgba(77, 163, 255, 0.28);
-      --ok: #30D158;
-      --ok-soft: rgba(48, 209, 88, 0.16);
-      --warn: #FACC15;
-      --warn-soft: rgba(250, 204, 21, 0.15);
-      --over: #FF5A52;
-      --over-soft: rgba(255, 90, 82, 0.17);
+      --bg: #080A0E;
+      --bg-elevated: #131720;
+      --bg-card: #131720;
+      --bg-subtle: #1C222E;
+      --bg-card-hover: #1A202B;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.15);
+      --text: #F4F7FB;
+      --text-muted: #B6C0CE;
+      --text-dim: #8894A6;
+      --accent: #2DD4BF;
+      --accent-hover: #5EEAD4;
+      --accent-ink: #042420;
+      --accent-soft: rgba(45, 212, 191, 0.14);
+      --accent-glow: rgba(45, 212, 191, 0.24);
+      --info: #5CAEFF;
+      --info-soft: rgba(92, 174, 255, 0.16);
+      --ok: #34D399;
+      --ok-soft: rgba(52, 211, 153, 0.15);
+      --warn: #FBBF24;
+      --warn-soft: rgba(251, 191, 36, 0.15);
+      --over: #FF6259;
+      --over-soft: rgba(255, 98, 89, 0.16);
       --spicy: #FF7597;
-      --chip-bg: #232730;
-      --disabled-bg: #272B35;
-      --disabled-text: #8A94A6;
-      --shadow: 0 2px 6px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(255, 255, 255, 0.07);
-      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.09);
-      --ring-track: rgba(255, 255, 255, 0.12);
-      --ring-fat: #E5B55C;
-      --ring-kcal: #4DD8C3;
+      --chip-bg: #1E2430;
+      --disabled-bg: #232936;
+      --disabled-text: #8591A3;
+      --shadow: 0 2px 8px rgba(0, 0, 0, 0.44), 0 0 0 1px rgba(255, 255, 255, 0.07);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255, 255, 255, 0.09);
+      --ring-track: rgba(255, 255, 255, 0.11);
+      --ring-fat: #F0B44C;
+      --ring-kcal: #2DD4BF;
+      --ring-protein: #5CAEFF;
+      --ring-carbs: #2DD4BF;
+      --water: #38BDF8;
+      --water-soft: rgba(56, 189, 248, 0.15);
+      --tab-glass: rgba(19, 23, 32, 0.88);
     }
 
     * { box-sizing: border-box; }
@@ -201,7 +225,7 @@
       flex-shrink: 0;
       box-shadow: 0 4px 12px var(--accent-glow);
     }
-    .bolt svg { width: 20px; height: 20px; fill: #fff; }
+    .bolt svg { width: 20px; height: 20px; fill: var(--accent-ink); }
     h1 {
       margin: 0;
       font-size: clamp(1.35rem, 5vw, 1.65rem);
@@ -389,7 +413,7 @@
     }
     .sync-iron.sent {
       background: var(--accent);
-      color: #fff;
+      color: var(--accent-ink);
     }
 
     .share-status {
@@ -592,7 +616,7 @@
     .meal-sort.active {
       background: var(--accent);
       border-color: var(--accent);
-      color: #fff;
+      color: var(--accent-ink);
       font-weight: 800;
     }
     .place.active {
@@ -626,7 +650,7 @@
     .serve.active {
       background: var(--accent);
       border-color: var(--accent);
-      color: #fff;
+      color: var(--accent-ink);
     }
     .serve-custom {
       width: 5.5rem;
@@ -919,7 +943,7 @@
     .menu-cat.active {
       background: var(--accent);
       border-color: var(--accent);
-      color: #fff;
+      color: var(--accent-ink);
     }
 
     .foods-restaurants {
@@ -1056,11 +1080,11 @@
     }
     .foods-restaurants button.active {
       background: var(--accent);
-      color: #fff;
+      color: var(--accent-ink);
       border-color: var(--accent);
       font-weight: 800;
     }
-    .foods-restaurants button.active .zone-tag { color: #fff; opacity: 0.92; }
+    .foods-restaurants button.active .zone-tag { color: var(--accent-ink); opacity: 0.92; }
 
     :root[data-theme="dark"] .foods-restaurants button.zone-home,
     :root[data-theme="dark"] .foods-zone-legend .zone-home {
@@ -1082,31 +1106,31 @@
     }
     :root[data-theme="dark"] .foods-restaurants button.active {
       background: var(--accent);
-      color: #fff;
+      color: var(--accent-ink);
       border-color: var(--accent);
     }
     @media (prefers-color-scheme: dark) {
       :root:not([data-theme="light"]) .foods-restaurants button.zone-home,
-      .foods-zone-legend .zone-home {
-        background: rgba(48, 209, 88, 0.13);
-        border-color: rgba(48, 209, 88, 0.42);
+      :root:not([data-theme="light"]) .foods-zone-legend .zone-home {
+        background: rgba(52, 211, 153, 0.13);
+        border-color: rgba(52, 211, 153, 0.36);
         color: #9EEBB3;
       }
-      .foods-restaurants button.zone-work,
-      .foods-zone-legend .zone-work {
-        background: rgba(251, 191, 36, 0.13);
-        border-color: rgba(251, 191, 36, 0.42);
+      :root:not([data-theme="light"]) .foods-restaurants button.zone-work,
+      :root:not([data-theme="light"]) .foods-zone-legend .zone-work {
+        background: rgba(251, 191, 36, 0.12);
+        border-color: rgba(251, 191, 36, 0.36);
         color: #FDE08D;
       }
-      .foods-restaurants button.zone-both,
-      .foods-zone-legend .zone-both {
-        background: rgba(77, 163, 255, 0.14);
-        border-color: rgba(77, 163, 255, 0.42);
+      :root:not([data-theme="light"]) .foods-restaurants button.zone-both,
+      :root:not([data-theme="light"]) .foods-zone-legend .zone-both {
+        background: rgba(92, 174, 255, 0.13);
+        border-color: rgba(92, 174, 255, 0.36);
         color: #A8D4FF;
       }
-      .foods-restaurants button.active {
+      :root:not([data-theme="light"]) .foods-restaurants button.active {
         background: var(--accent);
-        color: #fff;
+        color: var(--accent-ink);
         border-color: var(--accent);
       }
     }
@@ -1148,7 +1172,7 @@
     .size-row button.active {
       background: var(--accent);
       border-color: var(--accent);
-      color: #fff;
+      color: var(--accent-ink);
     }
 
     .choice-menu {
@@ -1233,7 +1257,7 @@
       justify-self: start;
       border: 0;
       background: var(--accent);
-      color: #fff;
+      color: var(--accent-ink);
       border-radius: 999px;
       min-height: 40px;
       padding: 8px 15px;
@@ -1280,7 +1304,7 @@
       appearance: none;
       border: 0;
       background: var(--accent);
-      color: #fff;
+      color: var(--accent-ink);
       border-radius: 999px;
       min-height: 36px;
       padding: 6px 15px;
@@ -1342,7 +1366,7 @@
       padding: 5px 13px;
       border-radius: 999px;
       background: var(--accent);
-      color: #fff;
+      color: var(--accent-ink);
       font-size: 0.8rem;
       font-weight: 700;
     }
@@ -1441,7 +1465,7 @@
       appearance: none;
       border: 0;
       background: var(--accent);
-      color: #fff;
+      color: var(--accent-ink);
       border-radius: 999px;
       min-height: 38px;
       padding: 8px 15px;
@@ -1499,7 +1523,7 @@
       height: 40px;
       border-radius: 999px;
       background: var(--accent);
-      color: #fff;
+      color: var(--accent-ink);
       font: inherit;
       font-size: 1.2rem;
       font-weight: 700;
@@ -1911,7 +1935,7 @@
       appearance: none;
       border: 0;
       background: var(--accent);
-      color: #fff;
+      color: var(--accent-ink);
       border-radius: 999px;
       min-height: 40px;
       padding: 8px 15px;
@@ -2150,7 +2174,7 @@
     }
     .chat-bubble.user {
       background: var(--accent);
-      color: #fff;
+      color: var(--accent-ink);
       justify-self: end;
       max-width: 88%;
       border-bottom-right-radius: 6px;
@@ -2231,7 +2255,7 @@
       color: var(--accent);
     }
 
-    /* Bottom Tab Bar */
+    /* Bottom Tab Bar (Frosted Glass) */
     .tabbar {
       position: fixed;
       left: 0;
@@ -2240,11 +2264,13 @@
       z-index: 50;
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
-      background: var(--bg-elevated);
+      background: var(--tab-glass);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      backdrop-filter: blur(18px) saturate(160%);
       border-top: 1px solid var(--border);
       padding-bottom: var(--safe-bottom);
       min-height: calc(var(--tabbar) + var(--safe-bottom));
-      box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.05);
+      box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.06);
     }
     .tab {
       appearance: none;
@@ -2256,39 +2282,590 @@
       align-content: center;
       gap: 3px;
       min-height: var(--tabbar);
-      padding: 7px 2px 6px;
+      padding: 6px 2px 6px;
       font: inherit;
       font-size: 0.66rem;
-      font-weight: 600;
+      font-weight: 650;
       letter-spacing: 0.01em;
       cursor: pointer;
+      position: relative;
+    }
+    .tab-icon-wrap {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 28px;
+      border-radius: 999px;
+      position: relative;
+      transition: background 0.18s ease, transform 0.16s ease;
+    }
+    .tab.active .tab-icon-wrap {
+      background: var(--accent-soft);
     }
     .tab svg {
-      width: 21px;
-      height: 21px;
+      width: 20px;
+      height: 20px;
       stroke: currentColor;
       fill: none;
-      stroke-width: 1.85;
+      stroke-width: 1.9;
       stroke-linecap: round;
       stroke-linejoin: round;
     }
     .tab.active { color: var(--accent); font-weight: 800; }
+    .tab-badge {
+      position: absolute;
+      top: 1px;
+      right: 4px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-size: 0.62rem;
+      font-weight: 800;
+      line-height: 16px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Live Shift Timeline */
+    .shift-window {
+      padding: 14px 15px;
+      border-radius: var(--radius);
+      background: var(--bg-elevated);
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      overflow: hidden;
+    }
+    .shift-window-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+    .shift-window-title {
+      display: grid;
+      gap: 2px;
+      min-width: 0;
+    }
+    .shift-window-title .time {
+      font-size: 0.96rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .shift-phase-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .shift-timeline {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+    }
+    .shift-track {
+      position: relative;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+    .shift-track-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--accent);
+      transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .shift-stops {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+      min-width: 0;
+      font-size: 0.68rem;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+    .shift-stop { display: grid; gap: 1px; min-width: 0; }
+    .shift-stop:nth-child(2) { text-align: center; }
+    .shift-stop:nth-child(3) { text-align: right; }
+    .shift-stop strong {
+      color: var(--text);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      text-transform: none;
+      white-space: nowrap;
+    }
+    .shift-stop span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .shift-stop.is-now strong { color: var(--accent); }
+
+    /* Compact 2x2 Shift Modes inside Sheet */
+    .modes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+    .mode {
+      padding: 12px 13px;
+      border-radius: 16px;
+      gap: 3px;
+    }
+    .mode.active { padding-right: 13px; }
+    .mode.active::after {
+      top: 9px;
+      right: 10px;
+      font-size: 0.58rem;
+    }
+    .mode .label { font-size: 0.84rem; line-height: 1.25; padding-right: 40px; }
+    .mode .kcal { font-size: 0.84rem; }
+    .mode .note { font-size: 0.74rem; line-height: 1.3; }
+
+    /* Fat Cap Gauge & Dock Action */
+    .fat-gauge {
+      grid-column: 1 / -1;
+      display: grid;
+      gap: 5px;
+      margin-top: 2px;
+    }
+    .fat-gauge-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+    .fat-gauge-track {
+      position: relative;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--ring-track);
+      overflow: hidden;
+    }
+    .fat-gauge-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--ok);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
+    }
+    .fat-gauge-mark {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: var(--bg-elevated);
+      opacity: 0.85;
+    }
+    .dock-actions {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Budget Fit Chip inside 6:30 Chooser */
+    .fit-chip-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .fit-toggle {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text);
+      border-radius: 999px;
+      min-height: 34px;
+      padding: 5px 12px;
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .fit-toggle.active {
+      background: var(--ok);
+      border-color: var(--ok);
+      color: var(--accent-ink);
+    }
+    .fit-remaining-note {
+      font-size: 0.74rem;
+      color: var(--text-dim);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Today Quick Actions Bar */
+    .today-actions-bar {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+      margin: 0 0 10px;
+    }
+    .quick-act-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text);
+      border-radius: 14px;
+      min-height: 40px;
+      padding: 7px 6px;
+      font: inherit;
+      font-size: 0.76rem;
+      font-weight: 750;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .quick-act-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      box-shadow: none;
+    }
+    .quick-act-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Hydration Tracker Card */
+    .water-card {
+      display: grid;
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      background: var(--bg-elevated);
+      box-shadow: var(--shadow);
+      margin-top: 12px;
+    }
+    .water-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .water-title {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .water-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--water);
+      display: inline-block;
+    }
+    .water-readout {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--water);
+      font-variant-numeric: tabular-nums;
+    }
+    .water-track {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--ring-track);
+      overflow: hidden;
+    }
+    .water-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: var(--water);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .water-btns {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .water-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--water-soft);
+      color: var(--water);
+      border-radius: 999px;
+      min-height: 34px;
+      padding: 5px 4px;
+      font: inherit;
+      font-size: 0.72rem;
+      font-weight: 800;
+      white-space: nowrap;
+      text-align: center;
+      cursor: pointer;
+    }
+    .water-btn.undo {
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+
+    /* 7-Day Calorie History Strip */
+    .week-card {
+      display: grid;
+      gap: 10px;
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      background: var(--bg-elevated);
+      box-shadow: var(--shadow);
+      margin-top: 12px;
+    }
+    .week-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .week-head h3 {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 800;
+    }
+    .week-head span {
+      font-size: 0.74rem;
+      color: var(--text-dim);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .week-bars {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+      align-items: end;
+      height: 92px;
+      padding-top: 6px;
+      position: relative;
+    }
+    .week-col {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 0;
+      display: grid;
+      grid-template-rows: 1fr auto auto;
+      justify-items: center;
+      gap: 4px;
+      height: 100%;
+      cursor: pointer;
+      color: inherit;
+      font: inherit;
+    }
+    .week-bar-wrap {
+      width: 100%;
+      max-width: 26px;
+      height: 54px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+    .week-bar-fill {
+      width: 100%;
+      border-radius: 8px;
+      background: var(--accent);
+      transition: height 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      min-height: 0;
+    }
+    .week-bar-fill.is-over { background: var(--over); }
+    .week-bar-fill.is-empty { background: transparent; }
+    .week-col.is-selected .week-bar-wrap {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+    .week-kcal {
+      font-size: 0.62rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+    .week-day {
+      font-size: 0.68rem;
+      font-weight: 750;
+      color: var(--text-muted);
+    }
+    .week-col.is-selected .week-day { color: var(--accent); font-weight: 800; }
+
+    /* Restaurant Favorites & Monogram Badges */
+    .fav-strip {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      gap: 7px;
+      padding: 2px 0 4px;
+      scrollbar-width: none;
+    }
+    .fav-strip::-webkit-scrollbar { display: none; }
+    .fav-chip {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 999px;
+      min-height: 34px;
+      padding: 5px 12px;
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      white-space: nowrap;
+      flex: 0 0 auto;
+      cursor: pointer;
+    }
+    .shop-card-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      width: 100%;
+    }
+    .shop-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: rgba(13, 21, 32, 0.08);
+      display: grid;
+      place-items: center;
+      font-size: 0.68rem;
+      font-weight: 850;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+    :root[data-theme="dark"] .shop-avatar { background: rgba(255, 255, 255, 0.10); }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .shop-avatar { background: rgba(255, 255, 255, 0.10); }
+    }
+    .shop-card-info {
+      min-width: 0;
+      flex: 1;
+      display: grid;
+      gap: 2px;
+    }
+    .shop-card-name {
+      font-size: 0.85rem;
+      font-weight: 800;
+      line-height: 1.2;
+      overflow-wrap: break-word;
+    }
+    .shop-star-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-dim);
+      border-radius: 999px;
+      min-height: 32px;
+      padding: 4px 10px;
+      font: inherit;
+      font-size: 0.76rem;
+      font-weight: 750;
+      cursor: pointer;
+    }
+    .shop-star-btn.is-fav {
+      background: var(--warn-soft);
+      border-color: rgba(217, 138, 0, 0.45);
+      color: var(--warn);
+    }
+
+    /* Quick Log Sheet Presets */
+    .quick-presets {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .quick-preset {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 10px 11px;
+      text-align: left;
+      font: inherit;
+      cursor: pointer;
+      display: grid;
+      gap: 2px;
+    }
+    .quick-preset strong { font-size: 0.84rem; font-weight: 800; line-height: 1.2; }
+    .quick-preset span { font-size: 0.72rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+
+    /* Floating Toast */
+    .sf-toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(var(--tabbar) + 14px + var(--safe-bottom));
+      transform: translate(-50%, 16px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 80;
+      background: var(--text);
+      color: var(--bg);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 750;
+      box-shadow: var(--shadow-md);
+      max-width: calc(100vw - 32px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .sf-toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
 
     /* Motion & Transitions */
     .tab svg, .filter, .place, .kcal-band, .meal-sort, .serve, .mode, .combo,
     .day-btn, .shift-open, .sheet-btn, .luxe-toggle, .luxe-done, .log-btn,
-    .remove-btn, .sync-iron, .share-check, .menu-cat, .foods-back {
+    .remove-btn, .sync-iron, .share-check, .menu-cat, .foods-back,
+    .quick-act-btn, .water-btn, .fit-toggle, .fav-chip, .quick-preset, .shop-star-btn {
       transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease,
                   box-shadow 0.16s ease, transform 0.14s ease, opacity 0.15s ease;
     }
     .filter:active, .place:active, .kcal-band:active, .meal-sort:active, .serve:active,
     .mode:active, .combo:active, .day-btn:active, .shift-open:active, .sheet-btn:active,
     .luxe-toggle:active, .luxe-done:active, .log-btn:active, .remove-btn:active,
-    .sync-iron:active, .share-check:active, .tab:active, .menu-cat:active, .foods-back:active {
+    .sync-iron:active, .share-check:active, .tab:active, .menu-cat:active, .foods-back:active,
+    .quick-act-btn:active, .water-btn:active, .fit-toggle:active, .fav-chip:active, .quick-preset:active {
       transform: scale(0.97);
     }
     .tab { transition: color 0.18s ease; }
-    .tab.active svg { transform: translateY(-1.5px); }
 
     .luxe-sheet {
       transform: translateY(110%);
@@ -2317,7 +2894,7 @@
     .pulse { animation: pop-in 0.3s cubic-bezier(0.22, 1, 0.36, 1); }
     .log-btn.is-logged {
       background: var(--ok);
-      color: #fff;
+      color: var(--accent-ink);
       animation: logged-pop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
     }
     @keyframes rise-in {
@@ -2374,12 +2951,24 @@
     </div>
 
     <div id="viewGuide" class="view active">
-      <div class="shift-window">
+      <div class="shift-window" id="shiftWindowCard">
         <div class="shift-window-head">
-          <strong>Shift Window</strong>
-          <div class="time">2:30 PM – 10:30 PM</div>
+          <div class="shift-window-title">
+            <strong>Shift Window</strong>
+            <div class="time">2:30 PM – 10:30 PM</div>
+          </div>
+          <span class="shift-phase-pill" id="shiftPhasePill">2:30 – 10:30</span>
         </div>
-        <div class="meta">Pre-shift Wawa ~2:00 PM · Break meal 6:30 PM · Optional snack after 10:30 PM</div>
+        <div class="shift-timeline">
+          <div class="shift-track" aria-hidden="true">
+            <div class="shift-track-fill" id="shiftTrackFill"></div>
+          </div>
+          <div class="shift-stops">
+            <div class="shift-stop" id="shiftStopPre"><strong>~2:00 PM</strong><span>Pre-shift</span></div>
+            <div class="shift-stop" id="shiftStopBreak"><strong>6:30 PM</strong><span>Break meal</span></div>
+            <div class="shift-stop" id="shiftStopSnack"><strong>10:30 PM+</strong><span>Late snack</span></div>
+          </div>
+        </div>
       </div>
 
     <section aria-labelledby="mode-heading">
@@ -2389,24 +2978,24 @@
       </div>
       <div class="modes" role="radiogroup" aria-label="Shift activity mode">
         <button type="button" class="mode active" data-mode="control" role="radio" aria-checked="true">
-          <div class="label">1. Control Center (Seated, ~2,000–4,000 steps)</div>
+          <div class="label">Control Center</div>
           <div class="kcal">2,000 kcal</div>
-          <div class="note">Light portions. Avoid heavy grease while seated.</div>
+          <div class="note">Seated · ~2k–4k steps. Keep grease light.</div>
         </button>
         <button type="button" class="mode" data-mode="tour" role="radio" aria-checked="false">
-          <div class="label">2. Single Big Building Interior Tour (~5,000 steps)</div>
-          <div class="kcal">2,000 – 2,300 kcal</div>
-          <div class="note">Finish eating by 7:00 PM before the 7:30 PM interior walk.</div>
+          <div class="label">Interior Tour</div>
+          <div class="kcal">2,000–2,300 kcal</div>
+          <div class="note">~5k steps · Finish eating by 7:00 PM.</div>
         </button>
         <button type="button" class="mode" data-mode="patrol" role="radio" aria-checked="false">
-          <div class="label">3. Multi-Building Patrol (~10,000+ steps)</div>
-          <div class="kcal">~2,150 – 2,350 kcal</div>
-          <div class="note">Patrol sweet spot. Hydrate with Gatorade Zero / water in the car.</div>
+          <div class="label">Multi-Building</div>
+          <div class="kcal">2,150–2,350 kcal</div>
+          <div class="note">~10k+ steps · Hydrate in the car.</div>
         </button>
         <button type="button" class="mode" data-mode="dayoff" role="radio" aria-checked="false">
-          <div class="label">4. Days Off (Mostly seated, ~1,500–3,500 steps)</div>
+          <div class="label">Day Off</div>
           <div class="kcal">2,000 kcal</div>
-          <div class="note">Same meals as Control Center. Sitting or walking both fit.</div>
+          <div class="note">~1.5k–3.5k steps · Same Control meals.</div>
         </button>
       </div>
       <div class="notes-box" id="modeNotes">
@@ -2455,12 +3044,27 @@
       <div class="dock" role="status" aria-live="polite">
         <div class="dock-inner">
           <div>
-            <div class="label">Daily total · pre-shift + 6:30 + snack</div>
+            <div class="label">Planned daily total</div>
             <div class="total" id="dailyTotal">— kcal</div>
           </div>
           <div class="status empty" id="statusBadge" hidden>Over fat</div>
           <div class="macro-total" id="macroTotal" hidden></div>
+          <div class="fat-gauge">
+            <div class="fat-gauge-head">
+              <span>Fat cap gauge</span>
+              <span id="fatGaugeText">0g / 70g target (85g cap)</span>
+            </div>
+            <div class="fat-gauge-track" aria-hidden="true">
+              <div class="fat-gauge-fill" id="fatGaugeFill"></div>
+              <div class="fat-gauge-mark" style="left:70%;" title="70g target"></div>
+              <div class="fat-gauge-mark" style="left:85%;" title="85g ceiling"></div>
+            </div>
+          </div>
           <div class="breakdown" id="breakdown">Pre-shift + 6:30 meal + late snack</div>
+          <div class="dock-actions">
+            <span class="hint" style="margin:0;font-size:0.74rem;" id="comboLogHint">Log all selected slots at once</span>
+            <button type="button" class="log-btn" id="logComboBtn" style="min-height:36px;padding:6px 14px;font-size:0.78rem;">Log whole combo</button>
+          </div>
         </div>
       </div>
       <p class="hint" id="fitHint">Fat target is 70g (55–75). Yellow from 75g through 85g. Red only above 85g.</p>
@@ -3395,8 +3999,35 @@
           </div>
           <button type="button" class="share-check" id="checkShare">Check share</button>
         </div>
+        <div class="today-actions-bar">
+          <button type="button" class="quick-act-btn primary" id="quickLogBtn">+ Quick Log</button>
+          <button type="button" class="quick-act-btn" id="repeatYesterdayBtn">Repeat prev</button>
+          <button type="button" class="quick-act-btn" id="openFoodsQuickBtn">Meal Builder</button>
+        </div>
         <div class="today-card" id="todayCard" aria-live="polite">
           <p class="hint">Loading meal log…</p>
+        </div>
+        <div class="water-card" id="hydrationCard" aria-live="polite">
+          <div class="water-head">
+            <h3 class="water-title"><span class="water-dot" aria-hidden="true"></span>Hydration</h3>
+            <span class="water-readout" id="waterReadout">0 / 96 oz</span>
+          </div>
+          <div class="water-track" aria-hidden="true">
+            <div class="water-fill" id="waterFill"></div>
+          </div>
+          <div class="water-btns">
+            <button type="button" class="water-btn" data-water="8">+8 oz</button>
+            <button type="button" class="water-btn" data-water="16">+16 oz</button>
+            <button type="button" class="water-btn" data-water="20">+20 Zero</button>
+            <button type="button" class="water-btn undo" id="waterUndo">−8 oz</button>
+          </div>
+        </div>
+        <div class="week-card" id="weekCard">
+          <div class="week-head">
+            <h3>Last 7 days</h3>
+            <span id="weekAvg">Tap a day to view</span>
+          </div>
+          <div class="week-bars" id="weekBars" role="group" aria-label="7-day calorie history"></div>
         </div>
       </section>
     </div>
@@ -3518,26 +4149,30 @@
 
   <nav class="tabbar" aria-label="Sections">
     <button type="button" class="tab active" data-view="guide" aria-current="page">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+      <span class="tab-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span>
       <span>Guide</span>
     </button>
     <button type="button" class="tab" data-view="today">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>
+      <span class="tab-icon-wrap">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/></svg>
+        <span class="tab-badge" id="todayTabBadge" hidden></span>
+      </span>
       <span>Today</span>
     </button>
     <button type="button" class="tab" data-view="foods">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 8h14"/><path d="M7 8c0 5 2.2 8 5 8s5-3 5-8"/></svg>
+      <span class="tab-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M5 8h14"/><path d="M7 8c0 5 2.2 8 5 8s5-3 5-8"/></svg></span>
       <span>Foods</span>
     </button>
     <button type="button" class="tab" data-view="health">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg>
+      <span class="tab-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z"/></svg></span>
       <span>Health</span>
     </button>
     <button type="button" class="tab" data-view="chat">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v9H8l-3 3V6z"/></svg>
+      <span class="tab-icon-wrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14v9H8l-3 3V6z"/></svg></span>
       <span>Chat</span>
     </button>
   </nav>
+  <div class="sf-toast" id="sfToast" role="status" aria-live="polite"></div>
 
   <script>
     (function () {
@@ -4253,6 +4888,25 @@
 
         breakdown.textContent = labels.join(" + ") + " = " + fmt(total.kcal) +
           " · fat " + fmtGrams(total.f) + "g · target " + FAT_GOAL;
+        var fatFill = document.getElementById("fatGaugeFill");
+        var fatText = document.getElementById("fatGaugeText");
+        if (fatFill) {
+          var fatPct = Math.min(100, Math.max(0, (total.f / 100) * 100));
+          fatFill.style.width = fatPct.toFixed(1) + "%";
+          fatFill.style.background = level === "over"
+            ? "var(--over)"
+            : (level === "near" ? "var(--warn)" : "var(--ok)");
+        }
+        if (fatText) {
+          fatText.textContent = fmtGrams(total.f) + "g / " + FAT_GOAL + "g target (85g cap)";
+        }
+        var comboHint = document.getElementById("comboLogHint");
+        if (comboHint) {
+          var slotCount = (picked.pre ? 1 : 0) + (picked.brk ? 1 : 0) + (picked.snack && picked.snack.kcal > 0 ? 1 : 0);
+          comboHint.textContent = slotCount
+            ? ("Ready to log " + slotCount + (slotCount === 1 ? " meal" : " meals") + " to " + (selectedLogDate() === todayKey() ? "today" : formatDay(selectedLogDate())))
+            : "Select at least one meal to log";
+        }
         if (budgetLine) budgetLine.textContent = budgetText(total.kcal, total.p, total.c, total.f);
         updateFitHints();
         paintPicks();
@@ -4374,6 +5028,7 @@
         return {
           dialog: dialog,
           body: body,
+          close: closeSheet,
           open: function () {
             if (typeof dialog.showModal === "function") dialog.showModal();
             else dialog.setAttribute("open", "");
@@ -4548,6 +5203,31 @@
       }
 
       var breakSheetQuery = "";
+      var breakSheetFitOnly = false;
+
+      function currentRemainingBudget() {
+        var mode = MODES[activeMode] || MODES.control;
+        var logged = { kcal: 0, fat: 0 };
+        try {
+          var dayLog = readDayLog(selectedLogDate());
+          if (dayLog && dayLog.totals) {
+            logged.kcal = Number(dayLog.totals.kcal) || 0;
+            logged.fat = Number(dayLog.totals.fat) || 0;
+          }
+        } catch (err) {}
+        return {
+          kcalLeft: Math.max(0, (mode.max || KCAL_GOAL) - logged.kcal),
+          fatLeft: Math.max(0, 85 - logged.fat),
+          loggedKcal: logged.kcal
+        };
+      }
+
+      function refreshBreakFitNote() {
+        var note = document.getElementById("mealSheetFitNote");
+        if (!note) return;
+        var rem = currentRemainingBudget();
+        note.textContent = fmt(rem.kcalLeft) + " kcal · " + fmtGrams(rem.fatLeft) + "g fat left";
+      }
 
       function mountSheets() {
         var modeSection = document.getElementById("mode-heading");
@@ -4576,7 +5256,11 @@
         var picks = document.createElement("div");
         picks.className = "picks";
         picks.appendChild(makePick("preshift", "Pre-shift", "Change Wawa", function () { preSheet.open(); }));
-        picks.appendChild(makePick("break", "6:30 meal", "Choose meal", function () { breakSheet.open(); }));
+        picks.appendChild(makePick("break", "6:30 meal", "Choose meal", function () {
+          refreshBreakFitNote();
+          if (breakSheetFitOnly) applyFilter(activeFilter);
+          breakSheet.open();
+        }));
         picks.appendChild(makePick("snack", "Late snack", "Change snack", function () { snackSheet.open(); }));
         var firstBlock = meals.querySelector(".meal-block");
         if (firstBlock) meals.insertBefore(picks, firstBlock);
@@ -4594,6 +5278,28 @@
           applyFilter(activeFilter);
         });
         breakSheet.body.appendChild(sheetSearch);
+
+        var fitRow = document.createElement("div");
+        fitRow.className = "fit-chip-row";
+        var fitBtn = document.createElement("button");
+        fitBtn.type = "button";
+        fitBtn.className = "fit-toggle";
+        fitBtn.id = "mealSheetFitBtn";
+        fitBtn.textContent = "Fits remaining budget";
+        fitBtn.setAttribute("aria-pressed", "false");
+        fitBtn.addEventListener("click", function () {
+          breakSheetFitOnly = !breakSheetFitOnly;
+          fitBtn.classList.toggle("active", breakSheetFitOnly);
+          fitBtn.setAttribute("aria-pressed", breakSheetFitOnly ? "true" : "false");
+          refreshBreakFitNote();
+          applyFilter(activeFilter);
+        });
+        var fitNote = document.createElement("span");
+        fitNote.className = "fit-remaining-note";
+        fitNote.id = "mealSheetFitNote";
+        fitRow.appendChild(fitBtn);
+        fitRow.appendChild(fitNote);
+        breakSheet.body.appendChild(fitRow);
 
         Array.prototype.slice.call(meals.querySelectorAll(".filters")).forEach(function (row) {
           if (row.parentNode === meals) breakSheet.body.appendChild(row);
@@ -4717,6 +5423,7 @@
         });
 
         var q = breakSheetQuery || "";
+        var rem = breakSheetFitOnly ? currentRemainingBudget() : null;
         mealBlocks.forEach(function (block) {
           var restaurant = block.getAttribute("data-restaurant");
           var slot = block.getAttribute("data-slot");
@@ -4729,17 +5436,25 @@
             block.classList.add("hidden");
             return;
           }
-          if (!q) {
+          if (!q && !rem) {
             block.classList.remove("hidden");
             block.querySelectorAll(".combo").forEach(function (c) { c.style.display = ""; });
             return;
           }
           var heading = block.querySelector("h3");
           var headingText = heading ? heading.textContent.toLowerCase() : "";
-          var blockHits = headingText.indexOf(q) >= 0;
+          var blockHits = !q || headingText.indexOf(q) >= 0;
           var anyCombo = false;
           block.querySelectorAll(".combo").forEach(function (c) {
-            var hit = blockHits || c.textContent.toLowerCase().indexOf(q) >= 0;
+            var textHit = blockHits || c.textContent.toLowerCase().indexOf(q) >= 0;
+            var fitHit = true;
+            if (rem) {
+              var m = readMacros(c);
+              if (m) {
+                fitHit = m.kcal <= rem.kcalLeft && m.f <= rem.fatLeft;
+              }
+            }
+            var hit = textHit && fitHit;
             c.style.display = hit ? "" : "none";
             if (hit) anyCombo = true;
           });
@@ -5140,7 +5855,7 @@
           goal: PROTEIN_GOAL,
           amount: fmtGrams(totals.protein) + " / " + PROTEIN_GOAL + "g",
           caption: proteinCaption,
-          color: (proteinLow || proteinHigh) ? "var(--warn)" : "var(--accent)",
+          color: (proteinLow || proteinHigh) ? "var(--warn)" : "var(--ring-protein)",
           aria: "Protein " + totals.protein + " grams. Target " + PROTEIN_GOAL + ". Range " + PROTEIN_MIN + " to " + PROTEIN_MAX
         }));
         var carbCaption = totals.carbs > CARB_MAX
@@ -5152,7 +5867,7 @@
           goal: CARB_GOAL,
           amount: fmtGrams(totals.carbs) + " / " + CARB_GOAL + "g",
           caption: carbCaption,
-          color: totals.carbs > CARB_MAX ? "var(--warn)" : "var(--accent)",
+          color: totals.carbs > CARB_MAX ? "var(--warn)" : "var(--ring-carbs)",
           aria: "Carbs " + totals.carbs + " grams. Target " + CARB_GOAL + ". About " + CARB_MIN + " to " + CARB_MAX
         }));
         var fatLevel = fatFit(totals.fat);
@@ -5183,7 +5898,7 @@
           var empty = document.createElement("p");
           empty.className = "hint";
           empty.textContent = selectedLogDate() === todayKey()
-            ? "Nothing logged today yet. Open any meal in Guide or Foods to log it."
+            ? "Nothing logged today yet. Tap + Quick Log above, or log any meal from Guide or Foods."
             : "Nothing logged on " + formatDay(selectedLogDate()) + ". Any meal you log saves to this date.";
           card.appendChild(empty);
           return;
@@ -5210,11 +5925,29 @@
           ));
           var actions = document.createElement("div");
           actions.className = "food-actions";
+          var dup = document.createElement("button");
+          dup.type = "button";
+          dup.className = "day-btn";
+          dup.style.minHeight = "32px";
+          dup.style.padding = "4px 9px";
+          dup.style.fontSize = "0.75rem";
+          dup.textContent = "+1";
+          dup.title = "Log another serving";
+          dup.setAttribute("aria-label", "Log another " + name.textContent);
+          dup.addEventListener("click", function () {
+            var copySlot = isSnack ? "snack" : (entry.slot || "preshift");
+            var res = addLogEntry(mealPayload(name.textContent, entry.kcal, entry.protein, entry.carbs, entry.fat, copySlot));
+            if (res && res.ok === true) {
+              renderToday();
+              if (typeof showToast === "function") showToast("Added another " + name.textContent);
+            }
+          });
           var edit = document.createElement("button");
           edit.type = "button";
           edit.className = "day-btn";
-          edit.style.minHeight = "34px";
-          edit.style.padding = "5px 11px";
+          edit.style.minHeight = "32px";
+          edit.style.padding = "4px 10px";
+          edit.style.fontSize = "0.75rem";
           edit.textContent = "Edit";
           edit.addEventListener("click", function () {
             openEntryEdit(entry, item);
@@ -5222,12 +5955,14 @@
           var remove = document.createElement("button");
           remove.type = "button";
           remove.className = "remove-btn";
-          remove.style.minHeight = "34px";
-          remove.style.padding = "5px 11px";
+          remove.style.minHeight = "32px";
+          remove.style.padding = "4px 10px";
+          remove.style.fontSize = "0.75rem";
           remove.textContent = "Remove";
           remove.addEventListener("click", function () {
             removeEntry(entry.id, remove);
           });
+          actions.appendChild(dup);
           actions.appendChild(edit);
           actions.appendChild(remove);
           item.appendChild(name);
@@ -5369,6 +6104,16 @@
           return;
         }
         paintLog(log);
+        var badge = document.getElementById("todayTabBadge");
+        if (badge) {
+          var todayCount = (log.entries || []).length;
+          badge.textContent = String(todayCount);
+          badge.hidden = todayCount <= 0;
+        }
+        if (typeof paintWater === "function") paintWater();
+        if (typeof paintWeekHistory === "function") paintWeekHistory();
+        if (typeof refreshRepeatButton === "function") refreshRepeatButton();
+        refreshBreakFitNote();
       }
 
       function removeEntry(id, button) {
@@ -6815,6 +7560,52 @@
       var foodsShopFilter = "";
       var foodsTrayExpanded = false;
       var foodsMenuLimit = 60;
+      var FAV_SHOPS_KEY = "shiftfuel-fav-shops-v1";
+
+      function readFavShops() {
+        try {
+          var raw = localStorage.getItem(FAV_SHOPS_KEY);
+          var list = raw ? JSON.parse(raw) : [];
+          return Array.isArray(list) ? list : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function toggleFavShop(shopId, shopName) {
+        var list = readFavShops();
+        var idx = list.indexOf(shopId);
+        if (idx >= 0) {
+          list.splice(idx, 1);
+          if (typeof showToast === "function") showToast("Unpinned " + (shopName || shopId));
+        } else {
+          list.unshift(shopId);
+          if (typeof showToast === "function") showToast("Pinned " + (shopName || shopId) + " to favorites");
+        }
+        try { localStorage.setItem(FAV_SHOPS_KEY, JSON.stringify(list)); } catch (err) {}
+        return idx < 0;
+      }
+
+      function shopInitials(name) {
+        var clean = String(name || "").replace(/^The\s+/i, "").replace(/['’]/g, "").trim();
+        var parts = clean.split(/[\s&-]+/).filter(Boolean);
+        if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+        return clean.slice(0, 2).toUpperCase() || "SF";
+      }
+
+      function openRestaurant(shopId) {
+        if (foodsRestaurant !== shopId) {
+          foodsRestaurant = shopId;
+          foodsTray = [];
+          foodsQuery = "";
+          foodsCategory = "";
+          foodsTrayExpanded = false;
+          foodsMenuLimit = 60;
+        }
+        paintFoodsBuilder();
+        var sec = document.getElementById("catalogSection");
+        if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
 
       function paintFoodsBuilder() {
         var card = document.getElementById("catalogCard");
@@ -6823,9 +7614,31 @@
         card.setAttribute("data-ready", "1");
 
         if (!foodsRestaurant) {
+          var favIds = readFavShops();
+          var allShops = foodsRestaurants();
+          var favShops = favIds.map(function (id) {
+            for (var i = 0; i < allShops.length; i++) if (allShops[i].id === id) return allShops[i];
+            return null;
+          }).filter(Boolean);
+
+          if (favShops.length) {
+            var favStrip = document.createElement("div");
+            favStrip.className = "fav-strip";
+            favStrip.setAttribute("aria-label", "Favorite restaurants");
+            favShops.forEach(function (shop) {
+              var chip = document.createElement("button");
+              chip.type = "button";
+              chip.className = "fav-chip";
+              chip.textContent = "★ " + shop.name;
+              chip.addEventListener("click", function () { openRestaurant(shop.id); });
+              favStrip.appendChild(chip);
+            });
+            card.appendChild(favStrip);
+          }
+
           var intro = document.createElement("p");
           intro.className = "hint";
-          intro.textContent = "Pick a restaurant to browse its menu and build a meal.";
+          intro.textContent = "Pick a restaurant to browse its menu and build a meal. Pin favorites inside any menu.";
           card.appendChild(intro);
 
           var shopSearch = document.createElement("input");
@@ -6889,12 +7702,28 @@
           paintFoodsBuilder();
         });
         headerTop.appendChild(backBtn);
+        var headerRight = document.createElement("div");
+        headerRight.style.display = "flex";
+        headerRight.style.alignItems = "center";
+        headerRight.style.gap = "6px";
+        var isFav = readFavShops().indexOf(foodsRestaurant) >= 0;
+        var starBtn = document.createElement("button");
+        starBtn.type = "button";
+        starBtn.className = "shop-star-btn" + (isFav ? " is-fav" : "");
+        starBtn.textContent = isFav ? "★ Pinned" : "☆ Pin";
+        starBtn.addEventListener("click", function () {
+          var nowFav = toggleFavShop(foodsRestaurant, currentShop ? currentShop.name : foodsRestaurant);
+          starBtn.classList.toggle("is-fav", nowFav);
+          starBtn.textContent = nowFav ? "★ Pinned" : "☆ Pin";
+        });
+        headerRight.appendChild(starBtn);
         if (currentShop && currentShop.zones && currentShop.zones.length) {
           var zPill = document.createElement("span");
           zPill.className = "estimate-tag";
           zPill.textContent = zoneLabel(currentShop.zones);
-          headerTop.appendChild(zPill);
+          headerRight.appendChild(zPill);
         }
+        headerTop.appendChild(headerRight);
         header.appendChild(headerTop);
         var shopTitle = document.createElement("h3");
         shopTitle.className = "foods-shop-title";
@@ -7001,6 +7830,7 @@
         if (!container) return;
         container.textContent = "";
         var needle = foodsShopFilter.trim().toLowerCase();
+        var favSet = readFavShops();
         var count = 0;
         foodsRestaurants().forEach(function (shop) {
           var zones = shop.zones || [];
@@ -7010,29 +7840,31 @@
           if (foodsZoneFilter === "both" && z !== "zone-both") return;
           if (needle && shop.name.toLowerCase().indexOf(needle) === -1) return;
           count += 1;
+          var itemCount = foodsMenu(shop.id).length;
+          var pinned = favSet.indexOf(shop.id) >= 0;
           var button = document.createElement("button");
           button.type = "button";
           button.className = (z ? z + " " : "") + (shop.id === foodsRestaurant ? "active" : "");
+          var row = document.createElement("span");
+          row.className = "shop-card-row";
+          var avatar = document.createElement("span");
+          avatar.className = "shop-avatar";
+          avatar.setAttribute("aria-hidden", "true");
+          avatar.textContent = shopInitials(shop.name);
+          var info = document.createElement("span");
+          info.className = "shop-card-info";
           var label = document.createElement("span");
+          label.className = "shop-card-name";
           label.textContent = shop.name;
-          button.appendChild(label);
           var tag = document.createElement("span");
           tag.className = "zone-tag";
-          tag.textContent = zoneLabel(zones);
-          button.appendChild(tag);
-          button.addEventListener("click", function () {
-            if (foodsRestaurant !== shop.id) {
-              foodsRestaurant = shop.id;
-              foodsTray = [];
-              foodsQuery = "";
-              foodsCategory = "";
-              foodsTrayExpanded = false;
-              foodsMenuLimit = 60;
-            }
-            paintFoodsBuilder();
-            var sec = document.getElementById("catalogSection");
-            if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: "smooth", block: "start" });
-          });
+          tag.textContent = (pinned ? "★ " : "") + zoneLabel(zones) + (itemCount ? " · " + itemCount : "");
+          info.appendChild(label);
+          info.appendChild(tag);
+          row.appendChild(avatar);
+          row.appendChild(info);
+          button.appendChild(row);
+          button.addEventListener("click", function () { openRestaurant(shop.id); });
           container.appendChild(button);
         });
         if (!count) {
@@ -8218,14 +9050,16 @@
 
         var stepsAreReading = !!(MODES[activeMode] && MODES[activeMode].stepsAreReading);
         if (typeof activity.steps === "number" && !stepsAreReading) {
+          var shiftStepGoal = activeMode === "patrol" ? 10000 : (activeMode === "tour" ? 5000 : (activeMode === "control" ? 3000 : 2500));
+          var shiftStepLabel = activeMode === "patrol" ? "patrol reference" : (activeMode === "tour" ? "tour reference" : "shift reference");
           var stepsRow = document.createElement("div");
           stepsRow.className = "ring-row";
           stepsRow.appendChild(makeRing({
             value: activity.steps,
-            goal: STEP_REFERENCE,
+            goal: shiftStepGoal,
             center: fmt(activity.steps),
             label: "Steps",
-            caption: "Measured · " + fmt(STEP_REFERENCE) + " patrol reference",
+            caption: "Measured · " + fmt(shiftStepGoal) + " " + shiftStepLabel,
             color: "var(--accent)",
             aria: fmt(activity.steps) + " steps measured " + (selectedLogDate() === todayKey() ? "today" : "on " + formatDay(selectedLogDate())) + "."
           }));
@@ -10179,6 +11013,381 @@
         syncChatChrome();
       }
 
+      var toastTimer = null;
+      function showToast(message) {
+        var el = document.getElementById("sfToast");
+        if (!el || !message) return;
+        el.textContent = message;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.remove("show");
+        }, 2200);
+      }
+
+      function paintShiftTimeline() {
+        var pill = document.getElementById("shiftPhasePill");
+        var fill = document.getElementById("shiftTrackFill");
+        var sPre = document.getElementById("shiftStopPre");
+        var sBrk = document.getElementById("shiftStopBreak");
+        var sSnk = document.getElementById("shiftStopSnack");
+        if (!pill || !fill) return;
+        var now = new Date();
+        var mins = now.getHours() * 60 + now.getMinutes();
+        var startPre = 13 * 60 + 30;  // 1:30 PM
+        var startShift = 14 * 60 + 30; // 2:30 PM
+        var breakStart = 18 * 60 + 15; // 6:15 PM
+        var breakEnd = 19 * 60 + 15;   // 7:15 PM
+        var endShift = 22 * 60 + 30;   // 10:30 PM
+        var phase = "Off Shift";
+        var pct = 0;
+        var activeStop = "";
+        if (mins < startPre) {
+          phase = "Pre-shift prep";
+          pct = 8;
+          activeStop = "pre";
+        } else if (mins < startShift) {
+          phase = "Pre-shift Wawa";
+          pct = 16;
+          activeStop = "pre";
+        } else if (mins < breakStart) {
+          phase = "1st Half · On Shift";
+          pct = 16 + ((mins - startShift) / (breakStart - startShift)) * 34;
+          activeStop = "pre";
+        } else if (mins <= breakEnd) {
+          phase = "6:30 Break Window";
+          pct = 50 + ((mins - breakStart) / (breakEnd - breakStart)) * 12;
+          activeStop = "break";
+        } else if (mins < endShift) {
+          phase = "2nd Half · On Shift";
+          pct = 62 + ((mins - breakEnd) / (endShift - breakEnd)) * 32;
+          activeStop = "break";
+        } else {
+          phase = "Post-shift";
+          pct = 100;
+          activeStop = "snack";
+        }
+        pill.textContent = phase;
+        fill.style.width = Math.max(4, Math.min(100, pct)).toFixed(0) + "%";
+        if (sPre) sPre.classList.toggle("is-now", activeStop === "pre");
+        if (sBrk) sBrk.classList.toggle("is-now", activeStop === "break");
+        if (sSnk) sSnk.classList.toggle("is-now", activeStop === "snack");
+      }
+
+      var WATER_KEY = "shiftfuel-water-v1";
+      var WATER_GOAL_OZ = 96;
+
+      function readAllWater() {
+        try {
+          var raw = localStorage.getItem(WATER_KEY);
+          var obj = raw ? JSON.parse(raw) : {};
+          return obj && typeof obj === "object" && !Array.isArray(obj) ? obj : {};
+        } catch (err) {
+          return {};
+        }
+      }
+
+      function paintWater() {
+        var readout = document.getElementById("waterReadout");
+        var fill = document.getElementById("waterFill");
+        var undoBtn = document.getElementById("waterUndo");
+        if (!readout || !fill) return;
+        var key = selectedLogDate();
+        var oz = Math.max(0, Number(readAllWater()[key]) || 0);
+        readout.textContent = oz + " / " + WATER_GOAL_OZ + " oz";
+        fill.style.width = Math.min(100, (oz / WATER_GOAL_OZ) * 100).toFixed(1) + "%";
+        if (undoBtn) undoBtn.disabled = oz <= 0;
+      }
+
+      function adjustWater(delta) {
+        var key = selectedLogDate();
+        var map = readAllWater();
+        var next = Math.max(0, Math.min(320, (Number(map[key]) || 0) + delta));
+        map[key] = next;
+        try { localStorage.setItem(WATER_KEY, JSON.stringify(map)); } catch (err) {}
+        paintWater();
+        showToast(delta > 0 ? ("+" + delta + " oz logged (" + next + " oz total)") : ("Updated hydration to " + next + " oz"));
+      }
+
+      function paintWeekHistory() {
+        var host = document.getElementById("weekBars");
+        var avgEl = document.getElementById("weekAvg");
+        if (!host) return;
+        host.textContent = "";
+        var today = todayKey();
+        var active = selectedLogDate();
+        var dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        var loggedDays = 0;
+        var sumKcal = 0;
+        var scaleMax = 2400;
+        for (var offset = -6; offset <= 0; offset++) {
+          (function (delta) {
+            var dk = shiftDate(today, delta);
+            var kcal = 0;
+            try {
+              var dayLog = readDayLog(dk);
+              if (dayLog && dayLog.ok && dayLog.totals) kcal = Number(dayLog.totals.kcal) || 0;
+            } catch (err) {}
+            if (kcal > 0) {
+              loggedDays += 1;
+              sumKcal += kcal;
+            }
+            var parts = dk.split("-");
+            var dObj = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+            var col = document.createElement("button");
+            col.type = "button";
+            col.className = "week-col" + (dk === active ? " is-selected" : "");
+            col.setAttribute("aria-label", formatDay(dk) + ": " + fmt(kcal) + " kcal");
+            var wrap = document.createElement("span");
+            wrap.className = "week-bar-wrap";
+            var bar = document.createElement("span");
+            bar.className = "week-bar-fill" + (kcal === 0 ? " is-empty" : (kcal > KCAL_GOAL + 150 ? " is-over" : ""));
+            bar.style.height = kcal > 0 ? Math.max(10, Math.min(100, Math.round((kcal / scaleMax) * 100))) + "%" : "0%";
+            wrap.appendChild(bar);
+            var num = document.createElement("span");
+            num.className = "week-kcal";
+            num.textContent = kcal > 0 ? (kcal >= 1000 ? (kcal / 1000).toFixed(1) + "k" : String(kcal)) : "—";
+            var lbl = document.createElement("span");
+            lbl.className = "week-day";
+            lbl.textContent = delta === 0 ? "Now" : dayNames[dObj.getDay()];
+            col.appendChild(wrap);
+            col.appendChild(num);
+            col.appendChild(lbl);
+            col.addEventListener("click", function () { setLogDate(dk); });
+            host.appendChild(col);
+          })(offset);
+        }
+        if (avgEl) {
+          avgEl.textContent = loggedDays
+            ? ("Avg " + fmt(Math.round(sumKcal / loggedDays)) + " kcal (" + loggedDays + "d)")
+            : "Tap a day to view";
+        }
+      }
+
+      function refreshRepeatButton() {
+        var btn = document.getElementById("repeatYesterdayBtn");
+        if (!btn) return;
+        var prevDate = shiftDate(selectedLogDate(), -1);
+        var prevCount = 0;
+        try {
+          var prevLog = readDayLog(prevDate);
+          if (prevLog && prevLog.ok && Array.isArray(prevLog.entries)) prevCount = prevLog.entries.length;
+        } catch (err) {}
+        btn.disabled = prevCount === 0;
+        btn.title = prevCount ? ("Copy " + prevCount + " meal(s) from " + formatDay(prevDate)) : ("No meals logged on " + formatDay(prevDate));
+      }
+
+      var quickLogSheet = null;
+      function openQuickLogSheet() {
+        if (!quickLogSheet) {
+          quickLogSheet = makeSheet("Quick Log");
+          var presetsTitle = document.createElement("p");
+          presetsTitle.className = "hint";
+          presetsTitle.textContent = "One-tap shift staples";
+          quickLogSheet.body.appendChild(presetsTitle);
+
+          var presets = document.createElement("div");
+          presets.className = "quick-presets";
+          [
+            { name: "42g Fairlife Shake", kcal: 230, p: 42, c: 9, f: 4, slot: "preshift" },
+            { name: "4 Wawa Roasted Strips", kcal: 175, p: 31, c: 3, f: 4, slot: "preshift" },
+            { name: "Default Wawa Combo", kcal: 405, p: 73, c: 12, f: 8, slot: "preshift" },
+            { name: "2 Light String Cheeses", kcal: 100, p: 12, c: 2, f: 5, slot: "snack" }
+          ].forEach(function (preset) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "quick-preset";
+            btn.innerHTML = "<strong>" + preset.name + "</strong><span>" + preset.kcal + " kcal · P " + preset.p + "g · F " + preset.f + "g</span>";
+            btn.addEventListener("click", function () {
+              var res = addLogEntry(mealPayload(preset.name, preset.kcal, preset.p, preset.c, preset.f, preset.slot));
+              if (res && res.ok === true) {
+                renderToday();
+                quickLogSheet.close();
+                showToast("Logged " + preset.name);
+              }
+            });
+            presets.appendChild(btn);
+          });
+          quickLogSheet.body.appendChild(presets);
+
+          var customTitle = document.createElement("p");
+          customTitle.className = "hint";
+          customTitle.style.marginTop = "4px";
+          customTitle.textContent = "Or enter custom macros";
+          quickLogSheet.body.appendChild(customTitle);
+
+          var form = document.createElement("form");
+          form.className = "entry-edit";
+          function qField(label, type, placeholder, val) {
+            var wrap = document.createElement("label");
+            wrap.textContent = label;
+            var inp = document.createElement("input");
+            inp.type = type;
+            if (placeholder) inp.placeholder = placeholder;
+            if (val != null) inp.value = val;
+            wrap.appendChild(inp);
+            form.appendChild(wrap);
+            return inp;
+          }
+          var qName = qField("Meal name", "text", "e.g. Grilled chicken breast");
+          var grid = document.createElement("div");
+          grid.className = "food-grid";
+          function qGridField(label, placeholder) {
+            var wrap = document.createElement("label");
+            wrap.textContent = label;
+            var inp = document.createElement("input");
+            inp.type = "number";
+            inp.min = "0";
+            inp.step = "1";
+            inp.placeholder = placeholder;
+            wrap.appendChild(inp);
+            grid.appendChild(wrap);
+            return inp;
+          }
+          var qKcal = qGridField("Calories", "450");
+          var qProt = qGridField("Protein (g)", "40");
+          var qCarb = qGridField("Carbs (g)", "35");
+          var qFat = qGridField("Fat (g)", "14");
+          form.appendChild(grid);
+
+          var slotWrap = document.createElement("label");
+          slotWrap.textContent = "Meal slot";
+          var qSlot = document.createElement("select");
+          [["preshift", "Pre-shift"], ["break", "Break (6:30)"], ["snack", "Late snack"]].forEach(function (pair) {
+            var opt = document.createElement("option");
+            opt.value = pair[0];
+            opt.textContent = pair[1];
+            qSlot.appendChild(opt);
+          });
+          slotWrap.appendChild(qSlot);
+          form.appendChild(slotWrap);
+
+          var qErr = document.createElement("p");
+          qErr.className = "hint";
+          qErr.style.color = "var(--over)";
+          qErr.hidden = true;
+          form.appendChild(qErr);
+
+          var submit = document.createElement("button");
+          submit.type = "submit";
+          submit.className = "log-btn";
+          submit.textContent = "Add to meal log";
+          form.appendChild(submit);
+
+          form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            var nm = qName.value.trim();
+            var kc = Number(qKcal.value);
+            if (!nm || !isFinite(kc) || kc < 0) {
+              qErr.textContent = "Enter a meal name and calories.";
+              qErr.hidden = false;
+              return;
+            }
+            qErr.hidden = true;
+            var pr = Math.max(0, Number(qProt.value) || 0);
+            var cb = Math.max(0, Number(qCarb.value) || 0);
+            var ft = Math.max(0, Number(qFat.value) || 0);
+            var res = addLogEntry(mealPayload(nm, kc, pr, cb, ft, qSlot.value));
+            if (res && res.ok === true) {
+              qName.value = "";
+              qKcal.value = "";
+              qProt.value = "";
+              qCarb.value = "";
+              qFat.value = "";
+              renderToday();
+              quickLogSheet.close();
+              showToast("Logged " + nm);
+            } else {
+              qErr.textContent = (res && res.error) || "Could not log that meal.";
+              qErr.hidden = false;
+            }
+          });
+          quickLogSheet.body.appendChild(form);
+        }
+        quickLogSheet.open();
+      }
+
+      function mountEnhancements() {
+        paintShiftTimeline();
+        window.setInterval(paintShiftTimeline, 60000);
+
+        var logComboBtn = document.getElementById("logComboBtn");
+        if (logComboBtn) {
+          logComboBtn.addEventListener("click", function () {
+            var slots = ["preshift", "break", "snack"];
+            var count = 0;
+            slots.forEach(function (slot) {
+              var combo = selectedCombo(slot);
+              if (!combo) return;
+              var m = readMacros(combo);
+              if (!m || m.kcal <= 0) return;
+              var nameEl = combo.querySelector(".name");
+              var title = (combo.querySelector(".luxe") ? luxeLogName(combo) : "") ||
+                (nameEl ? nameEl.textContent.replace(/\s+/g, " ").trim() : "Meal");
+              var res = addLogEntry(mealPayload(title, m.kcal, m.p, m.c, m.f, slot));
+              if (res && res.ok === true) count += 1;
+            });
+            if (count > 0) {
+              renderToday();
+              markLogged(logComboBtn, "Log whole combo");
+              showToast("Logged " + count + (count === 1 ? " meal" : " meals") + " to " + (selectedLogDate() === todayKey() ? "Today" : formatDay(selectedLogDate())));
+            } else {
+              showToast("Pick at least one meal first");
+            }
+          });
+        }
+
+        var quickLogBtn = document.getElementById("quickLogBtn");
+        if (quickLogBtn) quickLogBtn.addEventListener("click", openQuickLogSheet);
+
+        var repeatBtn = document.getElementById("repeatYesterdayBtn");
+        if (repeatBtn) {
+          repeatBtn.addEventListener("click", function () {
+            var prevDate = shiftDate(selectedLogDate(), -1);
+            var prevLog = readDayLog(prevDate);
+            var items = (prevLog && prevLog.ok && Array.isArray(prevLog.entries)) ? prevLog.entries : [];
+            if (!items.length) {
+              showToast("No meals logged on " + formatDay(prevDate));
+              return;
+            }
+            var copied = 0;
+            items.forEach(function (entry) {
+              var rawName = entry.name || "Meal";
+              var isSnack = rawName.indexOf("Snack · ") === 0;
+              var cleanName = isSnack ? rawName.slice(8) : rawName;
+              var slot = isSnack ? "snack" : (entry.slot || "preshift");
+              var res = addLogEntry(mealPayload(cleanName, entry.kcal, entry.protein, entry.carbs, entry.fat, slot));
+              if (res && res.ok === true) copied += 1;
+            });
+            if (copied > 0) {
+              renderToday();
+              showToast("Copied " + copied + (copied === 1 ? " meal" : " meals") + " from " + formatDay(prevDate));
+            }
+          });
+        }
+
+        var openFoodsQuick = document.getElementById("openFoodsQuickBtn");
+        if (openFoodsQuick) {
+          openFoodsQuick.addEventListener("click", function () {
+            showView("foods");
+            showFoodsPane("builder");
+          });
+        }
+
+        document.querySelectorAll("[data-water]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            adjustWater(Number(btn.getAttribute("data-water")) || 8);
+          });
+        });
+        var undoWater = document.getElementById("waterUndo");
+        if (undoWater) {
+          undoWater.addEventListener("click", function () { adjustWater(-8); });
+        }
+        paintWater();
+        paintWeekHistory();
+        refreshRepeatButton();
+      }
+
       try {
         (function mountTheme() {
           var KEY = "shiftfuel-theme";
@@ -10215,7 +11424,9 @@
         mountDayPicker();
         mountLogButtons();
         mountFoodsSearchAndTabs();
+        mountEnhancements();
         paintPicks();
+        updateTotals();
         renderToday();
         renderMenu();
         renderCatalog();
