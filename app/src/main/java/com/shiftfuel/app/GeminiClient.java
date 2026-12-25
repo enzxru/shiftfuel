@@ -24,8 +24,7 @@ final class GeminiClient {
     private static final String TAG = "ShiftFuel";
     private static final String API_BASE = "https://generativelanguage.googleapis.com/v1beta/models/";
     private static final String[] MODELS = {
-            "gemini-3.5-flash-lite",
-            "gemini-3.8-flash"
+            "gemini-helium"
     };
     private static final int PAYLOAD_MAX = 80_000;
     private static final int RESPONSE_MAX = 250_000;
@@ -208,11 +207,12 @@ final class GeminiClient {
         }
         body.put("contents", contents);
 
-        // Gemini 3.5+ deprecates temperature/topP/topK and counts thinking tokens toward
-        // maxOutputTokens. Use thinkingLevel "low" (supported by both 3.5 Flash-Lite and
-        // 3.8 Flash) with enough output headroom and a strict JSON response schema.
+        // Gemini Helium ignores sampling params (temperature/topP/topK), rejects
+        // thinkingBudget/penalties/candidateCount with HTTP 400, defaults to HIGH thinking,
+        // and counts thinking + output tokens against maxOutputTokens. Explicitly set
+        // thinkingLevel "low" for fast mobile chat and keep maxOutputTokens >= 32768.
         JSONObject generation = new JSONObject();
-        generation.put("maxOutputTokens", 4096);
+        generation.put("maxOutputTokens", 32768);
         generation.put("responseMimeType", "application/json");
         generation.put("responseSchema", chatResponseSchema());
         JSONObject thinking = new JSONObject();
